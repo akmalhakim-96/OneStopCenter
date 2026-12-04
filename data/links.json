@@ -1,0 +1,107 @@
+{
+  "school": {
+    "name": "Sekolah Tinta",
+    "appName": "One Stop Center",
+    "tagline": "Learn • Grow • Make a Difference",
+    "motto": "Small Steps, Big Future",
+    "values": "ILMU • ADAB • MASA DEPAN",
+    "phone": "",
+    "email": "",
+    "address": "",
+    "officeHours": "Isnin – Jumaat, 7:30 pagi – 4:30 petang"
+  },
+  "announcements": [
+    {
+      "id": "a1",
+      "title": "Selamat datang ke One Stop Center",
+      "body": "Semua pautan rasmi Sekolah Tinta kini di satu tempat. Tambah ke Skrin Utama telefon anda untuk akses pantas.",
+      "date": "2026-12-04"
+    }
+  ],
+  "links": [
+    {
+      "id": "website-sekolah",
+      "title": "Website Sekolah Tinta",
+      "description": "Official portal of Sekolah Tinta, general information & updates",
+      "url": "",
+      "category": "SCHOOL",
+      "icon": "globe",
+      "color": "blue",
+      "quickAccess": true,
+      "featured": false,
+      "main": true
+    },
+    {
+      "id": "one-booking",
+      "title": "One Booking System",
+      "description": "Room | Lab | Common Area | Item reservation",
+      "url": "",
+      "category": "STAFF",
+      "icon": "calendar",
+      "color": "amber",
+      "quickAccess": true,
+      "featured": false,
+      "main": false
+    },
+    {
+      "id": "duty-group-b",
+      "title": "Duty Group B",
+      "description": "Duty Dismissal Group B and morning gate duty",
+      "url": "",
+      "category": "STAFF",
+      "icon": "users",
+      "color": "green",
+      "quickAccess": true,
+      "featured": false,
+      "main": false
+    },
+    {
+      "id": "dismissal",
+      "title": "Dismissal",
+      "description": "Dismissal Duty, student pickup calling system",
+      "url": "",
+      "category": "STAFF",
+      "icon": "logout",
+      "color": "rose",
+      "quickAccess": true,
+      "featured": false,
+      "main": false
+    },
+    {
+      "id": "pengakap",
+      "title": "Pengakap",
+      "description": "Website Pengakap Sekolah Tinta",
+      "url": "",
+      "category": "STUDENT",
+      "icon": "award",
+      "color": "violet",
+      "quickAccess": true,
+      "featured": true,
+      "main": false
+    },
+    {
+      "id": "stem-hub",
+      "title": "STEM Hub",
+      "description": "Robotics, coding, science labs & projects",
+      "url": "",
+      "category": "STUDENT",
+      "icon": "flask",
+      "color": "sky",
+      "quickAccess": true,
+      "featured": false,
+      "main": false
+    },
+    {
+      "id": "learning",
+      "title": "Learning",
+      "description": "Materials & Guides for elementary students",
+      "url": "",
+      "category": "STUDENT",
+      "icon": "book",
+      "color": "amber",
+      "quickAccess": true,
+      "featured": false,
+      "main": false
+    }
+  ]
+}
