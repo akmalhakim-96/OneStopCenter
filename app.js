@@ -924,17 +924,20 @@ function runSplash(ready) {
   $('#sp-school').textContent = sc.name.toUpperCase();
   if (sc.motto) $('#sp-motto').textContent = `"${sc.motto}"`;
   if (sc.values) $('#sp-values').textContent = sc.values;
-  const msgs = ['INITIALIZING DIGITAL CAMPUS…', 'LOADING SCHOOL PORTALS…', 'SYNCING QUICK ACCESS…', 'WELCOME!'];
+  const msgs = ['INITIALIZING DIGITAL CAMPUS…', 'LOADING SCHOOL PORTALS…', 'SYNCING QUICK ACCESS…', 'PORTAL READY'];
   let p = 0, finished = false;
+  const meta = $('meta[name="theme-color"]');
+  meta.setAttribute('content', '#1b4ccc');
   const finish = () => {
     if (finished) return; finished = true;
+    meta.setAttribute('content', ACCENTS[S.prefs.accent] || ACCENTS.blue);
     sessionStorage.setItem('osc.splash', '1');
     sp.classList.add('done');
     setTimeout(() => sp.remove(), 600);
   };
   sp.addEventListener('click', finish);
   const tick = setInterval(() => {
-    p = Math.min(100, p + (ready() ? 4 : 1.5));
+    p = Math.min(100, p + (ready() ? 1.7 : 0.8));
     $('#sp-bar').style.width = p + '%';
     $('#sp-pct').textContent = `[${String(Math.round(p)).padStart(3, '0')}%]`;
     $('#sp-msg').textContent = msgs[Math.min(msgs.length - 1, Math.floor(p / 26))];
