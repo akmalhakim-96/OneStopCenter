@@ -4,5 +4,13 @@
     "name": "OneStopCenter",
     "branch": "main"
   },
-  "vault": null
+  "vault": {
+    "v": 1,
+    "kdf": "PBKDF2-SHA256",
+    "iter": 310000,
+    "salt": "yiwEAjbRnRdJh5Hj+4rWUA==",
+    "iv": "jIZhBVQB+g00vR4O",
+    "data": "9NgHYdPMEnZutTEjP4dezt2psn3WETCoi3/+9MomLhfB6ey0uQS+fPsPDQg0kw0YDbv5mXOFvCIIMOhd54HtcRxGySxvViBpfyBTxale2IcUjq1PngWAYxGiUIelXq7D8F2a89tNY3FdWuJDaA=="
+  },
+  "updated": "2026-12-06T11:12:47.678Z"
 }
