@@ -78,30 +78,6 @@
       "quickAccess": true,
       "featured": true,
       "main": false
-    },
-    {
-      "id": "stem-hub",
-      "title": "STEM Hub",
-      "description": "Robotics, coding, science labs & projects",
-      "url": "",
-      "category": "STUDENT",
-      "icon": "flask",
-      "color": "sky",
-      "quickAccess": true,
-      "featured": false,
-      "main": false
-    },
-    {
-      "id": "learning",
-      "title": "Learning",
-      "description": "Materials & Guides for elementary students",
-      "url": "",
-      "category": "STUDENT",
-      "icon": "book",
-      "color": "amber",
-      "quickAccess": true,
-      "featured": false,
-      "main": false
     }
   ]
 }
