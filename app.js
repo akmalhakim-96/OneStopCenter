@@ -262,11 +262,6 @@ function featCard(l) {
     <span class="feat-body"><h3>${esc(l.title)} <span class="tag">${t('featured')}</span></h3><p>${esc(l.description)}</p></span>
     <span class="qgo">${icon('right')}</span></a>`;
 }
-function smallCard(l) {
-  return `<a class="scard c-${esc(l.color)}" ${linkAttrs(l)}>
-    <span class="qicon">${icon(l.icon)}</span><h3>${esc(l.title)}</h3>
-    <span class="sl"><p>${esc(l.description)}</p><span class="qgo">${icon('right')}</span></span></a>`;
-}
 function rowItem(l) {
   const fav = S.favs.includes(l.id);
   return `<div class="row c-${esc(l.color)}">
@@ -318,9 +313,23 @@ function homeBody() {
       <button class="icon-btn" data-act="qmove" data-id="${esc(l.id)}" data-dir="1" ${i === q.length - 1 ? 'disabled' : ''} aria-label="Down">${icon('down')}</button>
     </div>`).join('')}</div>`;
   }
-  const big = [], feat = [], small = [];
-  q.forEach((l) => (l.featured ? feat : big.length < 4 ? big : small).push(l));
-  return head + `<div class="grid">${big.map(bigCard).join('')}${feat.map(featCard).join('')}${small.map(smallCard).join('')}</div>`;
+  // Normal cards in order; featured links appear as a wide card after the first 4.
+  const cards = q.filter((l) => !l.featured), feat = q.filter((l) => l.featured);
+  const html = [...cards.slice(0, 4).map(bigCard), ...feat.map(featCard), ...cards.slice(4).map(bigCard)].join('');
+  return head + `<div class="grid" id="qgrid">${html}</div>`;
+}
+/* Make the home page fit on one screen: step up density until nothing scrolls. */
+function fitHome() {
+  const g = $('#qgrid');
+  if (!g || S.tab !== 'home') return;
+  g.classList.remove('d1', 'd2', 'd3');
+  const over = () => document.documentElement.scrollHeight > window.innerHeight + 1;
+  const levels = [['d1'], ['d1', 'd2'], ['d1', 'd2', 'd3']];
+  for (const lv of levels) {
+    if (!over()) return;
+    g.classList.remove('d1', 'd2', 'd3');
+    g.classList.add(...lv);
+  }
 }
 
 function viewWebsites() {
@@ -377,6 +386,7 @@ function render() {
   $('#hdr').innerHTML = headerHtml();
   $('#view').innerHTML = { home: viewHome, websites: viewWebsites, favorites: viewFavorites, settings: viewSettings }[S.tab]();
   $('#nav').innerHTML = navHtml();
+  fitHome();
 }
 function setTab(tab) {
   S.tab = tab;
@@ -833,7 +843,7 @@ const ACTIONS = {
     render();
   },
   cat: (el) => { S.cat = el.dataset.cat; render(); },
-  arrange: () => { S.arranging = !S.arranging; $('#home-body').innerHTML = homeBody(); },
+  arrange: () => { S.arranging = !S.arranging; $('#home-body').innerHTML = homeBody(); fitHome(); },
   qmove: (el) => {
     const ids = quickLinks().map((l) => l.id), i = ids.indexOf(el.dataset.id), j = i + Number(el.dataset.dir);
     if (i < 0 || j < 0 || j >= ids.length) return;
@@ -889,7 +899,7 @@ document.addEventListener('change', (e) => {
   if (e.target.matches('input[data-accent-pick]')) ACTIONS['set-accent'](e.target);
 });
 document.addEventListener('input', (e) => {
-  if (e.target.id === 'q-home') { S.query = e.target.value; $('#home-body').innerHTML = homeBody(); }
+  if (e.target.id === 'q-home') { S.query = e.target.value; $('#home-body').innerHTML = homeBody(); fitHome(); }
   if (e.target.id === 'q-web') { S.wQuery = e.target.value; $('#web-body').innerHTML = webBody(); }
 });
 document.addEventListener('keydown', (e) => {
@@ -899,6 +909,9 @@ document.addEventListener('keydown', (e) => {
   }
 });
 window.addEventListener('beforeunload', (e) => { if (A.dirty) { e.preventDefault(); e.returnValue = ''; } });
+let fitTimer;
+window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitHome, 120); });
+document.fonts?.ready.then(fitHome);
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (S.prefs.theme === 'system') applyPrefs(); });
 
