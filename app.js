@@ -29,7 +29,8 @@ const CHANGELOG = [
   ], [
     'Butang "Tanya AI" dalam OSC Admin untuk minta perubahan terus kepada Claude',
     'Tab "Sejarah" dalam Panel Admin: senarai semua perubahan yang pernah dibuat',
-    'Butang "Terbitkan ke umum" dalam OSC Admin'
+    'Butang "Terbitkan ke umum" dalam OSC Admin',
+    'OSC Admin boleh dipasang sebagai app sendiri (PWA)'
   ]],
   ['1.7', '2026-12-07', 'Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru"'],
   ['1.6', '2026-12-07', 'Muat naik logo sendiri untuk setiap pautan'],
@@ -1358,5 +1359,9 @@ function previewBanner() {
   loaded = true;
   render();
   loadConfig();
-  if (!PREVIEW && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    // OSC Admin has its own small service worker (scope /preview/), which Chrome needs to offer "Install app".
+    if (PREVIEW) navigator.serviceWorker.register(new URL('preview/sw.js', document.baseURI).href).catch(() => {});
+    else navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();
