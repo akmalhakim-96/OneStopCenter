@@ -1,0 +1,1267 @@
+/* ==========================================================
+   One Stop Center – Sekolah Tinta
+   Static web app. Data lives in data/links.json in the GitHub
+   repo. Admin edits are saved straight to GitHub using a token
+   that is encrypted with the admin password (data/config.json).
+   ========================================================== */
+'use strict';
+
+/* ---------------- Version ----------------
+   Naikkan APP_VERSION setiap kali app diubah (1.8 -> 1.9 -> 2.0 ...),
+   tambah satu baris di atas CHANGELOG, dan samakan VERSION dalam sw.js.
+   Baris pertama CHANGELOG dipaparkan automatik sebagai pengumuman di loceng,
+   jadi tulis dalam bahasa mudah untuk pengguna (senarai poin). */
+const APP_VERSION = '1.8';
+const CHANGELOG = [
+  ['1.8', '2026-12-07', [
+    'Pengumuman automatik di loceng 🔔 setiap kali app dikemas kini',
+    'Senarai "Apa yang baru" kini lebih jelas, satu poin bagi setiap perubahan'
+  ]],
+  ['1.7', '2026-12-07', 'Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru"'],
+  ['1.6', '2026-12-07', 'Muat naik logo sendiri untuk setiap pautan'],
+  ['1.5', '2026-12-07', 'Android: butang Pasang App terus keluar, tunggu Chrome sedia'],
+  ['1.4', '2026-12-07', 'Telefon sentiasa ambil versi terbaru (tiada cache lama)'],
+  ['1.3', '2026-12-07', 'Skrin "Pasang App" bila app belum dipasang'],
+  ['1.2', '2026-12-06', 'Splash screen baru, gaya biru diraja'],
+  ['1.1', '2026-12-06', 'Saiz lebih kecil, halaman Utama muat satu skrin, nama pautan penuh'],
+  ['1.0', '2026-12-04', 'Versi pertama: pautan, kegemaran, tetapan, Panel Admin']
+];
+
+/* ---------------- Icons (Lucide-style, 24x24 strokes) ---------------- */
+const ICONS = {
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  flask: '<path d="M9 3h6M10 3v6L4.5 19A2 2 0 0 0 6.3 22h11.4a2 2 0 0 0 1.8-3L14 9V3"/><path d="M7 15h10"/>',
+  book: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+  award: '<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
+  clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h6"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+  folder: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  video: '<path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  star: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  right: '<path d="m9 18 6-6-6-6"/>',
+  left: '<path d="m15 18-6-6 6-6"/>',
+  arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  palette: '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  rotate: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  up: '<path d="m18 15-6-6-6 6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2z"/>',
+  heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  bus: '<path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
+  graduation: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  chart: '<path d="M12 20V10M18 20V4M6 20v-4"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  smartphone: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>',
+  loader: '<path d="M21 12a9 9 0 1 1-6.22-8.56"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',
+  utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
+  heartpulse: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+  wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  form: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'
+};
+/* Icons the admin can choose from for a link */
+const PICK_ICONS = ['globe', 'calendar', 'users', 'logout', 'flask', 'book', 'award', 'trophy', 'clipboard', 'form', 'file', 'folder',
+  'image', 'video', 'mail', 'phone', 'megaphone', 'graduation', 'chart', 'bus', 'utensils', 'heartpulse', 'wallet', 'music',
+  'shield', 'heart', 'star', 'link', 'home', 'smartphone'];
+const COLORS = ['blue', 'sky', 'navy', 'violet', 'pink', 'rose', 'orange', 'amber', 'gold', 'green', 'teal', 'slate'];
+const ACCENTS = { blue: '#1f6fe0', navy: '#1e3a8a', violet: '#6d4ce6', teal: '#0d8f86', rose: '#d8345f', orange: '#e0700f' };
+const DEFAULT_CATS = ['SCHOOL', 'STAFF', 'STUDENT', 'PARENT'];
+
+function icon(name, cls = '') {
+  return `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.link}</svg>`;
+}
+
+/* A link shows its uploaded logo if it has one, otherwise its icon. */
+const safeImg = (src) => /^data:image\/(png|webp|jpeg|gif);base64,[a-z0-9+/=]+$/i.test(String(src || '')) ? src : '';
+function linkIcon(l) {
+  const img = safeImg(l.image);
+  return img ? `<img class="li-img" src="${img}" alt="">` : icon(l.icon);
+}
+const iconCls = (l) => (safeImg(l.image) ? ' has-img' : '');
+
+/* ---------------- Translations ---------------- */
+const STR = {
+  en: {
+    home: 'Home', websites: 'Websites', favorites: 'Favorites', settings: 'Settings',
+    searchPh: 'Search school websites, forms, portals…', quick: 'Quick Access', viewAll: 'View All', featured: 'Featured',
+    arrange: 'Arrange', done: 'Done', results: 'Results', noResults: 'No results', noResultsSub: 'Try another keyword.',
+    allWebsites: 'All school websites, forms & portals', all: 'All',
+    favEmpty: 'No favorites yet', favEmptySub: 'Tap the ☆ star on any website to save it here.', favSub: 'Your saved websites',
+    customize: 'Customize your experience', prefs: 'Preferences', info: 'Information', administrator: 'Administrator',
+    appearance: 'Appearance', appearanceSub: 'Light/dark mode & theme accent color',
+    notifications: 'Notifications', notificationsSub: 'Manage local alert preferences',
+    language: 'Language', resetOrder: 'Reset Quick Access Order', resetOrderSub: 'Restore the default school order.',
+    help: 'Help & Support', helpSub: 'FAQs & school office contact', about: 'About One Stop Center', aboutSub: 'One Stop Center directory portal',
+    install: 'Install App', installSub: 'Add to your phone Home Screen',
+    admin: 'Admin Access', adminSub: 'Management login for school administrators',
+    theme: 'Theme', light: 'Light', dark: 'Dark', system: 'Auto', accent: 'Accent color',
+    showBadge: 'Show announcement badge', showBadgeSub: 'Show a dot on the bell when there is a new announcement',
+    announcements: 'Announcements', noAnn: 'No announcements yet.',
+    resetDone: 'Quick Access order restored', noLink: 'This link has not been set by the admin yet.',
+    favAdded: 'Added to favorites', favRemoved: 'Removed from favorites',
+    contact: 'School office contact', faq: 'Frequently asked questions', officeHours: 'Office hours',
+    installHow: 'How to install',
+    installAndroid: 'Android (Chrome): tap the ⋮ menu → "Add to Home screen" / "Install app".',
+    installIos: 'iPhone (Safari): tap the Share button → "Add to Home Screen".',
+    version: 'Version', aboutText: 'One Stop Center gathers every official Sekolah Tinta website, form and portal in one place, so teachers, students and parents can find what they need quickly.',
+    installTitle: 'Install One Stop Center', installNow: 'Install App', continueWeb: 'Continue to website',
+    alreadyInstalled: 'I have installed it', installed: 'Installed! Open it from your Home Screen.',
+    benefit1: 'Open straight from your phone Home Screen', benefit2: 'Faster, full screen like a normal app', benefit3: 'Works even with a weak connection',
+    iosStep1: 'In Safari, tap the Share button {share} at the bottom.', iosOther1: 'Tap the Share button {share} (top or bottom of the browser).',
+    iosStep2: 'Scroll and choose <b>"Add to Home Screen"</b>.', iosStep3: 'Tap <b>"Add"</b> at the top right.',
+    andStep1: 'Tap the menu <b>⋮</b> at the top right of the browser.', andStep2: 'Choose <b>"Install app"</b>. (Not "Add to Home screen", that is only a Chrome shortcut.)', andStep3: 'Tap <b>"Install"</b> to confirm.',
+    inapp1: 'This page is open inside another app (e.g. WhatsApp).', inapp2: 'Tap <b>⋮</b> and choose <b>"Open in Chrome"</b> (iPhone: <b>"Open in Safari"</b>), or copy the link below.', inapp3: 'Then follow the install steps in that browser.',
+    deskStep1: 'Click the install icon in the address bar, or the browser menu.', deskStep2: 'Choose <b>"Install One Stop Center"</b>.',
+    preparing: 'Preparing…', preparingSub: 'Chrome is getting the app ready. Tap the screen and wait a moment, the button will change to "Install App".',
+    readySub: 'Ready! Tap the button above to install.', slowSub: 'Still not ready? Use the manual steps below.', notReady: 'Not ready yet. Please wait a few more seconds.',
+    copyLink: 'Copy link', linkCopied: 'Link copied. Paste it in Chrome or Safari.',
+    whatsNew: "What's new", updatedTo: 'Updated to version', verAnnTitle: 'Version', appUpdate: 'App update', newLabel: 'NEW',
+    close: 'Close'
+  },
+  ms: {
+    home: 'Utama', websites: 'Laman', favorites: 'Kegemaran', settings: 'Tetapan',
+    searchPh: 'Cari laman web sekolah, borang, portal…', quick: 'Akses Pantas', viewAll: 'Lihat Semua', featured: 'Pilihan',
+    arrange: 'Susun', done: 'Siap', results: 'Hasil carian', noResults: 'Tiada hasil', noResultsSub: 'Cuba kata kunci lain.',
+    allWebsites: 'Semua laman web, borang & portal sekolah', all: 'Semua',
+    favEmpty: 'Belum ada kegemaran', favEmptySub: 'Tekan bintang ☆ pada mana-mana laman untuk simpan di sini.', favSub: 'Laman yang anda simpan',
+    customize: 'Sesuaikan pengalaman anda', prefs: 'Pilihan', info: 'Maklumat', administrator: 'Pentadbir',
+    appearance: 'Paparan', appearanceSub: 'Mod cerah/gelap & warna tema',
+    notifications: 'Notifikasi', notificationsSub: 'Urus tetapan makluman',
+    language: 'Bahasa', resetOrder: 'Set Semula Susunan', resetOrderSub: 'Kembali kepada susunan asal sekolah.',
+    help: 'Bantuan & Sokongan', helpSub: 'Soalan lazim & hubungi pejabat sekolah', about: 'Tentang One Stop Center', aboutSub: 'Portal direktori One Stop Center',
+    install: 'Pasang App', installSub: 'Tambah ke Skrin Utama telefon',
+    admin: 'Akses Admin', adminSub: 'Log masuk pengurusan untuk pentadbir sekolah',
+    theme: 'Tema', light: 'Cerah', dark: 'Gelap', system: 'Auto', accent: 'Warna tema',
+    showBadge: 'Tunjuk tanda pengumuman', showBadgeSub: 'Tunjuk titik pada loceng bila ada pengumuman baru',
+    announcements: 'Pengumuman', noAnn: 'Tiada pengumuman buat masa ini.',
+    resetDone: 'Susunan Akses Pantas dikembalikan', noLink: 'Pautan ini belum ditetapkan oleh admin.',
+    favAdded: 'Ditambah ke kegemaran', favRemoved: 'Dibuang dari kegemaran',
+    contact: 'Hubungi pejabat sekolah', faq: 'Soalan lazim', officeHours: 'Waktu pejabat',
+    installHow: 'Cara pasang',
+    installAndroid: 'Android (Chrome): tekan menu ⋮ → "Add to Home screen" / "Install app".',
+    installIos: 'iPhone (Safari): tekan butang Share → "Add to Home Screen".',
+    version: 'Versi', aboutText: 'One Stop Center menghimpunkan semua laman web, borang dan portal rasmi Sekolah Tinta di satu tempat, supaya guru, murid dan ibu bapa boleh mencari apa yang diperlukan dengan pantas.',
+    installTitle: 'Pasang One Stop Center', installNow: 'Pasang App', continueWeb: 'Teruskan ke laman web',
+    alreadyInstalled: 'Saya sudah pasang', installed: 'Berjaya dipasang! Buka dari Skrin Utama telefon.',
+    benefit1: 'Buka terus dari Skrin Utama telefon', benefit2: 'Lebih pantas, skrin penuh macam app biasa', benefit3: 'Tetap boleh dibuka walaupun internet lemah',
+    iosStep1: 'Di Safari, tekan butang Share {share} di bawah.', iosOther1: 'Tekan butang Share {share} (di atas atau bawah browser).',
+    iosStep2: 'Scroll dan pilih <b>"Add to Home Screen"</b>.', iosStep3: 'Tekan <b>"Add"</b> di kanan atas.',
+    andStep1: 'Tekan menu <b>⋮</b> di kanan atas browser.', andStep2: 'Pilih <b>"Install app"</b> / <b>"Pasang apl"</b>. (Bukan "Add to Home screen", itu hanya shortcut Chrome.)', andStep3: 'Tekan <b>"Install"</b> untuk sahkan.',
+    inapp1: 'Laman ini dibuka di dalam app lain (cth. WhatsApp).', inapp2: 'Tekan <b>⋮</b> dan pilih <b>"Open in Chrome"</b> (iPhone: <b>"Open in Safari"</b>), atau salin link di bawah.', inapp3: 'Kemudian ikut langkah pasang di browser tersebut.',
+    deskStep1: 'Klik ikon pasang di bar alamat, atau menu browser.', deskStep2: 'Pilih <b>"Install One Stop Center"</b>.',
+    preparing: 'Menyediakan…', preparingSub: 'Chrome sedang menyediakan app. Sentuh skrin dan tunggu sebentar, butang akan bertukar jadi "Pasang App".',
+    readySub: 'Sedia! Tekan butang di atas untuk pasang.', slowSub: 'Masih belum sedia? Guna cara manual di bawah.', notReady: 'Belum sedia. Sila tunggu beberapa saat lagi.',
+    copyLink: 'Salin link', linkCopied: 'Link disalin. Paste di Chrome atau Safari.',
+    whatsNew: 'Apa yang baru', updatedTo: 'Dikemas kini ke versi', verAnnTitle: 'One Stop Center kini versi', appUpdate: 'Kemas kini app', newLabel: 'BARU',
+    close: 'Tutup'
+  }
+};
+const t = (k) => (STR[S.prefs.lang] || STR.en)[k] || STR.en[k] || k;
+
+const FAQ = {
+  en: [
+    ['How do I add this app to my phone?', 'Open Settings → Install App and follow the steps. It will appear on your Home Screen like a normal app.'],
+    ['A link is wrong or not working. Who do I tell?', 'Please contact the school office or the One Stop Center admin. The admin can fix links straight from the app.'],
+    ['Can I change the order of Quick Access?', 'Yes. On the Home page tap "Arrange" next to Quick Access. Your order is saved on this device only. Use "Reset Quick Access Order" in Settings to restore it.'],
+    ['Are my favorites shared with others?', 'No. Favorites, theme and language are saved only on your own device.']
+  ],
+  ms: [
+    ['Bagaimana nak tambah app ini ke telefon?', 'Buka Tetapan → Pasang App dan ikut langkahnya. Ia akan muncul di Skrin Utama seperti app biasa.'],
+    ['Ada pautan salah atau tidak berfungsi. Siapa perlu saya maklumkan?', 'Sila hubungi pejabat sekolah atau admin One Stop Center. Admin boleh membetulkan pautan terus dari app.'],
+    ['Boleh saya ubah susunan Akses Pantas?', 'Boleh. Di halaman Utama tekan "Susun" di sebelah Akses Pantas. Susunan disimpan di peranti anda sahaja. Guna "Set Semula Susunan" di Tetapan untuk kembalikan.'],
+    ['Adakah kegemaran saya dikongsi dengan orang lain?', 'Tidak. Kegemaran, tema dan bahasa hanya disimpan di peranti anda sendiri.']
+  ]
+};
+
+/* ---------------- Helpers ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full/blocked */ } };
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const safeUrl = (u) => /^(https?:\/\/|mailto:|tel:)/i.test(String(u || '').trim()) ? String(u).trim() : '';
+const today = () => new Date().toISOString().slice(0, 10);
+function fmtDate(d) {
+  if (!d) return '';
+  const dt = new Date(d + 'T00:00:00');
+  return isNaN(dt) ? d : dt.toLocaleDateString(S.prefs.lang === 'ms' ? 'ms-MY' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+let toastTimer;
+function toast(msg, ms = 2600) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+/* ---------------- State ---------------- */
+const S = {
+  data: { school: {}, announcements: [], links: [] },
+  tab: 'home', query: '', wQuery: '', cat: 'ALL', arranging: false,
+  prefs: Object.assign({ theme: 'light', accent: 'blue', lang: 'ms', badge: true }, load('osc.prefs', {})),
+  favs: load('osc.favs', []),
+  order: load('osc.order', null),
+  seenAnn: load('osc.seenAnn', ''),
+  config: null,
+  installEvt: null
+};
+const school = () => Object.assign({ name: 'Sekolah Tinta', appName: 'One Stop Center', tagline: 'Learn • Grow • Make a Difference' }, S.data.school || {});
+
+function applyPrefs() {
+  const root = document.documentElement;
+  const th = S.prefs.theme === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : S.prefs.theme;
+  root.dataset.theme = th;
+  root.dataset.accent = S.prefs.accent;
+  root.lang = S.prefs.lang === 'ms' ? 'ms' : 'en';
+  $('meta[name="theme-color"]').setAttribute('content', ACCENTS[S.prefs.accent] || ACCENTS.blue);
+  save('osc.prefs', S.prefs);
+}
+
+/* ---------------- Data ---------------- */
+async function loadData() {
+  try {
+    const r = await fetch('data/links.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    S.data = normalize(await r.json());
+    save('osc.cache', S.data);
+  } catch {
+    const c = load('osc.cache', null);
+    if (c) S.data = normalize(c);
+  }
+}
+async function loadConfig() {
+  try {
+    const r = await fetch('data/config.json', { cache: 'no-store' });
+    if (r.ok) S.config = await r.json();
+  } catch { /* offline */ }
+  if (!S.config) S.config = { repo: guessRepo(), vault: null };
+  return S.config;
+}
+function guessRepo() {
+  // https://<owner>.github.io/<repo>/
+  const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '';
+  const name = location.pathname.split('/').filter(Boolean)[0] || '';
+  return { owner, name, branch: 'main' };
+}
+function normalize(d) {
+  d = d || {};
+  d.school = d.school || {};
+  d.announcements = Array.isArray(d.announcements) ? d.announcements : [];
+  d.links = (Array.isArray(d.links) ? d.links : []).map((l) => Object.assign(
+    { id: uid(), title: '', description: '', url: '', category: 'SCHOOL', icon: 'globe', image: '', color: 'blue', quickAccess: true, featured: false, main: false }, l));
+  return d;
+}
+const linkById = (id) => S.data.links.find((l) => l.id === id);
+function quickLinks() {
+  const q = S.data.links.filter((l) => l.quickAccess);
+  if (!S.order) return q;
+  const pos = (l) => { const i = S.order.indexOf(l.id); return i < 0 ? 1000 + q.indexOf(l) : i; };
+  return [...q].sort((a, b) => pos(a) - pos(b));
+}
+function matches(l, q) {
+  q = q.trim().toLowerCase();
+  if (!q) return true;
+  return [l.title, l.description, l.category, l.url].some((v) => String(v || '').toLowerCase().includes(q));
+}
+const categories = () => [...new Set(S.data.links.map((l) => l.category).filter(Boolean))];
+const changeItems = (c) => (Array.isArray(c) ? c : [c]);
+/* The newest version is announced automatically, together with what's new. */
+function versionAnnouncement() {
+  const [v, d, items] = CHANGELOG[0];
+  return { id: 'ver-' + v, system: true, date: d, title: `${t('verAnnTitle')} ${v} 🎉`,
+    body: `${t('whatsNew')}:\n` + changeItems(items).map((x) => '• ' + x).join('\n') };
+}
+function allAnnouncements() {
+  const list = [versionAnnouncement(), ...S.data.announcements];
+  return list.map((a, i) => ({ a, i })).sort((x, y) => String(y.a.date || '').localeCompare(String(x.a.date || '')) || x.i - y.i).map((x) => x.a);
+}
+const seenList = () => (Array.isArray(S.seenAnn) ? S.seenAnn : S.seenAnn ? [S.seenAnn] : []);
+const hasNewAnn = () => S.prefs.badge && allAnnouncements().some((a) => !seenList().includes(a.id));
+
+/* ---------------- Link markup ---------------- */
+function linkAttrs(l) {
+  const u = safeUrl(l.url);
+  return u ? `href="${esc(u)}" target="_blank" rel="noopener"` : `href="#" data-act="nolink"`;
+}
+function bigCard(l) {
+  return `<a class="qcard c-${esc(l.color)} ${l.main ? 'has-main' : ''}" ${linkAttrs(l)}>
+    ${l.main ? `<span class="main-badge">${icon('home')}MAIN</span>` : ''}
+    <div class="qcard-top"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span><span class="qgo">${icon('right')}</span></div>
+    <h3>${esc(l.title)}</h3><p>${esc(l.description)}</p><span class="qcat">${esc(l.category)}</span></a>`;
+}
+function featCard(l) {
+  return `<a class="feat c-${esc(l.color)}" ${linkAttrs(l)}>
+    <span class="feat-icon${iconCls(l)}">${linkIcon(l)}</span>
+    <span class="feat-body"><h3>${esc(l.title)} <span class="tag">${t('featured')}</span></h3><p>${esc(l.description)}</p></span>
+    <span class="qgo">${icon('right')}</span></a>`;
+}
+function rowItem(l) {
+  const fav = S.favs.includes(l.id);
+  return `<div class="row c-${esc(l.color)}">
+    <a class="row-main" ${linkAttrs(l)}><span class="qicon${iconCls(l)}">${linkIcon(l)}</span>
+      <span class="row-txt"><b>${esc(l.title)}</b><span>${esc(l.description)}</span><i>${esc(l.category)}</i></span></a>
+    <button class="icon-btn ${fav ? 'on' : ''}" data-act="fav" data-id="${esc(l.id)}" aria-label="${t('favorites')}" aria-pressed="${fav}">${icon('star', fav ? 'fill' : '')}</button>
+  </div>`;
+}
+const emptyBox = (ic, title, sub) => `<div class="empty">${icon(ic)}<b>${esc(title)}</b>${esc(sub)}</div>`;
+
+/* ---------------- Views ---------------- */
+function headerHtml() {
+  const sc = school();
+  const dot = hasNewAnn() ? '<span class="badge-dot"></span>' : '';
+  if (S.tab === 'home') {
+    return `<header class="hero"><div class="hero-in">
+      <img class="hero-logo" src="assets/logo.png" alt="Logo ${esc(sc.name)}">
+      <div class="hero-text"><h1>${esc(sc.appName)}</h1><p>${esc(sc.tagline)}</p><span class="pill">${esc(sc.name.toUpperCase())}</span></div>
+      <button class="bell" data-act="announcements" aria-label="${t('announcements')}">${icon('bell')}${dot}</button>
+    </div></header>`;
+  }
+  return `<header class="bar"><img src="assets/logo.png" alt="">
+    <div class="t"><b>${esc(sc.appName)}</b><small>${esc(sc.name.toUpperCase())}</small><em>${esc(sc.tagline)}</em></div>
+    <button class="bell" data-act="announcements" aria-label="${t('announcements')}">${icon('bell')}${dot}</button></header>`;
+}
+
+function viewHome() {
+  return `<div class="page">
+    <label class="search"><span class="sr">${t('searchPh')}</span>${icon('search')}
+      <input id="q-home" type="search" placeholder="${t('searchPh')}" value="${esc(S.query)}" autocomplete="off">
+      <button data-act="go-websites" aria-label="${t('websites')}">${icon('sliders')}</button></label>
+    <div id="home-body">${homeBody()}</div></div>`;
+}
+function homeBody() {
+  if (S.query.trim()) {
+    const res = S.data.links.filter((l) => matches(l, S.query));
+    return `<div class="sec-head"><h2>${t('results')} (${res.length})</h2></div>` +
+      (res.length ? `<div class="list">${res.map(rowItem).join('')}</div>` : emptyBox('search', t('noResults'), t('noResultsSub')));
+  }
+  const q = quickLinks();
+  const head = `<div class="sec-head"><h2>${t('quick')}</h2><div class="sec-tools">
+      ${q.length > 1 ? `<button class="lnk arr" data-act="arrange">${S.arranging ? t('done') : t('arrange')}</button>` : ''}
+      <button class="lnk" data-act="go-websites">${t('viewAll')} (${S.data.links.length}) ${icon('arrow')}</button></div></div>`;
+  if (!q.length) return head + emptyBox('link', t('noResults'), '');
+  if (S.arranging) {
+    return head + `<div class="list">${q.map((l, i) => `<div class="row c-${esc(l.color)}">
+      <span class="row-main"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span><span class="row-txt"><b>${esc(l.title)}</b><span>${esc(l.category)}</span></span></span>
+      <button class="icon-btn" data-act="qmove" data-id="${esc(l.id)}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Up">${icon('up')}</button>
+      <button class="icon-btn" data-act="qmove" data-id="${esc(l.id)}" data-dir="1" ${i === q.length - 1 ? 'disabled' : ''} aria-label="Down">${icon('down')}</button>
+    </div>`).join('')}</div>`;
+  }
+  // Normal cards in order; featured links appear as a wide card after the first 4.
+  const cards = q.filter((l) => !l.featured), feat = q.filter((l) => l.featured);
+  const html = [...cards.slice(0, 4).map(bigCard), ...feat.map(featCard), ...cards.slice(4).map(bigCard)].join('');
+  return head + `<div class="grid" id="qgrid">${html}</div>`;
+}
+/* Make the home page fit on one screen: step up density until nothing scrolls. */
+function fitHome() {
+  const g = $('#qgrid');
+  if (!g || S.tab !== 'home') return;
+  g.classList.remove('d1', 'd2', 'd3');
+  const over = () => document.documentElement.scrollHeight > window.innerHeight + 1;
+  const levels = [['d1'], ['d1', 'd2'], ['d1', 'd2', 'd3']];
+  for (const lv of levels) {
+    if (!over()) return;
+    g.classList.remove('d1', 'd2', 'd3');
+    g.classList.add(...lv);
+  }
+}
+
+function viewWebsites() {
+  const cats = categories();
+  return `<div class="page"><h1 class="page-title">${t('websites')}</h1><p class="page-sub">${t('allWebsites')}</p>
+    <label class="search flat">${icon('search')}<span class="sr">${t('searchPh')}</span>
+      <input id="q-web" type="search" placeholder="${t('searchPh')}" value="${esc(S.wQuery)}" autocomplete="off"></label>
+    <div class="chips">${['ALL', ...cats].map((c) => `<button class="chip ${S.cat === c ? 'on' : ''}" data-act="cat" data-cat="${esc(c)}">${c === 'ALL' ? t('all') : esc(c)}</button>`).join('')}</div>
+    <div id="web-body">${webBody()}</div></div>`;
+}
+function webBody() {
+  const res = S.data.links.filter((l) => (S.cat === 'ALL' || l.category === S.cat) && matches(l, S.wQuery));
+  return res.length ? `<div class="list">${res.map(rowItem).join('')}</div>` : emptyBox('search', t('noResults'), t('noResultsSub'));
+}
+
+function viewFavorites() {
+  const favs = S.favs.map(linkById).filter(Boolean);
+  return `<div class="page"><h1 class="page-title">${t('favorites')}</h1><p class="page-sub">${t('favSub')}</p>
+    ${favs.length ? `<div class="list">${favs.map(rowItem).join('')}</div>` : emptyBox('star', t('favEmpty'), t('favEmptySub'))}</div>`;
+}
+
+function settingsItem(act, ic, color, title, sub) {
+  return `<button class="item c-${color}" data-act="${act}"><span class="item-ic">${icon(ic)}</span>
+    <span class="item-txt"><b>${esc(title)}</b><span>${esc(sub)}</span></span>${icon('right')}</button>`;
+}
+function viewSettings() {
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  return `<div class="page"><h1 class="page-title">${t('settings')}</h1><p class="page-sub">${t('customize')}</p>
+    <div class="grp-label">${t('prefs')}</div><div class="card">
+      ${settingsItem('appearance', 'palette', 'amber', t('appearance'), t('appearanceSub'))}
+      ${settingsItem('notif', 'bell', 'blue', t('notifications'), t('notificationsSub'))}
+      ${settingsItem('lang', 'globe', 'green', t('language'), S.prefs.lang === 'ms' ? 'Bahasa Melayu' : 'English')}
+      ${settingsItem('reset-order', 'rotate', 'slate', t('resetOrder'), t('resetOrderSub'))}
+      ${standalone || PREVIEW ? '' : settingsItem('install', 'download', 'teal', t('install'), t('installSub'))}
+    </div>
+    <div class="grp-label">${t('info')}</div><div class="card">
+      ${settingsItem('help', 'help', 'violet', t('help'), t('helpSub'))}
+      ${settingsItem('about', 'info', 'navy', t('about'), t('aboutSub'))}
+    </div>
+    <div class="grp-label">${t('administrator')}</div><div class="card">
+      ${settingsItem('admin', 'lock', 'slate', t('admin'), t('adminSub'))}
+    </div>
+    <p class="foot-note">${esc(school().appName)} • ${esc(school().name)} • ${t('version')} ${APP_VERSION}</p></div>`;
+}
+
+function navHtml() {
+  const tabs = [['home', 'home', t('home')], ['websites', 'globe', t('websites')], ['favorites', 'star', t('favorites')], ['settings', 'settings', t('settings')]];
+  const favCount = S.favs.filter(linkById).length;
+  return `<div class="nav-in">${tabs.map(([id, ic, label]) => `<button class="nav-btn ${S.tab === id ? 'on' : ''}" data-act="tab" data-tab="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>
+    ${icon(ic, id === 'home' ? 'home-ic' : '')}${id === 'favorites' && favCount ? `<span class="nav-count">${favCount}</span>` : ''}<span>${esc(label)}</span></button>`).join('')}</div>`;
+}
+
+function render() {
+  $('#hdr').innerHTML = headerHtml();
+  $('#view').innerHTML = { home: viewHome, websites: viewWebsites, favorites: viewFavorites, settings: viewSettings }[S.tab]();
+  $('#nav').innerHTML = navHtml();
+  fitHome();
+}
+function setTab(tab) {
+  S.tab = tab;
+  S.arranging = false;
+  render();
+  window.scrollTo(0, 0);
+  history.replaceState(null, '', location.pathname + (tab === 'home' ? '' : '#' + tab));
+}
+
+/* ---------------- Sheets (pop-up panels) ---------------- */
+function openSheet(id, title, body, { full = false, foot = '', back = false } = {}) {
+  closeSheet(id);
+  const wrap = document.createElement('div');
+  wrap.className = 'sheet-wrap';
+  wrap.dataset.sheet = id;
+  wrap.innerHTML = `<div class="sheet ${full ? 'full' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="sheet-head">${back ? `<button class="icon-btn" data-act="close-sheet" data-id="${id}" aria-label="${t('close')}">${icon('left')}</button>` : ''}
+      <h3>${esc(title)}</h3>${back ? '' : `<button class="icon-btn" data-act="close-sheet" data-id="${id}" aria-label="${t('close')}">${icon('x')}</button>`}</div>
+    <div class="sheet-body">${body}</div>${foot ? `<div class="sheet-foot">${foot}</div>` : ''}</div>`;
+  wrap.addEventListener('click', (e) => { if (e.target === wrap && !full) closeSheet(id); });
+  $('#sheets').appendChild(wrap);
+  document.body.style.overflow = 'hidden';
+  return wrap;
+}
+function closeSheet(id) {
+  const el = id ? $(`[data-sheet="${id}"]`) : $('#sheets').lastElementChild;
+  if (el) el.remove();
+  if (!$('#sheets').children.length) document.body.style.overflow = '';
+}
+const sheetBody = (id) => $(`[data-sheet="${id}"] .sheet-body`);
+
+function showAppearance() {
+  const body = () => `<div class="field"><span>${t('theme')}</span><div class="seg">
+      ${[['light', 'sun'], ['dark', 'moon'], ['system', 'monitor']].map(([v, ic]) => `<button class="${S.prefs.theme === v ? 'on' : ''}" data-act="set-theme" data-v="${v}">${icon(ic)}${t(v)}</button>`).join('')}</div></div>
+    <div class="field"><span>${t('accent')}</span><div class="pick">
+      ${Object.entries(ACCENTS).map(([k, c]) => `<label><input type="radio" name="accent" value="${k}" ${S.prefs.accent === k ? 'checked' : ''} data-accent-pick><span class="sw"><span class="dotc" style="--c:${c}"></span></span></label>`).join('')}</div></div>`;
+  openSheet('appearance', t('appearance'), body());
+  showAppearance.refresh = () => { const b = sheetBody('appearance'); if (b) b.innerHTML = body(); };
+}
+function showNotif() {
+  openSheet('notif', t('notifications'), `<label class="check"><input type="checkbox" id="pref-badge" ${S.prefs.badge ? 'checked' : ''}>
+    <div><b>${t('showBadge')}</b><span>${t('showBadgeSub')}</span></div></label>`);
+  $('#pref-badge').addEventListener('change', (e) => { S.prefs.badge = e.target.checked; applyPrefs(); render(); });
+}
+function showLang() {
+  openSheet('lang', t('language'), `<div class="seg">
+    <button class="${S.prefs.lang === 'ms' ? 'on' : ''}" data-act="set-lang" data-v="ms">Bahasa Melayu</button>
+    <button class="${S.prefs.lang === 'en' ? 'on' : ''}" data-act="set-lang" data-v="en">English</button></div>`);
+}
+function showAnnouncements() {
+  const a = allAnnouncements();
+  const seen = seenList();
+  openSheet('ann', t('announcements'), a.map((x) => `<div class="ann ${x.system ? 'sys' : ''}">
+    ${x.system ? `<span class="ann-tag">${icon('rotate')} ${t('appUpdate')}</span>` : ''}${seen.includes(x.id) ? '' : `<span class="ann-new">${t('newLabel')}</span>`}
+    <b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(fmtDate(x.date))}</small></div>`).join(''));
+  S.seenAnn = a.map((x) => x.id);
+  save('osc.seenAnn', S.seenAnn);
+  $('#hdr').innerHTML = headerHtml();
+}
+function showHelp() {
+  const sc = school();
+  const contact = [
+    sc.phone && `<a class="item c-green" href="tel:${esc(sc.phone.replace(/\s/g, ''))}"><span class="item-ic">${icon('phone')}</span><span class="item-txt"><b>${esc(sc.phone)}</b><span>Telefon</span></span>${icon('right')}</a>`,
+    sc.email && `<a class="item c-blue" href="mailto:${esc(sc.email)}"><span class="item-ic">${icon('mail')}</span><span class="item-txt"><b>${esc(sc.email)}</b><span>Email</span></span>${icon('right')}</a>`,
+    sc.address && `<div class="item c-rose"><span class="item-ic">${icon('home')}</span><span class="item-txt"><b>${esc(sc.name)}</b><span>${esc(sc.address)}</span></span></div>`,
+    sc.officeHours && `<div class="item c-amber"><span class="item-ic">${icon('calendar')}</span><span class="item-txt"><b>${t('officeHours')}</b><span>${esc(sc.officeHours)}</span></span></div>`
+  ].filter(Boolean).join('');
+  openSheet('help', t('help'), `${contact ? `<div class="grp-label" style="margin-top:0">${t('contact')}</div><div class="card">${contact}</div>` : ''}
+    <div class="grp-label">${t('faq')}</div>
+    ${(FAQ[S.prefs.lang] || FAQ.en).map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}`);
+}
+function showAbout() {
+  const sc = school();
+  openSheet('about', t('about'), `<img class="about-logo" src="assets/logo.png" alt="">
+    <h2 class="center" style="margin:0">${esc(sc.appName)}</h2><p class="center" style="color:var(--muted);margin:4px 0 18px">${esc(sc.name)} • ${t('version')} ${APP_VERSION}</p>
+    ${sc.motto ? `<p class="center" style="font:italic 700 20px var(--serif);color:var(--accent)">"${esc(sc.motto)}"</p>` : ''}
+    <div class="note">${t('aboutText')}</div>
+    <div class="grp-label">${t('whatsNew')}</div>
+    <div class="card">${CHANGELOG.map(([v, d, txt], i) => `<div class="item"><span class="ver-tag ${i ? '' : 'new'}">v${v}</span>
+      <span class="item-txt">${changeItems(txt).map((x) => `<b style="font-size:13.5px;font-weight:600">${esc(x)}</b>`).join('')}<span>${esc(fmtDate(d))}</span></span></div>`).join('')}</div>`);
+}
+/* ---------------- Install (PWA) ---------------- */
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const UA = navigator.userAgent;
+const isIOS = () => /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = () => /android/i.test(UA);
+const isInApp = () => /FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp|Telegram|TikTok|Messenger/i.test(UA);
+const isIOSSafari = () => isIOS() && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(UA) && !isInApp();
+
+/* Is One Stop Center already installed on this device? */
+async function alreadyInstalled() {
+  if (isStandalone()) return true;
+  try {
+    if (navigator.getInstalledRelatedApps) {
+      const apps = await navigator.getInstalledRelatedApps();
+      if (apps && apps.length) return true;
+    }
+  } catch { /* not supported */ }
+  return false;
+}
+/* Wait a moment for the browser's "can install" signal (Chrome, Edge, Samsung Internet). */
+function waitForInstallEvent(ms) {
+  if (S.installEvt) return Promise.resolve();
+  return new Promise((r) => {
+    const tm = setTimeout(r, ms);
+    window.addEventListener('beforeinstallprompt', () => { clearTimeout(tm); setTimeout(r, 0); }, { once: true });
+  });
+}
+/* Runs on every visit: show the install screen only when the app is not installed. */
+async function maybeShowInstall() {
+  if (isStandalone()) { save('osc.installed', true); return; }
+  if (/[?&]pasang\b/.test(location.search)) { // test link: ...?pasang always shows the install screen
+    sessionStorage.removeItem('osc.installLater'); localStorage.removeItem('osc.installed');
+    await waitForInstallEvent(1500);
+    return showInstallGate();
+  }
+  if (sessionStorage.getItem('osc.installLater')) return;
+  if (await alreadyInstalled()) { save('osc.installed', true); return; }
+  if (S.installEvt) { localStorage.removeItem('osc.installed'); return showInstallGate('prompt'); } // browser says: not installed
+  if (load('osc.installed', false)) return;
+  if (isInApp()) return showInstallGate('inapp');
+  if (isIOS()) return showInstallGate(isIOSSafari() ? 'ios' : 'ios-other');
+  // Android: show the Install button straight away; it becomes active as soon as Chrome is ready.
+  if (isAndroid() || /mobile/i.test(UA)) return showInstallGate('android');
+  // Desktop: only offer it if the browser says it can install.
+  await waitForInstallEvent(4000);
+  if (S.installEvt) showInstallGate('prompt');
+}
+function installMode() {
+  if (S.installEvt) return 'prompt';
+  if (isInApp()) return 'inapp';
+  if (isIOS()) return isIOSSafari() ? 'ios' : 'ios-other';
+  return isAndroid() ? 'android' : 'desktop';
+}
+const IOS_SHARE = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
+function showInstallGate(mode = installMode()) {
+  if ($('#gate')) return;
+  const sc = school();
+  const step = (n, html) => `<li><span class="g-n">${n}</span><span>${html}</span></li>`;
+  const steps = {
+    ios: [t('iosStep1').replace('{share}', `<b class="g-ic">${IOS_SHARE}</b>`), t('iosStep2'), t('iosStep3')],
+    'ios-other': [t('iosOther1').replace('{share}', `<b class="g-ic">${IOS_SHARE}</b>`), t('iosStep2'), t('iosStep3')],
+    android: [t('andStep1'), t('andStep2'), t('andStep3')],
+    inapp: [t('inapp1'), t('inapp2'), t('inapp3')],
+    desktop: [t('deskStep1'), t('deskStep2')]
+  }[mode];
+  const benefits = [['home', t('benefit1')], ['arrow', t('benefit2')], ['shield', t('benefit3')]];
+  const el = document.createElement('div');
+  el.id = 'gate';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', t('installTitle'));
+  el.innerHTML = `<div class="g-in">
+    <div class="g-logo"><img src="assets/icon-192.png" alt=""></div>
+    <h2>${t('installTitle')}</h2>
+    <p class="g-sub">${esc(sc.appName)} • ${esc(sc.name)}</p>
+    <ul class="g-ben">${benefits.map(([ic, txt]) => `<li>${icon(ic)}<span>${esc(txt)}</span></li>`).join('')}</ul>
+    ${mode === 'prompt' || mode === 'android'
+      ? `<button class="g-btn ${S.installEvt ? '' : 'wait'}" id="g-install" data-act="gate-install">${S.installEvt ? icon('download') + ' ' + t('installNow') : icon('loader') + ' ' + t('preparing')}</button>
+         <p class="g-note" id="g-note">${S.installEvt ? '' : t('preparingSub')}</p>
+         <div class="g-how hidden" id="g-how"><b>${t('installHow')}</b><ol>${[t('andStep1'), t('andStep2'), t('andStep3')].map((h, k) => step(k + 1, h)).join('')}</ol></div>`
+      : `<div class="g-how"><b>${t('installHow')}</b><ol>${steps.map((h, k) => step(k + 1, h)).join('')}</ol></div>
+         ${mode === 'ios' || mode === 'ios-other' ? `<button class="g-btn ghost" data-act="gate-done">${icon('check')} ${t('alreadyInstalled')}</button>` : ''}
+         ${mode === 'inapp' ? `<button class="g-btn" data-act="gate-copy">${icon('link')} ${t('copyLink')}</button>` : ''}`}
+    <button class="g-later" data-act="gate-later">${t('continueWeb')}</button>
+  </div>`;
+  document.body.appendChild(el);
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => el.classList.add('show'));
+  if (!S.installEvt && $('#g-install')) {
+    // Chrome may take a while (it wants a tap and some time on the page). If it never comes, show the manual way.
+    setTimeout(() => {
+      if (S.installEvt || !$('#g-how')) return;
+      $('#g-how').classList.remove('hidden');
+      $('#g-note').textContent = t('slowSub');
+    }, 40000);
+  }
+}
+/* Chrome said "this app can be installed": turn the button on. */
+function gateReady() {
+  const btn = $('#g-install');
+  if (!btn) return;
+  btn.classList.remove('wait');
+  btn.innerHTML = icon('download') + ' ' + t('installNow');
+  $('#g-note').textContent = t('readySub');
+  $('#g-how')?.classList.add('hidden');
+}
+function closeGate(later = true) {
+  const el = $('#gate');
+  if (!el) return;
+  if (later) sessionStorage.setItem('osc.installLater', '1');
+  el.classList.remove('show');
+  setTimeout(() => { el.remove(); if (!$('#sheets').children.length) document.body.style.overflow = ''; }, 300);
+}
+async function gateInstall() {
+  const evt = S.installEvt;
+  if (!evt) {
+    const note = $('#g-note');
+    if (note) { note.textContent = t('notReady'); note.classList.add('flash'); setTimeout(() => note.classList.remove('flash'), 600); }
+    return;
+  }
+  evt.prompt();
+  const choice = await evt.userChoice.catch(() => null);
+  S.installEvt = null;
+  window.__bip = null;
+  if (choice && choice.outcome === 'accepted') { save('osc.installed', true); closeGate(false); toast(t('installed'), 3500); }
+  else closeGate();
+}
+function showInstall() { sessionStorage.removeItem('osc.installLater'); showInstallGate(); }
+
+/* =====================================================================
+   ADMIN
+   ===================================================================== */
+const A = { token: null, password: null, draft: null, sha: null, cfgSha: null, dirty: false, tab: 'links' };
+const DATA_PATH = 'data/links.json';
+const CONFIG_PATH = 'data/config.json';
+
+/* --- Encoding & crypto (token is AES-GCM encrypted with a key from the password) --- */
+const enc = new TextEncoder(), dec = new TextDecoder();
+function bytesToB64(buf) {
+  const b = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+const b64ToBytes = (s) => Uint8Array.from(atob(String(s).replace(/\s/g, '')), (c) => c.charCodeAt(0));
+const textToB64 = (txt) => bytesToB64(enc.encode(txt));
+const b64ToText = (b) => dec.decode(b64ToBytes(b));
+async function deriveKey(password, salt, iterations) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function sealToken(token, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 310000;
+  const key = await deriveKey(password, salt, iter);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(token));
+  return { v: 1, kdf: 'PBKDF2-SHA256', iter, salt: bytesToB64(salt), iv: bytesToB64(iv), data: bytesToB64(ct) };
+}
+async function openToken(vault, password) {
+  try {
+    const key = await deriveKey(password, b64ToBytes(vault.salt), vault.iter);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(vault.iv) }, key, b64ToBytes(vault.data));
+    return dec.decode(pt);
+  } catch { return null; } // wrong password
+}
+
+/* --- GitHub API --- */
+class GhError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+async function gh(token, path, opts = {}) {
+  let r;
+  try {
+    r = await fetch('https://api.github.com' + path, {
+      ...opts,
+      headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
+    });
+  } catch { throw new GhError(0, 'Tiada sambungan internet. Cuba lagi.'); }
+  if (r.ok) return r.status === 204 ? null : r.json();
+  let m = ''; try { m = (await r.json()).message || ''; } catch { /* no body */ }
+  throw new GhError(r.status, ghMessage(r.status, m));
+}
+function ghMessage(status, m) {
+  if (status === 401) return 'Token GitHub tidak sah atau sudah luput. Sila tukar token di tab Keselamatan (atau buat setup semula).';
+  if (status === 403) return 'Token tiada kebenaran untuk tulis ke repo ini. Pastikan "Contents: Read and write" dipilih semasa buat token.';
+  if (status === 404) return 'Repo atau branch tidak dijumpai. Semak nama owner, repo dan branch.';
+  if (status === 409 || status === 422) return 'Data telah diubah di tempat lain sejak anda log masuk. Muat semula panel admin dan cuba lagi.';
+  return `Ralat GitHub (${status}). ${m}`;
+}
+const repoPath = (c) => `/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.name)}`;
+async function ghGetFile(token, repo, path) {
+  try {
+    const f = await gh(token, `${repoPath(repo)}/contents/${path}?ref=${encodeURIComponent(repo.branch)}`);
+    return { text: b64ToText(f.content), sha: f.sha };
+  } catch (e) { if (e.status === 404) return null; throw e; }
+}
+async function ghPutFile(token, repo, path, text, sha, message) {
+  const body = { message, content: textToB64(text), branch: repo.branch };
+  if (sha) body.sha = sha;
+  const res = await gh(token, `${repoPath(repo)}/contents/${path}`, { method: 'PUT', body: JSON.stringify(body) });
+  return res.content.sha;
+}
+
+/* --- Busy buttons --- */
+async function busy(btn, fn) {
+  if (!btn || btn.disabled) return;
+  const html = btn.innerHTML;
+  btn.disabled = true; btn.classList.add('busy'); btn.innerHTML = icon('loader') + ' Sila tunggu…';
+  try { return await fn(); } finally { if (btn.isConnected) { btn.disabled = false; btn.classList.remove('busy'); btn.innerHTML = html; } }
+}
+const errBox = (id, msg) => { const el = $('#' + id); if (el) { el.className = msg ? 'note err' : 'hidden'; el.textContent = msg || ''; } };
+
+/* --- Entry point: Admin Access --- */
+async function showAdmin() {
+  if (A.token) return openAdminPanel();
+  await loadConfig();
+  if (!S.config.vault) return showSetup();
+  openSheet('login', 'Admin Access', `
+    <div class="center" style="margin:8px 0 18px"><span class="item-ic c-blue" style="margin:0 auto;width:64px;height:64px">${icon('lock')}</span></div>
+    <p class="center" style="color:var(--muted);margin:0 0 18px">Masukkan password admin untuk urus senarai pautan.</p>
+    <form id="login-form"><label class="field"><span>Password</span>
+      <input class="input" type="password" id="login-pw" autocomplete="current-password" required></label>
+      <div id="login-err" class="hidden"></div>
+      <button class="btn block" type="submit">${icon('key')} Log Masuk</button></form>
+    <p class="center" style="margin-top:18px"><button class="lnk" style="color:var(--muted);font-size:13px;text-decoration:underline" data-act="setup-again">Lupa password? Setup semula dengan token baru</button></p>`);
+  setTimeout(() => $('#login-pw')?.focus(), 50);
+  $('#login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type=submit]');
+    busy(btn, async () => {
+      errBox('login-err', '');
+      const pw = $('#login-pw').value;
+      const token = await openToken(S.config.vault, pw);
+      if (!token) return errBox('login-err', 'Password salah. Cuba lagi.');
+      try {
+        await startAdmin(token, pw, S.config.repo);
+        closeSheet('login');
+        openAdminPanel();
+      } catch (err) { errBox('login-err', err.message); }
+    });
+  });
+}
+
+async function startAdmin(token, password, repo) {
+  const [dataFile, cfgFile] = await Promise.all([ghGetFile(token, repo, DATA_PATH), ghGetFile(token, repo, CONFIG_PATH)]);
+  A.token = token; A.password = password;
+  A.draft = normalize(dataFile ? JSON.parse(dataFile.text) : clone(S.data));
+  A.sha = dataFile ? dataFile.sha : null;
+  A.cfgSha = cfgFile ? cfgFile.sha : null;
+  if (cfgFile) S.config = JSON.parse(cfgFile.text);
+  S.config.repo = repo;
+  A.dirty = false;
+}
+
+/* --- First-time setup (and "forgot password") --- */
+function showSetup(again = false) {
+  const r = S.config.repo || guessRepo();
+  const tokenUrl = 'https://github.com/settings/personal-access-tokens/new';
+  openSheet('setup', 'Setup Admin (sekali sahaja)', `
+    ${again ? '<div class="note warn">Ini akan menggantikan password admin lama. Anda perlukan token GitHub yang baru (token lama tidak boleh dibaca semula).</div>' : ''}
+    <div class="note"><b>Langkah 1: Buat token GitHub (percuma)</b><ol>
+      <li>Buka <a href="${tokenUrl}" target="_blank" rel="noopener">github.com → Fine-grained token</a> (log masuk GitHub dahulu).</li>
+      <li><b>Token name:</b> <code>One Stop Center</code>. <b>Expiration:</b> pilih tempoh (cth. 1 tahun).</li>
+      <li><b>Repository access:</b> pilih <i>Only select repositories</i> → <code>${esc(r.name || 'OneStopCenter')}</code>.</li>
+      <li><b>Permissions → Repository permissions → Contents:</b> pilih <i>Read and write</i>.</li>
+      <li>Tekan <b>Generate token</b>, kemudian salin token (bermula dengan <code>github_pat_</code>).</li></ol></div>
+    <form id="setup-form">
+      <div class="note" style="background:var(--surface)"><b>Langkah 2: Isi maklumat di bawah</b></div>
+      <label class="field"><span>Token GitHub</span><input class="input" id="su-token" type="password" autocomplete="off" placeholder="github_pat_…" required></label>
+      <label class="field"><span>Password admin baru</span><input class="input" id="su-pw" type="password" autocomplete="new-password" minlength="8" required>
+        <small>Sekurang-kurangnya 8 aksara. Guna password yang kuat. Password inilah yang admin akan guna untuk log masuk.</small></label>
+      <label class="field"><span>Ulang password</span><input class="input" id="su-pw2" type="password" autocomplete="new-password" required></label>
+      <details class="faq"><summary>Tetapan repo (biasanya tak perlu ubah)</summary><div style="padding:0 16px 6px">
+        <label class="field"><span>Owner (nama akaun GitHub)</span><input class="input" id="su-owner" value="${esc(r.owner)}" required></label>
+        <label class="field"><span>Repo</span><input class="input" id="su-repo" value="${esc(r.name)}" required></label>
+        <label class="field"><span>Branch</span><input class="input" id="su-branch" value="${esc(r.branch || 'main')}" required>
+          <small>Mesti sama dengan branch yang dipilih untuk GitHub Pages.</small></label></div></details>
+      <div id="su-err" class="hidden"></div>
+      <button class="btn block" type="submit">${icon('check')} Simpan & Mula</button>
+    </form>`, { full: true });
+  $('#setup-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    busy(e.target.querySelector('button[type=submit]'), async () => {
+      errBox('su-err', '');
+      const token = $('#su-token').value.trim(), pw = $('#su-pw').value;
+      const repo = { owner: $('#su-owner').value.trim(), name: $('#su-repo').value.trim(), branch: $('#su-branch').value.trim() };
+      if (pw.length < 8) return errBox('su-err', 'Password mesti sekurang-kurangnya 8 aksara.');
+      if (pw !== $('#su-pw2').value) return errBox('su-err', 'Password tidak sama. Sila taip semula.');
+      try {
+        const info = await gh(token, repoPath(repo));
+        if (info.permissions && !info.permissions.push) throw new GhError(403, ghMessage(403));
+        await startAdmin(token, pw, repo);
+        const cfg = { repo, vault: await sealToken(token, pw), updated: new Date().toISOString() };
+        A.cfgSha = await ghPutFile(token, repo, CONFIG_PATH, JSON.stringify(cfg, null, 2) + '\n', A.cfgSha, 'Setup admin One Stop Center');
+        S.config = cfg;
+        if (!A.sha) { // links.json missing in repo: create it from what the app shows
+          A.sha = await ghPutFile(token, repo, DATA_PATH, JSON.stringify(A.draft, null, 2) + '\n', null, 'Cipta senarai pautan');
+        }
+        closeSheet('setup');
+        toast('Setup berjaya! Anda kini log masuk sebagai admin.', 3500);
+        openAdminPanel();
+      } catch (err) { errBox('su-err', err.message); }
+    });
+  });
+}
+
+/* --- Admin panel --- */
+function openAdminPanel() {
+  openSheet('admin', 'Panel Admin', '', {
+    full: true,
+    foot: `<button class="btn ghost" data-act="admin-logout">${icon('logout')} Keluar</button>
+           <button class="btn green block" id="publish-btn" data-act="publish">${icon('upload')} Simpan & Terbit</button>`
+  });
+  renderAdmin();
+}
+function markDirty() { A.dirty = true; const d = $('#dirty'); if (d) d.classList.remove('hidden'); }
+function renderAdmin() {
+  const body = sheetBody('admin');
+  if (!body) return;
+  const tabs = [['links', 'link', 'Pautan'], ['ann', 'megaphone', 'Pengumuman'], ['school', 'home', 'Sekolah'], ['security', 'shield', 'Keselamatan']];
+  const pane = { links: adminLinks, ann: adminAnn, school: adminSchool, security: adminSecurity }[A.tab]();
+  body.innerHTML = `<div class="seg tabs">${tabs.map(([id, ic, label]) => `<button class="${A.tab === id ? 'on' : ''}" data-act="admin-tab" data-tab="${id}">${icon(ic)}${label}</button>`).join('')}</div>
+    <div id="dirty" class="dirty-bar ${A.dirty ? '' : 'hidden'}">${icon('info')} Ada perubahan belum disimpan. Tekan <b>Simpan & Terbit</b>.</div>${pane}`;
+  if (A.tab === 'security') bindSecurityForms();
+  if (A.tab === 'school') {
+    body.querySelectorAll('[data-school]').forEach((el) => el.addEventListener('input', () => { A.draft.school[el.dataset.school] = el.value; markDirty(); }));
+  }
+}
+function adminLinks() {
+  const L = A.draft.links;
+  return `<button class="btn block" data-act="link-edit" style="margin-bottom:14px">${icon('plus')} Tambah Pautan Baru</button>
+    ${L.length ? `<div class="list">${L.map((l, i) => `<div class="row c-${esc(l.color)}">
+      <button class="row-main" data-act="link-edit" data-id="${esc(l.id)}"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span>
+        <span class="row-txt"><b>${esc(l.title || '(tiada nama)')}</b><span>${esc(l.url || '⚠ Tiada URL')}</span>
+        <i>${esc(l.category)}${l.quickAccess ? ' • AKSES PANTAS' : ''}${l.featured ? ' • FEATURED' : ''}${l.main ? ' • MAIN' : ''}</i></span></button>
+      <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Naik">${icon('up')}</button>
+      <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="1" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Turun">${icon('down')}</button>
+    </div>`).join('')}</div>` : emptyBox('link', 'Tiada pautan', 'Tekan "Tambah Pautan Baru".')}
+    <p class="foot-note">Susunan di sini = susunan asal untuk semua pengguna. Tekan pautan untuk edit atau padam.</p>`;
+}
+function adminAnn() {
+  const a = A.draft.announcements;
+  return `<button class="btn block" data-act="ann-edit" style="margin-bottom:14px">${icon('plus')} Tambah Pengumuman</button>
+    ${a.length ? a.map((x) => `<div class="ann"><b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(fmtDate(x.date))}</small>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" data-act="ann-edit" data-id="${esc(x.id)}">${icon('edit')} Edit</button>
+      <button class="btn ghost" style="color:#e11d48" data-act="ann-del" data-id="${esc(x.id)}">${icon('trash')} Padam</button></div></div>`).join('')
+      : emptyBox('megaphone', 'Tiada pengumuman', '')}
+    <p class="foot-note">Pengumuman terbaru dipaparkan di atas. Pengguna akan nampak titik pada loceng 🔔.</p>`;
+}
+function adminSchool() {
+  const sc = A.draft.school;
+  const f = (k, label, ph = '', type = 'text') => `<label class="field"><span>${label}</span><input class="input" type="${type}" data-school="${k}" value="${esc(sc[k] || '')}" placeholder="${esc(ph)}"></label>`;
+  return `${f('appName', 'Nama app', 'One Stop Center')}${f('name', 'Nama sekolah', 'Sekolah Tinta')}${f('tagline', 'Tagline', 'Learn • Grow • Make a Difference')}
+    ${f('motto', 'Moto (skrin pembuka)', 'Small Steps, Big Future')}${f('values', 'Nilai (skrin pembuka)', 'ILMU • ADAB • MASA DEPAN')}
+    <div class="grp-label">Hubungi pejabat (Bantuan & Sokongan)</div>
+    ${f('phone', 'No. telefon', '03-1234 5678', 'tel')}${f('email', 'Email', 'pejabat@sekolah.edu.my', 'email')}${f('address', 'Alamat')}${f('officeHours', 'Waktu pejabat')}`;
+}
+function adminSecurity() {
+  const r = S.config.repo;
+  const hist = `https://github.com/${encodeURIComponent(r.owner)}/${encodeURIComponent(r.name)}/commits/${encodeURIComponent(r.branch)}/${DATA_PATH}`;
+  return `<div class="note">Disambung ke repo <code>${esc(r.owner)}/${esc(r.name)}</code> (branch <code>${esc(r.branch)}</code>).<br>
+      <a href="${hist}" target="_blank" rel="noopener">Lihat sejarah perubahan</a>. Setiap simpanan direkod & boleh dikembalikan.</div>
+    <form id="pw-form" class="card" style="padding:18px;margin-bottom:16px"><b style="display:block;margin-bottom:12px">Tukar password admin</b>
+      <label class="field"><span>Password baru</span><input class="input" id="np1" type="password" minlength="8" autocomplete="new-password" required></label>
+      <label class="field"><span>Ulang password baru</span><input class="input" id="np2" type="password" autocomplete="new-password" required></label>
+      <div id="pw-err" class="hidden"></div><button class="btn block" type="submit">${icon('key')} Tukar Password</button></form>
+    <form id="tk-form" class="card" style="padding:18px"><b style="display:block;margin-bottom:6px">Tukar token GitHub</b>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:14px">Guna ini bila token lama hampir luput. Password kekal sama.</p>
+      <label class="field"><span>Token baru</span><input class="input" id="nt" type="password" placeholder="github_pat_…" autocomplete="off" required></label>
+      <div id="tk-err" class="hidden"></div><button class="btn block" type="submit">${icon('rotate')} Tukar Token</button></form>`;
+}
+async function saveVault(token, password, msg) {
+  const cfg = { repo: S.config.repo, vault: await sealToken(token, password), updated: new Date().toISOString() };
+  A.cfgSha = await ghPutFile(token, S.config.repo, CONFIG_PATH, JSON.stringify(cfg, null, 2) + '\n', A.cfgSha, msg);
+  S.config = cfg;
+}
+function bindSecurityForms() {
+  $('#pw-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    busy(e.target.querySelector('button'), async () => {
+      errBox('pw-err', '');
+      const p1 = $('#np1').value;
+      if (p1.length < 8) return errBox('pw-err', 'Password mesti sekurang-kurangnya 8 aksara.');
+      if (p1 !== $('#np2').value) return errBox('pw-err', 'Password tidak sama.');
+      try { await saveVault(A.token, p1, 'Tukar password admin'); A.password = p1; e.target.reset(); toast('Password berjaya ditukar.'); }
+      catch (err) { errBox('pw-err', err.message); }
+    });
+  });
+  $('#tk-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    busy(e.target.querySelector('button'), async () => {
+      errBox('tk-err', '');
+      const nt = $('#nt').value.trim();
+      try {
+        const info = await gh(nt, repoPath(S.config.repo));
+        if (info.permissions && !info.permissions.push) throw new GhError(403, ghMessage(403));
+        await saveVault(nt, A.password, 'Tukar token admin');
+        A.token = nt; e.target.reset(); toast('Token berjaya ditukar.');
+      } catch (err) { errBox('tk-err', err.message); }
+    });
+  });
+}
+
+/* --- Logo upload: shrink the picture in the browser and keep it inside links.json --- */
+function shrinkImage(file, size = 160) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const g = c.getContext('2d');
+      const k = Math.min(size / img.width, size / img.height);
+      const w = img.width * k, h = img.height * k;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+      let out = c.toDataURL('image/webp', 0.86);
+      if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/png');
+      resolve(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    img.src = url;
+  });
+}
+function bindLogoUpload(l) {
+  const prev = $('#logo-prev'), data = $('#logo-data'), del = $('#logo-del');
+  const show = () => {
+    const tmp = { ...l, image: data.value, icon: (document.querySelector('#link-form [name=icon]:checked') || {}).value || l.icon };
+    prev.className = `logo-prev qicon c-${(document.querySelector('#link-form [name=color]:checked') || {}).value || l.color}${iconCls(tmp)}`;
+    prev.innerHTML = linkIcon(tmp);
+    del.classList.toggle('hidden', !data.value);
+  };
+  $('#logo-file').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    if (!f.type.startsWith('image/')) return toast('Sila pilih fail gambar (PNG/JPG).');
+    try { data.value = await shrinkImage(f); show(); toast('Logo dimuat naik (belum diterbit)'); }
+    catch { toast('Gambar tidak dapat dibaca. Cuba fail lain.'); }
+    e.target.value = '';
+  });
+  del.addEventListener('click', () => { data.value = ''; show(); });
+  $('#link-form').addEventListener('change', (e) => { if (e.target.name === 'icon' || e.target.name === 'color') show(); });
+}
+
+/* --- Link editor --- */
+function showLinkEditor(id) {
+  const existing = id ? A.draft.links.find((l) => l.id === id) : null;
+  const l = existing ? clone(existing) : { id: uid(), title: '', description: '', url: 'https://', category: 'SCHOOL', icon: 'globe', color: 'blue', quickAccess: true, featured: false, main: false };
+  const cats = [...new Set([...DEFAULT_CATS, ...A.draft.links.map((x) => x.category)])].filter(Boolean);
+  openSheet('linked', existing ? 'Edit Pautan' : 'Pautan Baru', `<form id="link-form">
+    <label class="field"><span>Nama *</span><input class="input" name="title" value="${esc(l.title)}" required maxlength="60" placeholder="cth. Website Sekolah Tinta"></label>
+    <label class="field"><span>Penerangan ringkas</span><textarea class="input" name="description" rows="2" style="min-height:0" maxlength="120" placeholder="cth. Tempahan bilik & makmal">${esc(l.description)}</textarea></label>
+    <label class="field"><span>URL (alamat pautan) *</span><input class="input" name="url" type="url" inputmode="url" value="${esc(l.url)}" required placeholder="https://…">
+      <small>Mesti bermula dengan https:// (atau mailto: / tel:)</small></label>
+    <label class="field"><span>Kategori</span><input class="input" name="category" list="cat-list" value="${esc(l.category)}" required maxlength="20" style="text-transform:uppercase">
+      <datalist id="cat-list">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist><small>Pilih dari senarai atau taip kategori baru.</small></label>
+    <div class="field"><span>Logo sendiri (pilihan)</span>
+      <div class="logo-up">
+        <span class="logo-prev qicon c-${esc(l.color)}${iconCls(l)}" id="logo-prev">${linkIcon(l)}</span>
+        <div class="logo-btns">
+          <label class="btn ghost">${icon('upload')} Muat naik logo<input type="file" id="logo-file" accept="image/*" class="sr"></label>
+          <button type="button" class="btn ghost ${safeImg(l.image) ? '' : 'hidden'}" id="logo-del" style="color:#e11d48">${icon('trash')} Buang logo</button>
+        </div>
+      </div>
+      <input type="hidden" name="image" id="logo-data" value="${esc(safeImg(l.image))}">
+      <small>PNG/JPG. Logo akan dikecilkan secara automatik. Jika tiada logo, ikon di bawah digunakan.</small></div>
+    <div class="field"><span>Ikon</span><div class="pick">${PICK_ICONS.map((ic) => `<label><input type="radio" name="icon" value="${ic}" ${l.icon === ic ? 'checked' : ''} aria-label="${ic}"><span class="sw">${icon(ic)}</span></label>`).join('')}</div></div>
+    <div class="field"><span>Warna</span><div class="pick">${COLORS.map((c) => `<label class="c-${c}"><input type="radio" name="color" value="${c}" ${l.color === c ? 'checked' : ''} aria-label="${c}"><span class="sw"><span class="dotc"></span></span></label>`).join('')}</div></div>
+    <label class="check"><input type="checkbox" name="quickAccess" ${l.quickAccess ? 'checked' : ''}><div><b>Tunjuk di Akses Pantas</b><span>Kad besar di halaman Utama</span></div></label>
+    <label class="check"><input type="checkbox" name="featured" ${l.featured ? 'checked' : ''}><div><b>Featured</b><span>Kad lebar dengan label "Featured"</span></div></label>
+    <label class="check"><input type="checkbox" name="main" ${l.main ? 'checked' : ''}><div><b>Label MAIN</b><span>Untuk laman utama sekolah</span></div></label>
+    <div id="le-err" class="hidden"></div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      ${existing ? `<button type="button" class="btn danger" data-act="link-del" data-id="${esc(l.id)}">${icon('trash')}</button>` : ''}
+      <button class="btn block" type="submit">${icon('check')} ${existing ? 'Kemas kini' : 'Tambah'}</button></div>
+    <p class="foot-note">Perubahan hanya diterbitkan selepas anda tekan <b>Simpan & Terbit</b>.</p></form>`, { full: true, back: true });
+  bindLogoUpload(l);
+  $('#link-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const url = String(f.get('url') || '').trim();
+    if (!safeUrl(url) || /^https?:\/\/$/i.test(url)) return errBox('le-err', 'URL tidak sah. Contoh: https://www.sekolahtinta.edu.my');
+    Object.assign(l, {
+      title: String(f.get('title')).trim(), description: String(f.get('description')).trim(), url,
+      category: String(f.get('category')).trim().toUpperCase() || 'SCHOOL', icon: f.get('icon') || 'globe', color: f.get('color') || 'blue',
+      image: safeImg(f.get('image')),
+      quickAccess: f.has('quickAccess'), featured: f.has('featured'), main: f.has('main')
+    });
+    if (existing) Object.assign(existing, l); else A.draft.links.push(l);
+    markDirty();
+    closeSheet('linked');
+    renderAdmin();
+    toast(existing ? 'Pautan dikemas kini (belum diterbit)' : 'Pautan ditambah (belum diterbit)');
+  });
+}
+function showAnnEditor(id) {
+  const existing = id ? A.draft.announcements.find((a) => a.id === id) : null;
+  const a = existing ? clone(existing) : { id: uid(), title: '', body: '', date: today() };
+  openSheet('anned', existing ? 'Edit Pengumuman' : 'Pengumuman Baru', `<form id="ann-form">
+    <label class="field"><span>Tajuk *</span><input class="input" name="title" value="${esc(a.title)}" required maxlength="80"></label>
+    <label class="field"><span>Isi</span><textarea class="input" name="body" maxlength="600">${esc(a.body)}</textarea></label>
+    <label class="field"><span>Tarikh</span><input class="input" type="date" name="date" value="${esc(a.date)}"></label>
+    <button class="btn block" type="submit">${icon('check')} ${existing ? 'Kemas kini' : 'Tambah'}</button></form>`, { full: true, back: true });
+  $('#ann-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    Object.assign(a, { title: String(f.get('title')).trim(), body: String(f.get('body')).trim(), date: f.get('date') || today() });
+    if (existing) Object.assign(existing, a);
+    else { a.id = uid(); A.draft.announcements.unshift(a); } // new id so users see the bell dot
+    markDirty();
+    closeSheet('anned');
+    renderAdmin();
+  });
+}
+
+async function publish(btn) {
+  if (!A.dirty) return toast('Tiada perubahan untuk disimpan.');
+  await busy(btn, async () => {
+    try {
+      const text = JSON.stringify(A.draft, null, 2) + '\n';
+      A.sha = await ghPutFile(A.token, S.config.repo, DATA_PATH, text, A.sha, `Kemas kini One Stop Center (${new Date().toLocaleString('ms-MY')})`);
+      S.data = normalize(clone(A.draft));
+      save('osc.cache', S.data);
+      A.dirty = false;
+      renderAdmin();
+      render();
+      toast('✅ Disimpan! Semua pengguna akan nampak dalam ~1 minit.', 4000);
+    } catch (err) {
+      toast(err.message, 6000);
+      if (err.status === 409 || err.status === 422) {
+        if (confirm('Data di GitHub lebih baru. Muat semula data terkini? (Perubahan anda yang belum disimpan akan hilang)')) {
+          await startAdmin(A.token, A.password, S.config.repo); renderAdmin();
+        }
+      }
+    }
+  });
+}
+function adminLogout() {
+  if (A.dirty && !confirm('Ada perubahan belum disimpan. Keluar juga?')) return;
+  Object.assign(A, { token: null, password: null, draft: null, sha: null, dirty: false, tab: 'links' });
+  closeSheet('admin');
+  toast('Anda telah log keluar.');
+}
+
+/* ---------------- Actions (event delegation) ---------------- */
+const ACTIONS = {
+  tab: (el) => setTab(el.dataset.tab),
+  'go-websites': () => { S.wQuery = S.query; setTab('websites'); },
+  nolink: () => toast(t('noLink')),
+  fav: (el) => {
+    const id = el.dataset.id, i = S.favs.indexOf(id);
+    if (i >= 0) S.favs.splice(i, 1); else S.favs.push(id);
+    save('osc.favs', S.favs);
+    toast(i >= 0 ? t('favRemoved') : t('favAdded'), 1500);
+    render();
+  },
+  cat: (el) => { S.cat = el.dataset.cat; render(); },
+  arrange: () => { S.arranging = !S.arranging; $('#home-body').innerHTML = homeBody(); fitHome(); },
+  qmove: (el) => {
+    const ids = quickLinks().map((l) => l.id), i = ids.indexOf(el.dataset.id), j = i + Number(el.dataset.dir);
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    S.order = ids; save('osc.order', ids);
+    $('#home-body').innerHTML = homeBody();
+  },
+  announcements: showAnnouncements,
+  appearance: showAppearance,
+  notif: showNotif,
+  lang: showLang,
+  'reset-order': () => { S.order = null; localStorage.removeItem('osc.order'); toast(t('resetDone')); },
+  install: showInstall,
+  'gate-install': gateInstall,
+  'gate-later': () => closeGate(),
+  'gate-done': () => { save('osc.installed', true); closeGate(false); },
+  'gate-copy': async () => {
+    try { await navigator.clipboard.writeText(location.href.split('#')[0]); toast(t('linkCopied')); }
+    catch { prompt(t('copyLink'), location.href.split('#')[0]); }
+  },
+  help: showHelp,
+  about: showAbout,
+  admin: showAdmin,
+  'setup-again': () => { if (confirm('Setup semula akan menggantikan password admin. Teruskan?')) { closeSheet('login'); showSetup(true); } },
+  'close-sheet': (el) => closeSheet(el.dataset.id),
+  'set-theme': (el) => { S.prefs.theme = el.dataset.v; applyPrefs(); showAppearance.refresh(); },
+  'set-accent': (el) => { S.prefs.accent = el.value; applyPrefs(); render(); },
+  'set-lang': (el) => { S.prefs.lang = el.dataset.v; applyPrefs(); closeSheet('lang'); render(); },
+  'admin-tab': (el) => { A.tab = el.dataset.tab; renderAdmin(); },
+  'link-edit': (el) => showLinkEditor(el.dataset.id),
+  'link-move': (el) => {
+    const L = A.draft.links, i = Number(el.dataset.i), j = i + Number(el.dataset.dir);
+    if (j < 0 || j >= L.length) return;
+    [L[i], L[j]] = [L[j], L[i]];
+    markDirty(); renderAdmin();
+  },
+  'link-del': (el) => {
+    const L = A.draft.links, i = L.findIndex((l) => l.id === el.dataset.id);
+    if (i < 0 || !confirm(`Padam "${L[i].title}"?`)) return;
+    L.splice(i, 1); markDirty(); closeSheet('linked'); renderAdmin(); toast('Pautan dipadam (belum diterbit)');
+  },
+  'ann-edit': (el) => showAnnEditor(el.dataset.id),
+  'ann-del': (el) => {
+    const a = A.draft.announcements, i = a.findIndex((x) => x.id === el.dataset.id);
+    if (i < 0 || !confirm(`Padam pengumuman "${a[i].title}"?`)) return;
+    a.splice(i, 1); markDirty(); renderAdmin();
+  },
+  publish: (el) => publish(el),
+  'admin-logout': adminLogout
+};
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = ACTIONS[el.dataset.act];
+  if (!act) return;
+  if (el.tagName === 'A' || el.tagName === 'BUTTON') e.preventDefault();
+  act(el, e);
+});
+document.addEventListener('change', (e) => {
+  if (e.target.matches('input[data-accent-pick]')) ACTIONS['set-accent'](e.target);
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'q-home') { S.query = e.target.value; $('#home-body').innerHTML = homeBody(); fitHome(); }
+  if (e.target.id === 'q-web') { S.wQuery = e.target.value; $('#web-body').innerHTML = webBody(); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('#sheets').children.length) {
+    const top = $('#sheets').lastElementChild;
+    if (top.dataset.sheet === 'admin') adminLogout(); else closeSheet(top.dataset.sheet);
+  }
+});
+window.addEventListener('beforeunload', (e) => { if (A.dirty) { e.preventDefault(); e.returnValue = ''; } });
+let fitTimer;
+window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitHome, 120); });
+document.fonts?.ready.then(fitHome);
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; gateReady(); });
+window.addEventListener('appinstalled', () => { save('osc.installed', true); S.installEvt = null; closeGate(false); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (S.prefs.theme === 'system') applyPrefs(); });
+
+/* ---------------- Splash & start ---------------- */
+function runSplash(ready, onDone) {
+  const sp = $('#splash');
+  const sc = school();
+  if (sessionStorage.getItem('osc.splash')) { sp.remove(); onDone(); return; }
+  $('#sp-ver').textContent = `VER ${APP_VERSION} • SECURE`;
+  $('#sp-title').textContent = sc.appName;
+  $('#sp-school').textContent = sc.name.toUpperCase();
+  if (sc.motto) $('#sp-motto').textContent = `"${sc.motto}"`;
+  if (sc.values) $('#sp-values').textContent = sc.values;
+  const msgs = ['INITIALIZING DIGITAL CAMPUS…', 'LOADING SCHOOL PORTALS…', 'SYNCING QUICK ACCESS…', 'PORTAL READY'];
+  let p = 0, finished = false;
+  const meta = $('meta[name="theme-color"]');
+  meta.setAttribute('content', '#1b4ccc');
+  const finish = () => {
+    if (finished) return; finished = true;
+    meta.setAttribute('content', ACCENTS[S.prefs.accent] || ACCENTS.blue);
+    sessionStorage.setItem('osc.splash', '1');
+    sp.classList.add('done');
+    setTimeout(() => { sp.remove(); onDone(); }, 600);
+  };
+  sp.addEventListener('click', finish);
+  const tick = setInterval(() => {
+    p = Math.min(100, p + (ready() ? 1.7 : 0.8));
+    $('#sp-bar').style.width = p + '%';
+    $('#sp-pct').textContent = `[${String(Math.round(p)).padStart(3, '0')}%]`;
+    $('#sp-msg').textContent = msgs[Math.min(msgs.length - 1, Math.floor(p / 26))];
+    if (p >= 100) { clearInterval(tick); setTimeout(finish, 250); }
+  }, 40);
+}
+
+/* ---------------- Preview (admin only) ----------------
+   preview/index.html sets window.OSC_PREVIEW = true and <base href="../">,
+   so the preview shares the real data (data/links.json) with the official site. */
+const PREVIEW = !!window.OSC_PREVIEW;
+function previewBanner() {
+  const b = document.createElement('div');
+  b.className = 'pv-banner';
+  b.textContent = `PREVIEW v${APP_VERSION} • ADMIN SAHAJA`;
+  document.body.appendChild(b);
+}
+async function previewLock() {
+  if (sessionStorage.getItem('osc.previewOk')) return;
+  await loadConfig();
+  if (!S.config.vault) return; // admin not set up yet
+  return new Promise((resolve) => {
+    const el = document.createElement('div');
+    el.id = 'gate';
+    el.className = 'show';
+    el.style.zIndex = '130'; // above the splash screen
+    el.innerHTML = `<div class="g-in">
+      <div class="g-logo"><img src="assets/icon-192.png" alt=""></div>
+      <h2>Preview Admin</h2>
+      <p class="g-sub">Versi ${APP_VERSION} (belum diterbitkan kepada umum)</p>
+      <form id="pv-form" class="g-how"><b>Masukkan password admin</b>
+        <input class="input" type="password" id="pv-pw" autocomplete="current-password" required style="margin:4px 0 10px">
+        <p id="pv-err" class="hidden" style="color:#e11d48;font-size:13px;margin:0 0 8px">Password salah. Cuba lagi.</p>
+        <button class="btn block" type="submit">${icon('lock')} Buka Preview</button></form>
+      <a class="g-later" href="./">Pergi ke laman rasmi</a></div>`;
+    document.body.appendChild(el);
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => $('#pv-pw')?.focus(), 50);
+    $('#pv-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      await busy(btn, async () => {
+        const ok = await openToken(S.config.vault, $('#pv-pw').value);
+        if (!ok) { $('#pv-err').classList.remove('hidden'); return; }
+        sessionStorage.setItem('osc.previewOk', '1');
+        el.remove();
+        document.body.style.overflow = '';
+        resolve();
+      });
+    });
+  });
+}
+
+(async function start() {
+  applyPrefs();
+  if (PREVIEW) { previewBanner(); await previewLock(); }
+  const hashTab = location.hash.slice(1);
+  if (['websites', 'favorites', 'settings'].includes(hashTab)) S.tab = hashTab;
+  const cached = load('osc.cache', null);
+  if (cached) S.data = normalize(cached);
+  S.installEvt = window.__bip || null; // captured early in index.html
+  const lastVer = load('osc.ver', null);
+  if (!PREVIEW) {
+    if (lastVer && lastVer !== APP_VERSION) setTimeout(() => toast(`✨ ${t('updatedTo')} ${APP_VERSION}`, 3500), 3200);
+    save('osc.ver', APP_VERSION);
+  }
+  let loaded = false;
+  runSplash(() => loaded, () => { if (!PREVIEW) maybeShowInstall(); });
+  render();
+  await loadData();
+  loaded = true;
+  render();
+  loadConfig();
+  if (!PREVIEW && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();

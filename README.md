@@ -59,6 +59,13 @@ Guna password yang kuat.
 
 ## Versi
 
+**Dua link:**
+- **Rasmi (semua pengguna):** `https://akmalhakim-96.github.io/OneStopCenter/`
+- **Preview (admin sahaja, perlu password admin):** `https://akmalhakim-96.github.io/OneStopCenter/preview/`
+
+Preview guna data yang sama (`data/links.json`) tetapi menjalankan versi app yang baru. Ia dibina dengan
+`python3 scripts/make-preview.py`, dan hanya folder `preview/` dihantar ke `main` semasa semakan.
+
 **Aliran kemas kini:** perubahan app dibuat di branch kerja dahulu dan disemak oleh admin.
 Hanya selepas admin sahkan ("confirm update ke web"), perubahan dihantar ke branch `main` dan keluar di laman.
 Versi baru diumumkan secara automatik di loceng 🔔 bersama senarai apa yang baru (diambil dari baris pertama `CHANGELOG`).
