@@ -61,7 +61,7 @@ Guna password yang kuat.
 
 **Dua link:**
 - **Rasmi (semua pengguna):** `https://akmalhakim-96.github.io/OneStopCenter/`
-- **OSC Admin / preview (admin sahaja):** `https://akmalhakim-96.github.io/OneStopCenter/preview/`
+- **OSC Admin (admin sahaja):** `https://akmalhakim-96.github.io/osc-admin/` (repo `osc-admin`, alamat berasingan supaya dua app boleh dipasang serentak)
 
 Preview guna data yang sama (`data/links.json`) tetapi menjalankan versi app yang baru. Ia dibina dengan
 `python3 scripts/make-preview.py`, dan hanya folder `preview/` dihantar ke `main` semasa semakan.

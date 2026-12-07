@@ -4,7 +4,11 @@ Pemilik: admin Sekolah Tinta. **Balas dalam Bahasa Melayu, ringkas dan mudah.**
 
 ## Dua app
 - **Rasmi:** `https://akmalhakim-96.github.io/OneStopCenter/` = fail root di branch `main` (`index.html`, `app.js`, `styles.css`, `sw.js`, `manifest.webmanifest`).
-- **OSC Admin (preview):** `/preview/` = dibina dengan `python3 scripts/make-preview.py` (guna `<base href="../">`, `window.OSC_PREVIEW = true`).
+- **OSC Admin:** `https://akmalhakim-96.github.io/osc-admin/` = repo berasingan `akmalhakim-96/osc-admin`
+  (klon di `/home/user/osc-admin`). Alamat berasingan supaya Android benarkan dua app dipasang serentak.
+  Ia guna `<base href="/OneStopCenter/">` + `window.OSC_PREVIEW = true` dan menjalankan `preview/app.js` dari repo ini.
+- `python3 scripts/make-preview.py` membina `preview/` (app.js, styles.css, release.json, _release/;
+  `preview/index.html` hanya redirect) dan `preview/_admin/` (isi repo osc-admin).
 - GitHub Pages deploy dari `main`. Branch kerja: `ccr-7f9db23c-y3z9lj`.
 
 ## Peraturan wajib
@@ -14,6 +18,7 @@ Pemilik: admin Sekolah Tinta. **Balas dalam Bahasa Melayu, ringkas dan mudah.**
    kemudian hantar **hanya** `preview/` (+ `scripts/`, `CLAUDE.md`, aset baru) ke `main` melalui worktree:
    `git fetch origin main && git checkout -B main-preview origin/main && git checkout ccr-7f9db23c-y3z9lj -- preview scripts CLAUDE.md`
    → commit → `git push origin main-preview:main`. Selepas itu merge `origin/main` ke ccr.
+   Jika `preview/_admin/` berubah: `cp -r preview/_admin/. /home/user/osc-admin/`, commit dan push `main` repo osc-admin.
 3. **Jangan sentuh `data/links.json` atau `data/config.json`** (data sebenar + token tersulit admin).
 4. Jangan letak token/password dalam kod atau commit.
 
