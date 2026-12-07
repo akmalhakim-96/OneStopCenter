@@ -79,6 +79,14 @@ function icon(name, cls = '') {
   return `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.link}</svg>`;
 }
 
+/* A link shows its uploaded logo if it has one, otherwise its icon. */
+const safeImg = (src) => /^data:image\/(png|webp|jpeg|gif);base64,[a-z0-9+/=]+$/i.test(String(src || '')) ? src : '';
+function linkIcon(l) {
+  const img = safeImg(l.image);
+  return img ? `<img class="li-img" src="${img}" alt="">` : icon(l.icon);
+}
+const iconCls = (l) => (safeImg(l.image) ? ' has-img' : '');
+
 /* ---------------- Translations ---------------- */
 const STR = {
   en: {
@@ -248,7 +256,7 @@ function normalize(d) {
   d.school = d.school || {};
   d.announcements = Array.isArray(d.announcements) ? d.announcements : [];
   d.links = (Array.isArray(d.links) ? d.links : []).map((l) => Object.assign(
-    { id: uid(), title: '', description: '', url: '', category: 'SCHOOL', icon: 'globe', color: 'blue', quickAccess: true, featured: false, main: false }, l));
+    { id: uid(), title: '', description: '', url: '', category: 'SCHOOL', icon: 'globe', image: '', color: 'blue', quickAccess: true, featured: false, main: false }, l));
   return d;
 }
 const linkById = (id) => S.data.links.find((l) => l.id === id);
@@ -275,19 +283,19 @@ function linkAttrs(l) {
 function bigCard(l) {
   return `<a class="qcard c-${esc(l.color)} ${l.main ? 'has-main' : ''}" ${linkAttrs(l)}>
     ${l.main ? `<span class="main-badge">${icon('home')}MAIN</span>` : ''}
-    <div class="qcard-top"><span class="qicon">${icon(l.icon)}</span><span class="qgo">${icon('right')}</span></div>
+    <div class="qcard-top"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span><span class="qgo">${icon('right')}</span></div>
     <h3>${esc(l.title)}</h3><p>${esc(l.description)}</p><span class="qcat">${esc(l.category)}</span></a>`;
 }
 function featCard(l) {
   return `<a class="feat c-${esc(l.color)}" ${linkAttrs(l)}>
-    <span class="feat-icon">${icon(l.icon)}</span>
+    <span class="feat-icon${iconCls(l)}">${linkIcon(l)}</span>
     <span class="feat-body"><h3>${esc(l.title)} <span class="tag">${t('featured')}</span></h3><p>${esc(l.description)}</p></span>
     <span class="qgo">${icon('right')}</span></a>`;
 }
 function rowItem(l) {
   const fav = S.favs.includes(l.id);
   return `<div class="row c-${esc(l.color)}">
-    <a class="row-main" ${linkAttrs(l)}><span class="qicon">${icon(l.icon)}</span>
+    <a class="row-main" ${linkAttrs(l)}><span class="qicon${iconCls(l)}">${linkIcon(l)}</span>
       <span class="row-txt"><b>${esc(l.title)}</b><span>${esc(l.description)}</span><i>${esc(l.category)}</i></span></a>
     <button class="icon-btn ${fav ? 'on' : ''}" data-act="fav" data-id="${esc(l.id)}" aria-label="${t('favorites')}" aria-pressed="${fav}">${icon('star', fav ? 'fill' : '')}</button>
   </div>`;
@@ -330,7 +338,7 @@ function homeBody() {
   if (!q.length) return head + emptyBox('link', t('noResults'), '');
   if (S.arranging) {
     return head + `<div class="list">${q.map((l, i) => `<div class="row c-${esc(l.color)}">
-      <span class="row-main"><span class="qicon">${icon(l.icon)}</span><span class="row-txt"><b>${esc(l.title)}</b><span>${esc(l.category)}</span></span></span>
+      <span class="row-main"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span><span class="row-txt"><b>${esc(l.title)}</b><span>${esc(l.category)}</span></span></span>
       <button class="icon-btn" data-act="qmove" data-id="${esc(l.id)}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Up">${icon('up')}</button>
       <button class="icon-btn" data-act="qmove" data-id="${esc(l.id)}" data-dir="1" ${i === q.length - 1 ? 'disabled' : ''} aria-label="Down">${icon('down')}</button>
     </div>`).join('')}</div>`;
@@ -812,7 +820,7 @@ function adminLinks() {
   const L = A.draft.links;
   return `<button class="btn block" data-act="link-edit" style="margin-bottom:14px">${icon('plus')} Tambah Pautan Baru</button>
     ${L.length ? `<div class="list">${L.map((l, i) => `<div class="row c-${esc(l.color)}">
-      <button class="row-main" data-act="link-edit" data-id="${esc(l.id)}"><span class="qicon">${icon(l.icon)}</span>
+      <button class="row-main" data-act="link-edit" data-id="${esc(l.id)}"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span>
         <span class="row-txt"><b>${esc(l.title || '(tiada nama)')}</b><span>${esc(l.url || '⚠ Tiada URL')}</span>
         <i>${esc(l.category)}${l.quickAccess ? ' • AKSES PANTAS' : ''}${l.featured ? ' • FEATURED' : ''}${l.main ? ' • MAIN' : ''}</i></span></button>
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Naik">${icon('up')}</button>
@@ -883,6 +891,48 @@ function bindSecurityForms() {
   });
 }
 
+/* --- Logo upload: shrink the picture in the browser and keep it inside links.json --- */
+function shrinkImage(file, size = 160) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const g = c.getContext('2d');
+      const k = Math.min(size / img.width, size / img.height);
+      const w = img.width * k, h = img.height * k;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+      let out = c.toDataURL('image/webp', 0.86);
+      if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/png');
+      resolve(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    img.src = url;
+  });
+}
+function bindLogoUpload(l) {
+  const prev = $('#logo-prev'), data = $('#logo-data'), del = $('#logo-del');
+  const show = () => {
+    const tmp = { ...l, image: data.value, icon: (document.querySelector('#link-form [name=icon]:checked') || {}).value || l.icon };
+    prev.className = `logo-prev qicon c-${(document.querySelector('#link-form [name=color]:checked') || {}).value || l.color}${iconCls(tmp)}`;
+    prev.innerHTML = linkIcon(tmp);
+    del.classList.toggle('hidden', !data.value);
+  };
+  $('#logo-file').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    if (!f.type.startsWith('image/')) return toast('Sila pilih fail gambar (PNG/JPG).');
+    try { data.value = await shrinkImage(f); show(); toast('Logo dimuat naik (belum diterbit)'); }
+    catch { toast('Gambar tidak dapat dibaca. Cuba fail lain.'); }
+    e.target.value = '';
+  });
+  del.addEventListener('click', () => { data.value = ''; show(); });
+  $('#link-form').addEventListener('change', (e) => { if (e.target.name === 'icon' || e.target.name === 'color') show(); });
+}
+
 /* --- Link editor --- */
 function showLinkEditor(id) {
   const existing = id ? A.draft.links.find((l) => l.id === id) : null;
@@ -890,11 +940,21 @@ function showLinkEditor(id) {
   const cats = [...new Set([...DEFAULT_CATS, ...A.draft.links.map((x) => x.category)])].filter(Boolean);
   openSheet('linked', existing ? 'Edit Pautan' : 'Pautan Baru', `<form id="link-form">
     <label class="field"><span>Nama *</span><input class="input" name="title" value="${esc(l.title)}" required maxlength="60" placeholder="cth. Website Sekolah Tinta"></label>
-    <label class="field"><span>Penerangan ringkas</span><input class="input" name="description" value="${esc(l.description)}" maxlength="120" placeholder="cth. Tempahan bilik & makmal"></label>
+    <label class="field"><span>Penerangan ringkas</span><textarea class="input" name="description" rows="2" style="min-height:0" maxlength="120" placeholder="cth. Tempahan bilik & makmal">${esc(l.description)}</textarea></label>
     <label class="field"><span>URL (alamat pautan) *</span><input class="input" name="url" type="url" inputmode="url" value="${esc(l.url)}" required placeholder="https://…">
       <small>Mesti bermula dengan https:// (atau mailto: / tel:)</small></label>
     <label class="field"><span>Kategori</span><input class="input" name="category" list="cat-list" value="${esc(l.category)}" required maxlength="20" style="text-transform:uppercase">
       <datalist id="cat-list">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist><small>Pilih dari senarai atau taip kategori baru.</small></label>
+    <div class="field"><span>Logo sendiri (pilihan)</span>
+      <div class="logo-up">
+        <span class="logo-prev qicon c-${esc(l.color)}${iconCls(l)}" id="logo-prev">${linkIcon(l)}</span>
+        <div class="logo-btns">
+          <label class="btn ghost">${icon('upload')} Muat naik logo<input type="file" id="logo-file" accept="image/*" class="sr"></label>
+          <button type="button" class="btn ghost ${safeImg(l.image) ? '' : 'hidden'}" id="logo-del" style="color:#e11d48">${icon('trash')} Buang logo</button>
+        </div>
+      </div>
+      <input type="hidden" name="image" id="logo-data" value="${esc(safeImg(l.image))}">
+      <small>PNG/JPG. Logo akan dikecilkan secara automatik. Jika tiada logo, ikon di bawah digunakan.</small></div>
     <div class="field"><span>Ikon</span><div class="pick">${PICK_ICONS.map((ic) => `<label><input type="radio" name="icon" value="${ic}" ${l.icon === ic ? 'checked' : ''} aria-label="${ic}"><span class="sw">${icon(ic)}</span></label>`).join('')}</div></div>
     <div class="field"><span>Warna</span><div class="pick">${COLORS.map((c) => `<label class="c-${c}"><input type="radio" name="color" value="${c}" ${l.color === c ? 'checked' : ''} aria-label="${c}"><span class="sw"><span class="dotc"></span></span></label>`).join('')}</div></div>
     <label class="check"><input type="checkbox" name="quickAccess" ${l.quickAccess ? 'checked' : ''}><div><b>Tunjuk di Akses Pantas</b><span>Kad besar di halaman Utama</span></div></label>
@@ -905,6 +965,7 @@ function showLinkEditor(id) {
       ${existing ? `<button type="button" class="btn danger" data-act="link-del" data-id="${esc(l.id)}">${icon('trash')}</button>` : ''}
       <button class="btn block" type="submit">${icon('check')} ${existing ? 'Kemas kini' : 'Tambah'}</button></div>
     <p class="foot-note">Perubahan hanya diterbitkan selepas anda tekan <b>Simpan & Terbit</b>.</p></form>`, { full: true, back: true });
+  bindLogoUpload(l);
   $('#link-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
@@ -913,6 +974,7 @@ function showLinkEditor(id) {
     Object.assign(l, {
       title: String(f.get('title')).trim(), description: String(f.get('description')).trim(), url,
       category: String(f.get('category')).trim().toUpperCase() || 'SCHOOL', icon: f.get('icon') || 'globe', color: f.get('color') || 'blue',
+      image: safeImg(f.get('image')),
       quickAccess: f.has('quickAccess'), featured: f.has('featured'), main: f.has('main')
     });
     if (existing) Object.assign(existing, l); else A.draft.links.push(l);
