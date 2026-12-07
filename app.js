@@ -7,16 +7,10 @@
 'use strict';
 
 /* ---------------- Version ----------------
-   Naikkan APP_VERSION setiap kali app diubah (1.8 -> 1.9 -> 2.0 ...),
-   tambah satu baris di atas CHANGELOG, dan samakan VERSION dalam sw.js.
-   Baris pertama CHANGELOG dipaparkan automatik sebagai pengumuman di loceng,
-   jadi tulis dalam bahasa mudah untuk pengguna (senarai poin). */
-const APP_VERSION = '1.8';
+   Naikkan APP_VERSION setiap kali app diubah (1.7 -> 1.8 -> 1.9 ...),
+   tambah satu baris di atas CHANGELOG, dan samakan VERSION dalam sw.js. */
+const APP_VERSION = '1.7';
 const CHANGELOG = [
-  ['1.8', '2026-12-07', [
-    'Pengumuman automatik di loceng 🔔 setiap kali app dikemas kini',
-    'Senarai "Apa yang baru" kini lebih jelas, satu poin bagi setiap perubahan'
-  ]],
   ['1.7', '2026-12-07', 'Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru"'],
   ['1.6', '2026-12-07', 'Muat naik logo sendiri untuk setiap pautan'],
   ['1.5', '2026-12-07', 'Android: butang Pasang App terus keluar, tunggu Chrome sedia'],
@@ -144,7 +138,7 @@ const STR = {
     preparing: 'Preparing…', preparingSub: 'Chrome is getting the app ready. Tap the screen and wait a moment, the button will change to "Install App".',
     readySub: 'Ready! Tap the button above to install.', slowSub: 'Still not ready? Use the manual steps below.', notReady: 'Not ready yet. Please wait a few more seconds.',
     copyLink: 'Copy link', linkCopied: 'Link copied. Paste it in Chrome or Safari.',
-    whatsNew: "What's new", updatedTo: 'Updated to version', verAnnTitle: 'Version', appUpdate: 'App update', newLabel: 'NEW',
+    whatsNew: "What's new", updatedTo: 'Updated to version',
     close: 'Close'
   },
   ms: {
@@ -181,7 +175,7 @@ const STR = {
     preparing: 'Menyediakan…', preparingSub: 'Chrome sedang menyediakan app. Sentuh skrin dan tunggu sebentar, butang akan bertukar jadi "Pasang App".',
     readySub: 'Sedia! Tekan butang di atas untuk pasang.', slowSub: 'Masih belum sedia? Guna cara manual di bawah.', notReady: 'Belum sedia. Sila tunggu beberapa saat lagi.',
     copyLink: 'Salin link', linkCopied: 'Link disalin. Paste di Chrome atau Safari.',
-    whatsNew: 'Apa yang baru', updatedTo: 'Dikemas kini ke versi', verAnnTitle: 'One Stop Center kini versi', appUpdate: 'Kemas kini app', newLabel: 'BARU',
+    whatsNew: 'Apa yang baru', updatedTo: 'Dikemas kini ke versi',
     close: 'Tutup'
   }
 };
@@ -295,19 +289,8 @@ function matches(l, q) {
   return [l.title, l.description, l.category, l.url].some((v) => String(v || '').toLowerCase().includes(q));
 }
 const categories = () => [...new Set(S.data.links.map((l) => l.category).filter(Boolean))];
-const changeItems = (c) => (Array.isArray(c) ? c : [c]);
-/* The newest version is announced automatically, together with what's new. */
-function versionAnnouncement() {
-  const [v, d, items] = CHANGELOG[0];
-  return { id: 'ver-' + v, system: true, date: d, title: `${t('verAnnTitle')} ${v} 🎉`,
-    body: `${t('whatsNew')}:\n` + changeItems(items).map((x) => '• ' + x).join('\n') };
-}
-function allAnnouncements() {
-  const list = [versionAnnouncement(), ...S.data.announcements];
-  return list.map((a, i) => ({ a, i })).sort((x, y) => String(y.a.date || '').localeCompare(String(x.a.date || '')) || x.i - y.i).map((x) => x.a);
-}
-const seenList = () => (Array.isArray(S.seenAnn) ? S.seenAnn : S.seenAnn ? [S.seenAnn] : []);
-const hasNewAnn = () => S.prefs.badge && allAnnouncements().some((a) => !seenList().includes(a.id));
+const latestAnnId = () => (S.data.announcements[0] || {}).id || '';
+const hasNewAnn = () => S.prefs.badge && latestAnnId() && latestAnnId() !== S.seenAnn;
 
 /* ---------------- Link markup ---------------- */
 function linkAttrs(l) {
@@ -427,7 +410,7 @@ function viewSettings() {
       ${settingsItem('notif', 'bell', 'blue', t('notifications'), t('notificationsSub'))}
       ${settingsItem('lang', 'globe', 'green', t('language'), S.prefs.lang === 'ms' ? 'Bahasa Melayu' : 'English')}
       ${settingsItem('reset-order', 'rotate', 'slate', t('resetOrder'), t('resetOrderSub'))}
-      ${standalone || PREVIEW ? '' : settingsItem('install', 'download', 'teal', t('install'), t('installSub'))}
+      ${standalone ? '' : settingsItem('install', 'download', 'teal', t('install'), t('installSub'))}
     </div>
     <div class="grp-label">${t('info')}</div><div class="card">
       ${settingsItem('help', 'help', 'violet', t('help'), t('helpSub'))}
@@ -457,7 +440,7 @@ function setTab(tab) {
   S.arranging = false;
   render();
   window.scrollTo(0, 0);
-  history.replaceState(null, '', location.pathname + (tab === 'home' ? '' : '#' + tab));
+  history.replaceState(null, '', tab === 'home' ? location.pathname : '#' + tab);
 }
 
 /* ---------------- Sheets (pop-up panels) ---------------- */
@@ -501,12 +484,9 @@ function showLang() {
     <button class="${S.prefs.lang === 'en' ? 'on' : ''}" data-act="set-lang" data-v="en">English</button></div>`);
 }
 function showAnnouncements() {
-  const a = allAnnouncements();
-  const seen = seenList();
-  openSheet('ann', t('announcements'), a.map((x) => `<div class="ann ${x.system ? 'sys' : ''}">
-    ${x.system ? `<span class="ann-tag">${icon('rotate')} ${t('appUpdate')}</span>` : ''}${seen.includes(x.id) ? '' : `<span class="ann-new">${t('newLabel')}</span>`}
-    <b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(fmtDate(x.date))}</small></div>`).join(''));
-  S.seenAnn = a.map((x) => x.id);
+  const a = S.data.announcements;
+  openSheet('ann', t('announcements'), a.length ? a.map((x) => `<div class="ann"><b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(fmtDate(x.date))}</small></div>`).join('') : emptyBox('bell', t('noAnn'), ''));
+  S.seenAnn = latestAnnId();
   save('osc.seenAnn', S.seenAnn);
   $('#hdr').innerHTML = headerHtml();
 }
@@ -530,7 +510,7 @@ function showAbout() {
     <div class="note">${t('aboutText')}</div>
     <div class="grp-label">${t('whatsNew')}</div>
     <div class="card">${CHANGELOG.map(([v, d, txt], i) => `<div class="item"><span class="ver-tag ${i ? '' : 'new'}">v${v}</span>
-      <span class="item-txt">${changeItems(txt).map((x) => `<b style="font-size:13.5px;font-weight:600">${esc(x)}</b>`).join('')}<span>${esc(fmtDate(d))}</span></span></div>`).join('')}</div>`);
+      <span class="item-txt"><b style="font-size:13.5px;font-weight:600">${esc(txt)}</b><span>${esc(fmtDate(d))}</span></span></div>`).join('')}</div>`);
 }
 /* ---------------- Install (PWA) ---------------- */
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1197,71 +1177,22 @@ function runSplash(ready, onDone) {
   }, 40);
 }
 
-/* ---------------- Preview (admin only) ----------------
-   preview/index.html sets window.OSC_PREVIEW = true and <base href="../">,
-   so the preview shares the real data (data/links.json) with the official site. */
-const PREVIEW = !!window.OSC_PREVIEW;
-function previewBanner() {
-  const b = document.createElement('div');
-  b.className = 'pv-banner';
-  b.textContent = `PREVIEW v${APP_VERSION} • ADMIN SAHAJA`;
-  document.body.appendChild(b);
-}
-async function previewLock() {
-  if (sessionStorage.getItem('osc.previewOk')) return;
-  await loadConfig();
-  if (!S.config.vault) return; // admin not set up yet
-  return new Promise((resolve) => {
-    const el = document.createElement('div');
-    el.id = 'gate';
-    el.className = 'show';
-    el.style.zIndex = '130'; // above the splash screen
-    el.innerHTML = `<div class="g-in">
-      <div class="g-logo"><img src="assets/icon-192.png" alt=""></div>
-      <h2>Preview Admin</h2>
-      <p class="g-sub">Versi ${APP_VERSION} (belum diterbitkan kepada umum)</p>
-      <form id="pv-form" class="g-how"><b>Masukkan password admin</b>
-        <input class="input" type="password" id="pv-pw" autocomplete="current-password" required style="margin:4px 0 10px">
-        <p id="pv-err" class="hidden" style="color:#e11d48;font-size:13px;margin:0 0 8px">Password salah. Cuba lagi.</p>
-        <button class="btn block" type="submit">${icon('lock')} Buka Preview</button></form>
-      <a class="g-later" href="./">Pergi ke laman rasmi</a></div>`;
-    document.body.appendChild(el);
-    document.body.style.overflow = 'hidden';
-    setTimeout(() => $('#pv-pw')?.focus(), 50);
-    $('#pv-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = e.target.querySelector('button');
-      await busy(btn, async () => {
-        const ok = await openToken(S.config.vault, $('#pv-pw').value);
-        if (!ok) { $('#pv-err').classList.remove('hidden'); return; }
-        sessionStorage.setItem('osc.previewOk', '1');
-        el.remove();
-        document.body.style.overflow = '';
-        resolve();
-      });
-    });
-  });
-}
-
 (async function start() {
   applyPrefs();
-  if (PREVIEW) { previewBanner(); await previewLock(); }
   const hashTab = location.hash.slice(1);
   if (['websites', 'favorites', 'settings'].includes(hashTab)) S.tab = hashTab;
   const cached = load('osc.cache', null);
   if (cached) S.data = normalize(cached);
   S.installEvt = window.__bip || null; // captured early in index.html
   const lastVer = load('osc.ver', null);
-  if (!PREVIEW) {
-    if (lastVer && lastVer !== APP_VERSION) setTimeout(() => toast(`✨ ${t('updatedTo')} ${APP_VERSION}`, 3500), 3200);
-    save('osc.ver', APP_VERSION);
-  }
+  if (lastVer && lastVer !== APP_VERSION) setTimeout(() => toast(`✨ ${t('updatedTo')} ${APP_VERSION}`, 3500), 3200);
+  save('osc.ver', APP_VERSION);
   let loaded = false;
-  runSplash(() => loaded, () => { if (!PREVIEW) maybeShowInstall(); });
+  runSplash(() => loaded, () => maybeShowInstall());
   render();
   await loadData();
   loaded = true;
   render();
   loadConfig();
-  if (!PREVIEW && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
