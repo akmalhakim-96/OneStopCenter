@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="light" data-accent="blue">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>One Stop Center – Sekolah Tinta</title>
+  <meta name="description" content="One Stop Center Sekolah Tinta – semua pautan rasmi sekolah di satu tempat.">
+  <meta name="theme-color" content="#1f6fe0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="One Stop Center">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,700&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css?v=1.8">
+  <script>
+    // Catch the browser's install offer as early as possible
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; });
+    // Apply saved theme before first paint (avoid flash)
+    try {
+      var p = JSON.parse(localStorage.getItem('osc.prefs') || '{}');
+      var th = p.theme === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : (p.theme || 'light');
+      document.documentElement.dataset.theme = th;
+      document.documentElement.dataset.accent = p.accent || 'blue';
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <!-- Splash screen -->
+  <div id="splash" role="status" aria-label="Loading One Stop Center">
+    <div class="sp-top"><span><i class="dot"></i>SYS_ONLINE</span><span id="sp-ver">VER 1.8 • SECURE</span></div>
+    <div class="sp-center">
+      <div class="sp-logo"><img src="assets/logo.png" alt="Logo One Stop Center Sekolah Tinta"></div>
+      <div class="sp-title" id="sp-title">One Stop Center</div>
+      <div class="sp-pill" id="sp-school">SEKOLAH TINTA</div>
+      <div class="sp-quote" id="sp-motto">"Small Steps, Big Future"</div>
+      <div class="sp-values" id="sp-values">ILMU • ADAB • MASA DEPAN</div>
+    </div>
+    <div class="sp-load">
+      <div class="sp-row">
+        <span class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg><span id="sp-msg">INITIALIZING DIGITAL CAMPUS…</span></span>
+        <span class="sp-pct" id="sp-pct">[000%]</span>
+      </div>
+      <div class="sp-bar"><i id="sp-bar"></i></div>
+      <div class="sp-foot">
+        <span><svg class="ic y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>NEURAL DATA SYNCHRONIZED</span>
+        <span><svg class="ic g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>PORTAL READY</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="app">
+    <div id="hdr"></div>
+    <main id="view"></main>
+  </div>
+  <nav id="nav" aria-label="Navigasi utama"></nav>
+  <div id="sheets"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=1.8"></script>
+</body>
+</html>

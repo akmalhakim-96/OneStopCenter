@@ -62,7 +62,25 @@ def main():
     html, b = re.subn(r'src="app\.js', 'src="preview/app.js', html, count=1)
     assert a == 1 and b == 1, "styles.css / app.js reference not found"
     (OUT / "index.html").write_text(html, encoding="utf-8")
-    print("preview/ built from", ROOT)
+
+    # Release bundle: what the "Terbitkan ke umum" button in OSC Admin copies to the official site
+    rel_dir = OUT / "_release"
+    rel_dir.mkdir(exist_ok=True)
+    for name in ("index.html", "sw.js", "manifest.webmanifest"):
+        shutil.copyfile(ROOT / name, rel_dir / name)
+    version = re.search(r"APP_VERSION = '([^']+)'", (ROOT / "app.js").read_text(encoding="utf-8")).group(1)
+    release = {
+        "version": version,
+        "files": [
+            ["preview/app.js", "app.js"],
+            ["preview/styles.css", "styles.css"],
+            ["preview/_release/index.html", "index.html"],
+            ["preview/_release/sw.js", "sw.js"],
+            ["preview/_release/manifest.webmanifest", "manifest.webmanifest"],
+        ],
+    }
+    (OUT / "release.json").write_text(json.dumps(release, indent=2) + "\n", encoding="utf-8")
+    print("preview/ built from", ROOT, "version", version)
 
 
 if __name__ == "__main__":
