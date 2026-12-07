@@ -7,10 +7,20 @@
 'use strict';
 
 /* ---------------- Version ----------------
-   Naikkan APP_VERSION setiap kali app diubah (1.7 -> 1.8 -> 1.9 ...),
-   tambah satu baris di atas CHANGELOG, dan samakan VERSION dalam sw.js. */
-const APP_VERSION = '1.7';
+   Naikkan APP_VERSION setiap kali app diubah (1.8 -> 1.9 -> 2.0 ...),
+   tambah satu baris di atas CHANGELOG, dan samakan VERSION dalam sw.js.
+   Baris pertama CHANGELOG dipaparkan automatik sebagai pengumuman di loceng,
+   jadi tulis dalam bahasa mudah untuk pengguna (senarai poin). */
+const APP_VERSION = '1.8';
+const PREVIEW = !!window.OSC_PREVIEW; // admin preview app at /preview/ (set in preview/index.html)
+/* Storage keys for "installed" are kept apart, so the official app and the admin app don't mix up. */
+const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
+const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
+  ['1.8', '2026-12-07', [
+    'Pengumuman automatik di loceng 🔔 setiap kali app dikemas kini',
+    'Senarai "Apa yang baru" kini lebih jelas, satu poin bagi setiap perubahan'
+  ]],
   ['1.7', '2026-12-07', 'Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru"'],
   ['1.6', '2026-12-07', 'Muat naik logo sendiri untuk setiap pautan'],
   ['1.5', '2026-12-07', 'Android: butang Pasang App terus keluar, tunggu Chrome sedia'],
@@ -127,7 +137,7 @@ const STR = {
     installAndroid: 'Android (Chrome): tap the ⋮ menu → "Add to Home screen" / "Install app".',
     installIos: 'iPhone (Safari): tap the Share button → "Add to Home Screen".',
     version: 'Version', aboutText: 'One Stop Center gathers every official Sekolah Tinta website, form and portal in one place, so teachers, students and parents can find what they need quickly.',
-    installTitle: 'Install One Stop Center', installNow: 'Install App', continueWeb: 'Continue to website',
+    installTitle: 'Install One Stop Center', installTitleAdmin: 'Install OSC Admin (preview)', installNow: 'Install App', continueWeb: 'Continue to website',
     alreadyInstalled: 'I have installed it', installed: 'Installed! Open it from your Home Screen.',
     benefit1: 'Open straight from your phone Home Screen', benefit2: 'Faster, full screen like a normal app', benefit3: 'Works even with a weak connection',
     iosStep1: 'In Safari, tap the Share button {share} at the bottom.', iosOther1: 'Tap the Share button {share} (top or bottom of the browser).',
@@ -138,7 +148,7 @@ const STR = {
     preparing: 'Preparing…', preparingSub: 'Chrome is getting the app ready. Tap the screen and wait a moment, the button will change to "Install App".',
     readySub: 'Ready! Tap the button above to install.', slowSub: 'Still not ready? Use the manual steps below.', notReady: 'Not ready yet. Please wait a few more seconds.',
     copyLink: 'Copy link', linkCopied: 'Link copied. Paste it in Chrome or Safari.',
-    whatsNew: "What's new", updatedTo: 'Updated to version',
+    whatsNew: "What's new", updatedTo: 'Updated to version', verAnnTitle: 'Version', appUpdate: 'App update', newLabel: 'NEW',
     close: 'Close'
   },
   ms: {
@@ -164,7 +174,7 @@ const STR = {
     installAndroid: 'Android (Chrome): tekan menu ⋮ → "Add to Home screen" / "Install app".',
     installIos: 'iPhone (Safari): tekan butang Share → "Add to Home Screen".',
     version: 'Versi', aboutText: 'One Stop Center menghimpunkan semua laman web, borang dan portal rasmi Sekolah Tinta di satu tempat, supaya guru, murid dan ibu bapa boleh mencari apa yang diperlukan dengan pantas.',
-    installTitle: 'Pasang One Stop Center', installNow: 'Pasang App', continueWeb: 'Teruskan ke laman web',
+    installTitle: 'Pasang One Stop Center', installTitleAdmin: 'Pasang OSC Admin (preview)', installNow: 'Pasang App', continueWeb: 'Teruskan ke laman web',
     alreadyInstalled: 'Saya sudah pasang', installed: 'Berjaya dipasang! Buka dari Skrin Utama telefon.',
     benefit1: 'Buka terus dari Skrin Utama telefon', benefit2: 'Lebih pantas, skrin penuh macam app biasa', benefit3: 'Tetap boleh dibuka walaupun internet lemah',
     iosStep1: 'Di Safari, tekan butang Share {share} di bawah.', iosOther1: 'Tekan butang Share {share} (di atas atau bawah browser).',
@@ -175,7 +185,7 @@ const STR = {
     preparing: 'Menyediakan…', preparingSub: 'Chrome sedang menyediakan app. Sentuh skrin dan tunggu sebentar, butang akan bertukar jadi "Pasang App".',
     readySub: 'Sedia! Tekan butang di atas untuk pasang.', slowSub: 'Masih belum sedia? Guna cara manual di bawah.', notReady: 'Belum sedia. Sila tunggu beberapa saat lagi.',
     copyLink: 'Salin link', linkCopied: 'Link disalin. Paste di Chrome atau Safari.',
-    whatsNew: 'Apa yang baru', updatedTo: 'Dikemas kini ke versi',
+    whatsNew: 'Apa yang baru', updatedTo: 'Dikemas kini ke versi', verAnnTitle: 'One Stop Center kini versi', appUpdate: 'Kemas kini app', newLabel: 'BARU',
     close: 'Tutup'
   }
 };
@@ -289,8 +299,19 @@ function matches(l, q) {
   return [l.title, l.description, l.category, l.url].some((v) => String(v || '').toLowerCase().includes(q));
 }
 const categories = () => [...new Set(S.data.links.map((l) => l.category).filter(Boolean))];
-const latestAnnId = () => (S.data.announcements[0] || {}).id || '';
-const hasNewAnn = () => S.prefs.badge && latestAnnId() && latestAnnId() !== S.seenAnn;
+const changeItems = (c) => (Array.isArray(c) ? c : [c]);
+/* The newest version is announced automatically, together with what's new. */
+function versionAnnouncement() {
+  const [v, d, items] = CHANGELOG[0];
+  return { id: 'ver-' + v, system: true, date: d, title: `${t('verAnnTitle')} ${v} 🎉`,
+    body: `${t('whatsNew')}:\n` + changeItems(items).map((x) => '• ' + x).join('\n') };
+}
+function allAnnouncements() {
+  const list = [versionAnnouncement(), ...S.data.announcements];
+  return list.map((a, i) => ({ a, i })).sort((x, y) => String(y.a.date || '').localeCompare(String(x.a.date || '')) || x.i - y.i).map((x) => x.a);
+}
+const seenList = () => (Array.isArray(S.seenAnn) ? S.seenAnn : S.seenAnn ? [S.seenAnn] : []);
+const hasNewAnn = () => S.prefs.badge && allAnnouncements().some((a) => !seenList().includes(a.id));
 
 /* ---------------- Link markup ---------------- */
 function linkAttrs(l) {
@@ -440,7 +461,7 @@ function setTab(tab) {
   S.arranging = false;
   render();
   window.scrollTo(0, 0);
-  history.replaceState(null, '', tab === 'home' ? location.pathname : '#' + tab);
+  history.replaceState(null, '', location.pathname + (tab === 'home' ? '' : '#' + tab));
 }
 
 /* ---------------- Sheets (pop-up panels) ---------------- */
@@ -484,9 +505,12 @@ function showLang() {
     <button class="${S.prefs.lang === 'en' ? 'on' : ''}" data-act="set-lang" data-v="en">English</button></div>`);
 }
 function showAnnouncements() {
-  const a = S.data.announcements;
-  openSheet('ann', t('announcements'), a.length ? a.map((x) => `<div class="ann"><b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(fmtDate(x.date))}</small></div>`).join('') : emptyBox('bell', t('noAnn'), ''));
-  S.seenAnn = latestAnnId();
+  const a = allAnnouncements();
+  const seen = seenList();
+  openSheet('ann', t('announcements'), a.map((x) => `<div class="ann ${x.system ? 'sys' : ''}">
+    ${x.system ? `<span class="ann-tag">${icon('rotate')} ${t('appUpdate')}</span>` : ''}${seen.includes(x.id) ? '' : `<span class="ann-new">${t('newLabel')}</span>`}
+    <b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(fmtDate(x.date))}</small></div>`).join(''));
+  S.seenAnn = a.map((x) => x.id);
   save('osc.seenAnn', S.seenAnn);
   $('#hdr').innerHTML = headerHtml();
 }
@@ -510,7 +534,7 @@ function showAbout() {
     <div class="note">${t('aboutText')}</div>
     <div class="grp-label">${t('whatsNew')}</div>
     <div class="card">${CHANGELOG.map(([v, d, txt], i) => `<div class="item"><span class="ver-tag ${i ? '' : 'new'}">v${v}</span>
-      <span class="item-txt"><b style="font-size:13.5px;font-weight:600">${esc(txt)}</b><span>${esc(fmtDate(d))}</span></span></div>`).join('')}</div>`);
+      <span class="item-txt">${changeItems(txt).map((x) => `<b style="font-size:13.5px;font-weight:600">${esc(x)}</b>`).join('')}<span>${esc(fmtDate(d))}</span></span></div>`).join('')}</div>`);
 }
 /* ---------------- Install (PWA) ---------------- */
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -541,16 +565,16 @@ function waitForInstallEvent(ms) {
 }
 /* Runs on every visit: show the install screen only when the app is not installed. */
 async function maybeShowInstall() {
-  if (isStandalone()) { save('osc.installed', true); return; }
+  if (isStandalone()) { save(KEY_INSTALLED, true); return; }
   if (/[?&]pasang\b/.test(location.search)) { // test link: ...?pasang always shows the install screen
-    sessionStorage.removeItem('osc.installLater'); localStorage.removeItem('osc.installed');
+    sessionStorage.removeItem(KEY_LATER); localStorage.removeItem(KEY_INSTALLED);
     await waitForInstallEvent(1500);
     return showInstallGate();
   }
-  if (sessionStorage.getItem('osc.installLater')) return;
-  if (await alreadyInstalled()) { save('osc.installed', true); return; }
-  if (S.installEvt) { localStorage.removeItem('osc.installed'); return showInstallGate('prompt'); } // browser says: not installed
-  if (load('osc.installed', false)) return;
+  if (sessionStorage.getItem(KEY_LATER)) return;
+  if (await alreadyInstalled()) { save(KEY_INSTALLED, true); return; }
+  if (S.installEvt) { localStorage.removeItem(KEY_INSTALLED); return showInstallGate('prompt'); } // browser says: not installed
+  if (load(KEY_INSTALLED, false)) return;
   if (isInApp()) return showInstallGate('inapp');
   if (isIOS()) return showInstallGate(isIOSSafari() ? 'ios' : 'ios-other');
   // Android: show the Install button straight away; it becomes active as soon as Chrome is ready.
@@ -584,8 +608,8 @@ function showInstallGate(mode = installMode()) {
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', t('installTitle'));
   el.innerHTML = `<div class="g-in">
-    <div class="g-logo"><img src="assets/icon-192.png" alt=""></div>
-    <h2>${t('installTitle')}</h2>
+    <div class="g-logo"><img src="assets/${PREVIEW ? 'icon-admin-192.png' : 'icon-192.png'}" alt=""></div>
+    <h2>${PREVIEW ? t('installTitleAdmin') : t('installTitle')}</h2>
     <p class="g-sub">${esc(sc.appName)} • ${esc(sc.name)}</p>
     <ul class="g-ben">${benefits.map(([ic, txt]) => `<li>${icon(ic)}<span>${esc(txt)}</span></li>`).join('')}</ul>
     ${mode === 'prompt' || mode === 'android'
@@ -621,7 +645,7 @@ function gateReady() {
 function closeGate(later = true) {
   const el = $('#gate');
   if (!el) return;
-  if (later) sessionStorage.setItem('osc.installLater', '1');
+  if (later) sessionStorage.setItem(KEY_LATER, '1');
   el.classList.remove('show');
   setTimeout(() => { el.remove(); if (!$('#sheets').children.length) document.body.style.overflow = ''; }, 300);
 }
@@ -636,10 +660,10 @@ async function gateInstall() {
   const choice = await evt.userChoice.catch(() => null);
   S.installEvt = null;
   window.__bip = null;
-  if (choice && choice.outcome === 'accepted') { save('osc.installed', true); closeGate(false); toast(t('installed'), 3500); }
+  if (choice && choice.outcome === 'accepted') { save(KEY_INSTALLED, true); closeGate(false); toast(t('installed'), 3500); }
   else closeGate();
 }
-function showInstall() { sessionStorage.removeItem('osc.installLater'); showInstallGate(); }
+function showInstall() { sessionStorage.removeItem(KEY_LATER); showInstallGate(); }
 
 /* =====================================================================
    ADMIN
@@ -1082,7 +1106,7 @@ const ACTIONS = {
   install: showInstall,
   'gate-install': gateInstall,
   'gate-later': () => closeGate(),
-  'gate-done': () => { save('osc.installed', true); closeGate(false); },
+  'gate-done': () => { save(KEY_INSTALLED, true); closeGate(false); },
   'gate-copy': async () => {
     try { await navigator.clipboard.writeText(location.href.split('#')[0]); toast(t('linkCopied')); }
     catch { prompt(t('copyLink'), location.href.split('#')[0]); }
@@ -1143,7 +1167,7 @@ let fitTimer;
 window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitHome, 120); });
 document.fonts?.ready.then(fitHome);
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; gateReady(); });
-window.addEventListener('appinstalled', () => { save('osc.installed', true); S.installEvt = null; closeGate(false); });
+window.addEventListener('appinstalled', () => { save(KEY_INSTALLED, true); S.installEvt = null; closeGate(false); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (S.prefs.theme === 'system') applyPrefs(); });
 
 /* ---------------- Splash & start ---------------- */
@@ -1177,16 +1201,28 @@ function runSplash(ready, onDone) {
   }, 40);
 }
 
+/* ---------------- Preview (admin only) ----------------
+   preview/index.html sets window.OSC_PREVIEW = true and <base href="../">,
+   so the preview shares the real data (data/links.json) with the official site. */
+function previewBanner() {
+  const b = document.createElement('div');
+  b.className = 'pv-banner';
+  b.textContent = `PREVIEW v${APP_VERSION} • ADMIN SAHAJA`;
+  document.body.appendChild(b);
+}
 (async function start() {
   applyPrefs();
+  if (PREVIEW) previewBanner();
   const hashTab = location.hash.slice(1);
   if (['websites', 'favorites', 'settings'].includes(hashTab)) S.tab = hashTab;
   const cached = load('osc.cache', null);
   if (cached) S.data = normalize(cached);
   S.installEvt = window.__bip || null; // captured early in index.html
   const lastVer = load('osc.ver', null);
-  if (lastVer && lastVer !== APP_VERSION) setTimeout(() => toast(`✨ ${t('updatedTo')} ${APP_VERSION}`, 3500), 3200);
-  save('osc.ver', APP_VERSION);
+  if (!PREVIEW) {
+    if (lastVer && lastVer !== APP_VERSION) setTimeout(() => toast(`✨ ${t('updatedTo')} ${APP_VERSION}`, 3500), 3200);
+    save('osc.ver', APP_VERSION);
+  }
   let loaded = false;
   runSplash(() => loaded, () => maybeShowInstall());
   render();
@@ -1194,5 +1230,5 @@ function runSplash(ready, onDone) {
   loaded = true;
   render();
   loadConfig();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!PREVIEW && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
