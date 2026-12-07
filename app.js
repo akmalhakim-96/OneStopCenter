@@ -104,6 +104,15 @@ const STR = {
     installAndroid: 'Android (Chrome): tap the ⋮ menu → "Add to Home screen" / "Install app".',
     installIos: 'iPhone (Safari): tap the Share button → "Add to Home Screen".',
     version: 'Version', aboutText: 'One Stop Center gathers every official Sekolah Tinta website, form and portal in one place, so teachers, students and parents can find what they need quickly.',
+    installTitle: 'Install One Stop Center', installNow: 'Install App', continueWeb: 'Continue to website',
+    alreadyInstalled: 'I have installed it', installed: 'Installed! Open it from your Home Screen.',
+    benefit1: 'Open straight from your phone Home Screen', benefit2: 'Faster, full screen like a normal app', benefit3: 'Works even with a weak connection',
+    iosStep1: 'In Safari, tap the Share button {share} at the bottom.', iosOther1: 'Tap the Share button {share} (top or bottom of the browser).',
+    iosStep2: 'Scroll and choose <b>"Add to Home Screen"</b>.', iosStep3: 'Tap <b>"Add"</b> at the top right.',
+    andStep1: 'Tap the menu <b>⋮</b> at the top right of the browser.', andStep2: 'Choose <b>"Install app"</b> or <b>"Add to Home screen"</b>.', andStep3: 'Tap <b>"Install"</b> to confirm.',
+    inapp1: 'This page is open inside another app (e.g. WhatsApp).', inapp2: 'Tap <b>⋮</b> and choose <b>"Open in Chrome"</b> (iPhone: <b>"Open in Safari"</b>), or copy the link below.', inapp3: 'Then follow the install steps in that browser.',
+    deskStep1: 'Click the install icon in the address bar, or the browser menu.', deskStep2: 'Choose <b>"Install One Stop Center"</b>.',
+    copyLink: 'Copy link', linkCopied: 'Link copied. Paste it in Chrome or Safari.',
     close: 'Close'
   },
   ms: {
@@ -129,6 +138,15 @@ const STR = {
     installAndroid: 'Android (Chrome): tekan menu ⋮ → "Add to Home screen" / "Install app".',
     installIos: 'iPhone (Safari): tekan butang Share → "Add to Home Screen".',
     version: 'Versi', aboutText: 'One Stop Center menghimpunkan semua laman web, borang dan portal rasmi Sekolah Tinta di satu tempat, supaya guru, murid dan ibu bapa boleh mencari apa yang diperlukan dengan pantas.',
+    installTitle: 'Pasang One Stop Center', installNow: 'Pasang App', continueWeb: 'Teruskan ke laman web',
+    alreadyInstalled: 'Saya sudah pasang', installed: 'Berjaya dipasang! Buka dari Skrin Utama telefon.',
+    benefit1: 'Buka terus dari Skrin Utama telefon', benefit2: 'Lebih pantas, skrin penuh macam app biasa', benefit3: 'Tetap boleh dibuka walaupun internet lemah',
+    iosStep1: 'Di Safari, tekan butang Share {share} di bawah.', iosOther1: 'Tekan butang Share {share} (di atas atau bawah browser).',
+    iosStep2: 'Scroll dan pilih <b>"Add to Home Screen"</b>.', iosStep3: 'Tekan <b>"Add"</b> di kanan atas.',
+    andStep1: 'Tekan menu <b>⋮</b> di kanan atas browser.', andStep2: 'Pilih <b>"Install app"</b> atau <b>"Add to Home screen"</b>.', andStep3: 'Tekan <b>"Install"</b> untuk sahkan.',
+    inapp1: 'Laman ini dibuka di dalam app lain (cth. WhatsApp).', inapp2: 'Tekan <b>⋮</b> dan pilih <b>"Open in Chrome"</b> (iPhone: <b>"Open in Safari"</b>), atau salin link di bawah.', inapp3: 'Kemudian ikut langkah pasang di browser tersebut.',
+    deskStep1: 'Klik ikon pasang di bar alamat, atau menu browser.', deskStep2: 'Pilih <b>"Install One Stop Center"</b>.',
+    copyLink: 'Salin link', linkCopied: 'Link disalin. Paste di Chrome atau Safari.',
     close: 'Tutup'
   }
 };
@@ -462,15 +480,104 @@ function showAbout() {
     ${sc.motto ? `<p class="center" style="font:italic 700 20px var(--serif);color:var(--accent)">"${esc(sc.motto)}"</p>` : ''}
     <div class="note">${t('aboutText')}</div>`);
 }
-async function showInstall() {
-  if (S.installEvt) {
-    S.installEvt.prompt();
-    await S.installEvt.userChoice.catch(() => null);
-    S.installEvt = null;
-    return;
-  }
-  openSheet('install', t('install'), `<div class="note"><b>${t('installHow')}</b><ol><li>${t('installAndroid')}</li><li>${t('installIos')}</li></ol></div>`);
+/* ---------------- Install (PWA) ---------------- */
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const UA = navigator.userAgent;
+const isIOS = () => /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = () => /android/i.test(UA);
+const isInApp = () => /FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp|Telegram|TikTok|Messenger/i.test(UA);
+const isIOSSafari = () => isIOS() && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(UA) && !isInApp();
+
+/* Is One Stop Center already installed on this device? */
+async function alreadyInstalled() {
+  if (isStandalone()) return true;
+  try {
+    if (navigator.getInstalledRelatedApps) {
+      const apps = await navigator.getInstalledRelatedApps();
+      if (apps && apps.length) return true;
+    }
+  } catch { /* not supported */ }
+  return false;
 }
+/* Wait a moment for the browser's "can install" signal (Chrome, Edge, Samsung Internet). */
+function waitForInstallEvent(ms) {
+  if (S.installEvt) return Promise.resolve();
+  return new Promise((r) => {
+    const tm = setTimeout(r, ms);
+    window.addEventListener('beforeinstallprompt', () => { clearTimeout(tm); setTimeout(r, 0); }, { once: true });
+  });
+}
+/* Runs on every visit: show the install screen only when the app is not installed. */
+async function maybeShowInstall() {
+  if (isStandalone()) { save('osc.installed', true); return; }
+  if (sessionStorage.getItem('osc.installLater')) return;
+  if (await alreadyInstalled()) { save('osc.installed', true); return; }
+  await waitForInstallEvent(3000);
+  if (S.installEvt) { localStorage.removeItem('osc.installed'); return showInstallGate('prompt'); } // browser says: not installed
+  if (load('osc.installed', false)) return;
+  if (isInApp()) return showInstallGate('inapp');
+  if (isIOS()) return showInstallGate(isIOSSafari() ? 'ios' : 'ios-other');
+  if (isAndroid()) return showInstallGate('android');
+  // Desktop without install support: don't interrupt.
+}
+function installMode() {
+  if (S.installEvt) return 'prompt';
+  if (isInApp()) return 'inapp';
+  if (isIOS()) return isIOSSafari() ? 'ios' : 'ios-other';
+  return isAndroid() ? 'android' : 'desktop';
+}
+const IOS_SHARE = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
+function showInstallGate(mode = installMode()) {
+  if ($('#gate')) return;
+  const sc = school();
+  const step = (n, html) => `<li><span class="g-n">${n}</span><span>${html}</span></li>`;
+  const steps = {
+    ios: [t('iosStep1').replace('{share}', `<b class="g-ic">${IOS_SHARE}</b>`), t('iosStep2'), t('iosStep3')],
+    'ios-other': [t('iosOther1').replace('{share}', `<b class="g-ic">${IOS_SHARE}</b>`), t('iosStep2'), t('iosStep3')],
+    android: [t('andStep1'), t('andStep2'), t('andStep3')],
+    inapp: [t('inapp1'), t('inapp2'), t('inapp3')],
+    desktop: [t('deskStep1'), t('deskStep2')]
+  }[mode];
+  const benefits = [['home', t('benefit1')], ['arrow', t('benefit2')], ['shield', t('benefit3')]];
+  const el = document.createElement('div');
+  el.id = 'gate';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', t('installTitle'));
+  el.innerHTML = `<div class="g-in">
+    <div class="g-logo"><img src="assets/icon-192.png" alt=""></div>
+    <h2>${t('installTitle')}</h2>
+    <p class="g-sub">${esc(sc.appName)} • ${esc(sc.name)}</p>
+    <ul class="g-ben">${benefits.map(([ic, txt]) => `<li>${icon(ic)}<span>${esc(txt)}</span></li>`).join('')}</ul>
+    ${mode === 'prompt'
+      ? `<button class="g-btn" data-act="gate-install">${icon('download')} ${t('installNow')}</button>`
+      : `<div class="g-how"><b>${t('installHow')}</b><ol>${steps.map((h, k) => step(k + 1, h)).join('')}</ol></div>
+         ${mode === 'ios' || mode === 'ios-other' ? `<button class="g-btn ghost" data-act="gate-done">${icon('check')} ${t('alreadyInstalled')}</button>` : ''}
+         ${mode === 'inapp' ? `<button class="g-btn" data-act="gate-copy">${icon('link')} ${t('copyLink')}</button>` : ''}`}
+    <button class="g-later" data-act="gate-later">${t('continueWeb')}</button>
+  </div>`;
+  document.body.appendChild(el);
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => el.classList.add('show'));
+}
+function closeGate(later = true) {
+  const el = $('#gate');
+  if (!el) return;
+  if (later) sessionStorage.setItem('osc.installLater', '1');
+  el.classList.remove('show');
+  setTimeout(() => { el.remove(); if (!$('#sheets').children.length) document.body.style.overflow = ''; }, 300);
+}
+async function gateInstall() {
+  const evt = S.installEvt;
+  if (!evt) return closeGate();
+  evt.prompt();
+  const choice = await evt.userChoice.catch(() => null);
+  S.installEvt = null;
+  window.__bip = null;
+  if (choice && choice.outcome === 'accepted') { save('osc.installed', true); closeGate(false); toast(t('installed'), 3500); }
+  else closeGate();
+}
+function showInstall() { sessionStorage.removeItem('osc.installLater'); showInstallGate(); }
 
 /* =====================================================================
    ADMIN
@@ -857,6 +964,13 @@ const ACTIONS = {
   lang: showLang,
   'reset-order': () => { S.order = null; localStorage.removeItem('osc.order'); toast(t('resetDone')); },
   install: showInstall,
+  'gate-install': gateInstall,
+  'gate-later': () => closeGate(),
+  'gate-done': () => { save('osc.installed', true); closeGate(false); },
+  'gate-copy': async () => {
+    try { await navigator.clipboard.writeText(location.href.split('#')[0]); toast(t('linkCopied')); }
+    catch { prompt(t('copyLink'), location.href.split('#')[0]); }
+  },
   help: showHelp,
   about: showAbout,
   admin: showAdmin,
@@ -913,13 +1027,14 @@ let fitTimer;
 window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitHome, 120); });
 document.fonts?.ready.then(fitHome);
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; });
+window.addEventListener('appinstalled', () => { save('osc.installed', true); S.installEvt = null; closeGate(false); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (S.prefs.theme === 'system') applyPrefs(); });
 
 /* ---------------- Splash & start ---------------- */
-function runSplash(ready) {
+function runSplash(ready, onDone) {
   const sp = $('#splash');
   const sc = school();
-  if (sessionStorage.getItem('osc.splash')) { sp.remove(); return; }
+  if (sessionStorage.getItem('osc.splash')) { sp.remove(); onDone(); return; }
   $('#sp-title').textContent = sc.appName;
   $('#sp-school').textContent = sc.name.toUpperCase();
   if (sc.motto) $('#sp-motto').textContent = `"${sc.motto}"`;
@@ -933,7 +1048,7 @@ function runSplash(ready) {
     meta.setAttribute('content', ACCENTS[S.prefs.accent] || ACCENTS.blue);
     sessionStorage.setItem('osc.splash', '1');
     sp.classList.add('done');
-    setTimeout(() => sp.remove(), 600);
+    setTimeout(() => { sp.remove(); onDone(); }, 600);
   };
   sp.addEventListener('click', finish);
   const tick = setInterval(() => {
@@ -951,8 +1066,9 @@ function runSplash(ready) {
   if (['websites', 'favorites', 'settings'].includes(hashTab)) S.tab = hashTab;
   const cached = load('osc.cache', null);
   if (cached) S.data = normalize(cached);
+  S.installEvt = window.__bip || null; // captured early in index.html
   let loaded = false;
-  runSplash(() => loaded);
+  runSplash(() => loaded, () => maybeShowInstall());
   render();
   await loadData();
   loaded = true;
