@@ -23,7 +23,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "preview"
 ADMIN = OUT / "_admin"
 OFFICIAL_PATH = "/OneStopCenter/"
-ADMIN_PATH = "/osc-admin/"
+ADMIN_PATH = "/OSC-ADMIN/"
 ADMIN_SITE = "https://akmalhakim-96.github.io" + ADMIN_PATH
 ICONS = ["icon-admin-180.png", "icon-admin-192.png", "icon-admin-512.png", "icon-admin-maskable-512.png"]
 # Paths in a manifest are relative to the manifest file (osc-admin/).

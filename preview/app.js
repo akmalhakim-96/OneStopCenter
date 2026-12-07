@@ -30,7 +30,7 @@ const CHANGELOG = [
     'Butang "Tanya AI" dalam OSC Admin untuk minta perubahan terus kepada Claude',
     'Tab "Sejarah" dalam Panel Admin: senarai semua perubahan yang pernah dibuat',
     'Butang "Terbitkan ke umum" dalam OSC Admin',
-    'OSC Admin kini di alamat sendiri (/osc-admin/), boleh dipasang bersama app rasmi'
+    'OSC Admin kini di alamat sendiri (/OSC-ADMIN/), boleh dipasang bersama app rasmi'
   ]],
   ['1.7', '2026-12-07', 'Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru"'],
   ['1.6', '2026-12-07', 'Muat naik logo sendiri untuk setiap pautan'],
@@ -1324,7 +1324,7 @@ function runSplash(ready, onDone) {
 }
 
 /* ---------------- Preview (admin only) ----------------
-   The OSC Admin page (akmalhakim-96.github.io/osc-admin/) sets window.OSC_PREVIEW = true and
+   The OSC Admin page (akmalhakim-96.github.io/OSC-ADMIN/) sets window.OSC_PREVIEW = true and
    <base href="/OneStopCenter/">, loading preview/app.js from this repo,
    so the preview shares the real data (data/links.json) with the official site. */
 function previewBanner() {
