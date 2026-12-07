@@ -4,7 +4,7 @@ Pemilik: admin Sekolah Tinta. **Balas dalam Bahasa Melayu, ringkas dan mudah.**
 
 ## Dua app
 - **Rasmi:** `https://akmalhakim-96.github.io/OneStopCenter/` = fail root di branch `main` (`index.html`, `app.js`, `styles.css`, `sw.js`, `manifest.webmanifest`).
-- **OSC Admin:** `https://akmalhakim-96.github.io/osc-admin/` = repo berasingan `akmalhakim-96/osc-admin`
+- **OSC Admin:** `https://akmalhakim-96.github.io/OSC-ADMIN/` = repo berasingan `akmalhakim-96/OSC-ADMIN`
   (klon di `/home/user/osc-admin`). Alamat berasingan supaya Android benarkan dua app dipasang serentak.
   Ia guna `<base href="/OneStopCenter/">` + `window.OSC_PREVIEW = true` dan menjalankan `preview/app.js` dari repo ini.
 - `python3 scripts/make-preview.py` membina `preview/` (app.js, styles.css, release.json, _release/;
