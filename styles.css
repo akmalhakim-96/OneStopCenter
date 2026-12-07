@@ -522,3 +522,7 @@ body { font-size: 14px; }
 .g-btn .ic { width: 19px; height: 19px; }
 .g-btn.ghost { background: rgba(255, 255, 255, .12); color: #fff; border: 1px solid rgba(255, 255, 255, .35); box-shadow: none; }
 .g-later { display: block; margin: 6px auto 0; padding: 10px; color: #a9c2ff; font-weight: 600; font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; }
+.g-btn.wait { opacity: .85; }
+.g-btn.wait .ic { animation: spin 1s linear infinite; }
+.g-note { min-height: 18px; margin: 2px 4px 10px; font-size: 12.5px; line-height: 1.45; color: #c9d7ff; transition: color .2s; }
+.g-note.flash { color: #fcd34d; }

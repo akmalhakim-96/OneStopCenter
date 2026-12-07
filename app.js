@@ -109,9 +109,11 @@ const STR = {
     benefit1: 'Open straight from your phone Home Screen', benefit2: 'Faster, full screen like a normal app', benefit3: 'Works even with a weak connection',
     iosStep1: 'In Safari, tap the Share button {share} at the bottom.', iosOther1: 'Tap the Share button {share} (top or bottom of the browser).',
     iosStep2: 'Scroll and choose <b>"Add to Home Screen"</b>.', iosStep3: 'Tap <b>"Add"</b> at the top right.',
-    andStep1: 'Tap the menu <b>⋮</b> at the top right of the browser.', andStep2: 'Choose <b>"Install app"</b> or <b>"Add to Home screen"</b>.', andStep3: 'Tap <b>"Install"</b> to confirm.',
+    andStep1: 'Tap the menu <b>⋮</b> at the top right of the browser.', andStep2: 'Choose <b>"Install app"</b>. (Not "Add to Home screen", that is only a Chrome shortcut.)', andStep3: 'Tap <b>"Install"</b> to confirm.',
     inapp1: 'This page is open inside another app (e.g. WhatsApp).', inapp2: 'Tap <b>⋮</b> and choose <b>"Open in Chrome"</b> (iPhone: <b>"Open in Safari"</b>), or copy the link below.', inapp3: 'Then follow the install steps in that browser.',
     deskStep1: 'Click the install icon in the address bar, or the browser menu.', deskStep2: 'Choose <b>"Install One Stop Center"</b>.',
+    preparing: 'Preparing…', preparingSub: 'Chrome is getting the app ready. Tap the screen and wait a moment, the button will change to "Install App".',
+    readySub: 'Ready! Tap the button above to install.', slowSub: 'Still not ready? Use the manual steps below.', notReady: 'Not ready yet. Please wait a few more seconds.',
     copyLink: 'Copy link', linkCopied: 'Link copied. Paste it in Chrome or Safari.',
     close: 'Close'
   },
@@ -143,9 +145,11 @@ const STR = {
     benefit1: 'Buka terus dari Skrin Utama telefon', benefit2: 'Lebih pantas, skrin penuh macam app biasa', benefit3: 'Tetap boleh dibuka walaupun internet lemah',
     iosStep1: 'Di Safari, tekan butang Share {share} di bawah.', iosOther1: 'Tekan butang Share {share} (di atas atau bawah browser).',
     iosStep2: 'Scroll dan pilih <b>"Add to Home Screen"</b>.', iosStep3: 'Tekan <b>"Add"</b> di kanan atas.',
-    andStep1: 'Tekan menu <b>⋮</b> di kanan atas browser.', andStep2: 'Pilih <b>"Install app"</b> atau <b>"Add to Home screen"</b>.', andStep3: 'Tekan <b>"Install"</b> untuk sahkan.',
+    andStep1: 'Tekan menu <b>⋮</b> di kanan atas browser.', andStep2: 'Pilih <b>"Install app"</b> / <b>"Pasang apl"</b>. (Bukan "Add to Home screen", itu hanya shortcut Chrome.)', andStep3: 'Tekan <b>"Install"</b> untuk sahkan.',
     inapp1: 'Laman ini dibuka di dalam app lain (cth. WhatsApp).', inapp2: 'Tekan <b>⋮</b> dan pilih <b>"Open in Chrome"</b> (iPhone: <b>"Open in Safari"</b>), atau salin link di bawah.', inapp3: 'Kemudian ikut langkah pasang di browser tersebut.',
     deskStep1: 'Klik ikon pasang di bar alamat, atau menu browser.', deskStep2: 'Pilih <b>"Install One Stop Center"</b>.',
+    preparing: 'Menyediakan…', preparingSub: 'Chrome sedang menyediakan app. Sentuh skrin dan tunggu sebentar, butang akan bertukar jadi "Pasang App".',
+    readySub: 'Sedia! Tekan butang di atas untuk pasang.', slowSub: 'Masih belum sedia? Guna cara manual di bawah.', notReady: 'Belum sedia. Sila tunggu beberapa saat lagi.',
     copyLink: 'Salin link', linkCopied: 'Link disalin. Paste di Chrome atau Safari.',
     close: 'Tutup'
   }
@@ -517,13 +521,15 @@ async function maybeShowInstall() {
   }
   if (sessionStorage.getItem('osc.installLater')) return;
   if (await alreadyInstalled()) { save('osc.installed', true); return; }
-  await waitForInstallEvent(3000);
   if (S.installEvt) { localStorage.removeItem('osc.installed'); return showInstallGate('prompt'); } // browser says: not installed
   if (load('osc.installed', false)) return;
   if (isInApp()) return showInstallGate('inapp');
   if (isIOS()) return showInstallGate(isIOSSafari() ? 'ios' : 'ios-other');
+  // Android: show the Install button straight away; it becomes active as soon as Chrome is ready.
   if (isAndroid() || /mobile/i.test(UA)) return showInstallGate('android');
-  // Desktop without install support: don't interrupt.
+  // Desktop: only offer it if the browser says it can install.
+  await waitForInstallEvent(4000);
+  if (S.installEvt) showInstallGate('prompt');
 }
 function installMode() {
   if (S.installEvt) return 'prompt';
@@ -554,8 +560,10 @@ function showInstallGate(mode = installMode()) {
     <h2>${t('installTitle')}</h2>
     <p class="g-sub">${esc(sc.appName)} • ${esc(sc.name)}</p>
     <ul class="g-ben">${benefits.map(([ic, txt]) => `<li>${icon(ic)}<span>${esc(txt)}</span></li>`).join('')}</ul>
-    ${mode === 'prompt'
-      ? `<button class="g-btn" data-act="gate-install">${icon('download')} ${t('installNow')}</button>`
+    ${mode === 'prompt' || mode === 'android'
+      ? `<button class="g-btn ${S.installEvt ? '' : 'wait'}" id="g-install" data-act="gate-install">${S.installEvt ? icon('download') + ' ' + t('installNow') : icon('loader') + ' ' + t('preparing')}</button>
+         <p class="g-note" id="g-note">${S.installEvt ? '' : t('preparingSub')}</p>
+         <div class="g-how hidden" id="g-how"><b>${t('installHow')}</b><ol>${[t('andStep1'), t('andStep2'), t('andStep3')].map((h, k) => step(k + 1, h)).join('')}</ol></div>`
       : `<div class="g-how"><b>${t('installHow')}</b><ol>${steps.map((h, k) => step(k + 1, h)).join('')}</ol></div>
          ${mode === 'ios' || mode === 'ios-other' ? `<button class="g-btn ghost" data-act="gate-done">${icon('check')} ${t('alreadyInstalled')}</button>` : ''}
          ${mode === 'inapp' ? `<button class="g-btn" data-act="gate-copy">${icon('link')} ${t('copyLink')}</button>` : ''}`}
@@ -564,6 +572,23 @@ function showInstallGate(mode = installMode()) {
   document.body.appendChild(el);
   document.body.style.overflow = 'hidden';
   requestAnimationFrame(() => el.classList.add('show'));
+  if (!S.installEvt && $('#g-install')) {
+    // Chrome may take a while (it wants a tap and some time on the page). If it never comes, show the manual way.
+    setTimeout(() => {
+      if (S.installEvt || !$('#g-how')) return;
+      $('#g-how').classList.remove('hidden');
+      $('#g-note').textContent = t('slowSub');
+    }, 40000);
+  }
+}
+/* Chrome said "this app can be installed": turn the button on. */
+function gateReady() {
+  const btn = $('#g-install');
+  if (!btn) return;
+  btn.classList.remove('wait');
+  btn.innerHTML = icon('download') + ' ' + t('installNow');
+  $('#g-note').textContent = t('readySub');
+  $('#g-how')?.classList.add('hidden');
 }
 function closeGate(later = true) {
   const el = $('#gate');
@@ -574,7 +599,11 @@ function closeGate(later = true) {
 }
 async function gateInstall() {
   const evt = S.installEvt;
-  if (!evt) return closeGate();
+  if (!evt) {
+    const note = $('#g-note');
+    if (note) { note.textContent = t('notReady'); note.classList.add('flash'); setTimeout(() => note.classList.remove('flash'), 600); }
+    return;
+  }
   evt.prompt();
   const choice = await evt.userChoice.catch(() => null);
   S.installEvt = null;
@@ -1031,7 +1060,7 @@ window.addEventListener('beforeunload', (e) => { if (A.dirty) { e.preventDefault
 let fitTimer;
 window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitHome, 120); });
 document.fonts?.ready.then(fitHome);
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; });
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; gateReady(); });
 window.addEventListener('appinstalled', () => { save('osc.installed', true); S.installEvt = null; closeGate(false); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (S.prefs.theme === 'system') applyPrefs(); });
 

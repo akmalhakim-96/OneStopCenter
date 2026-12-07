@@ -1,6 +1,6 @@
 // Service worker: app works offline and opens instantly.
 // Bump VERSION whenever app files change so phones fetch the new version.
-const VERSION = 'osc-v5';
+const VERSION = 'osc-v6';
 const SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'assets/logo.png', 'assets/favicon.png', 'assets/icon-192.png', 'assets/icon-512.png'
