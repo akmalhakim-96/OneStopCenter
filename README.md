@@ -61,7 +61,7 @@ Guna password yang kuat.
 
 **Dua link:**
 - **Rasmi (semua pengguna):** `https://akmalhakim-96.github.io/OneStopCenter/`
-- **Preview (admin sahaja, perlu password admin):** `https://akmalhakim-96.github.io/OneStopCenter/preview/`
+- **OSC Admin / preview (admin sahaja):** `https://akmalhakim-96.github.io/OneStopCenter/preview/`
 
 Preview guna data yang sama (`data/links.json`) tetapi menjalankan versi app yang baru. Ia dibina dengan
 `python3 scripts/make-preview.py`, dan hanya folder `preview/` dihantar ke `main` semasa semakan.
@@ -74,12 +74,18 @@ Preview guna data yang sama (`data/links.json`) tetapi menjalankan versi app yan
 4. Versi baru diumumkan secara automatik di loceng 🔔 bersama senarai apa yang baru (baris pertama `CHANGELOG`).
 
 Versi semasa dipaparkan di splash screen, **Tetapan** (bawah sekali) dan **Tetapan → Tentang One Stop Center**.
-Setiap kali app diubah, versi dinaikkan (1.8 → 1.9 → 2.0 …): `APP_VERSION` dan `CHANGELOG` dalam `app.js`,
-`VERSION` dalam `sw.js`, dan `?v=` dalam `index.html`.
+**Bila versi naik:** hanya selepas versi semasa diterbitkan. Selagi belum diterbitkan, semua perubahan
+masuk dalam versi yang sama (contoh: banyak kali ubah dalam OSC Admin, kekal 1.8). Selepas 1.8 diterbitkan,
+perubahan seterusnya menjadi 1.9: `APP_VERSION` dan `CHANGELOG` dalam `app.js`, `VERSION` dalam `sw.js`,
+dan `?v=` dalam `index.html`.
+
+**Tanya AI:** butang ungu **✨ AI** dalam OSC Admin membuka sesi Claude Code yang membina app ini,
+jadi semua permintaan direkod di satu tempat. **Sejarah:** Panel Admin → tab **Sejarah** menyenaraikan
+30 perubahan terkini (oleh Admin atau AI).
 
 | Versi | Tarikh | Perubahan |
 |---|---|---|
-| 1.8 | 2026-12-07 | Pengumuman automatik di loceng setiap kali app dikemas kini; senarai "Apa yang baru" lebih jelas |
+| 1.8 | 2026-12-07 | Pengumuman automatik di loceng; senarai "Apa yang baru" lebih jelas; OSC Admin: butang Terbitkan, Tanya AI, tab Sejarah |
 | 1.7 | 2026-12-07 | Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru" |
 | 1.6 | 2026-12-07 | Muat naik logo sendiri untuk setiap pautan |
 | 1.5 | 2026-12-07 | Android: butang Pasang App terus keluar, tunggu Chrome sedia |
