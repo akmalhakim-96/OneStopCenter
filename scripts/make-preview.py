@@ -37,6 +37,17 @@ MANIFEST = {
     "prefer_related_applications": False,
 }
 
+PREVIEW_SW = """// OSC Admin (preview) service worker: network only, nothing is cached.
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', (e) => {
+  if (e.request.mode !== 'navigate') return; // data, API calls etc. go straight to the network
+  e.respondWith(fetch(e.request).catch(() => new Response(
+    '<meta name="viewport" content="width=device-width"><p style="font-family:sans-serif;padding:24px">Tiada internet. Cuba lagi.</p>',
+    { headers: { 'Content-Type': 'text/html; charset=utf-8' } })));
+});
+"""
+
 
 def main():
     OUT.mkdir(exist_ok=True)
@@ -67,6 +78,11 @@ def main():
     stamp = hashlib.sha1((ROOT / "app.js").read_bytes() + (ROOT / "styles.css").read_bytes()).hexdigest()[:8]
     html = re.sub(r'(preview/(?:styles\.css|app\.js)\?v=[^"]*)', r"\1-" + stamp, html)
     (OUT / "index.html").write_text(html, encoding="utf-8")
+
+    # OSC Admin's own service worker (scope /preview/). It only passes requests to the
+    # network (no cache, so admin always sees the newest version), but Chrome needs a
+    # service worker with a fetch handler before it offers "Install app".
+    (OUT / "sw.js").write_text(PREVIEW_SW, encoding="utf-8")
 
     # Release bundle: what the "Terbitkan ke umum" button in OSC Admin copies to the official site
     rel_dir = OUT / "_release"
