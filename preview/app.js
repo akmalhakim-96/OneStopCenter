@@ -12,6 +12,10 @@
    Baris pertama CHANGELOG dipaparkan automatik sebagai pengumuman di loceng,
    jadi tulis dalam bahasa mudah untuk pengguna (senarai poin). */
 const APP_VERSION = '1.8';
+const PREVIEW = !!window.OSC_PREVIEW; // admin preview app at /preview/ (set in preview/index.html)
+/* Storage keys for "installed" are kept apart, so the official app and the admin app don't mix up. */
+const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
+const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
   ['1.8', '2026-12-07', [
     'Pengumuman automatik di loceng 🔔 setiap kali app dikemas kini',
@@ -133,7 +137,7 @@ const STR = {
     installAndroid: 'Android (Chrome): tap the ⋮ menu → "Add to Home screen" / "Install app".',
     installIos: 'iPhone (Safari): tap the Share button → "Add to Home Screen".',
     version: 'Version', aboutText: 'One Stop Center gathers every official Sekolah Tinta website, form and portal in one place, so teachers, students and parents can find what they need quickly.',
-    installTitle: 'Install One Stop Center', installNow: 'Install App', continueWeb: 'Continue to website',
+    installTitle: 'Install One Stop Center', installTitleAdmin: 'Install OSC Admin (preview)', installNow: 'Install App', continueWeb: 'Continue to website',
     alreadyInstalled: 'I have installed it', installed: 'Installed! Open it from your Home Screen.',
     benefit1: 'Open straight from your phone Home Screen', benefit2: 'Faster, full screen like a normal app', benefit3: 'Works even with a weak connection',
     iosStep1: 'In Safari, tap the Share button {share} at the bottom.', iosOther1: 'Tap the Share button {share} (top or bottom of the browser).',
@@ -170,7 +174,7 @@ const STR = {
     installAndroid: 'Android (Chrome): tekan menu ⋮ → "Add to Home screen" / "Install app".',
     installIos: 'iPhone (Safari): tekan butang Share → "Add to Home Screen".',
     version: 'Versi', aboutText: 'One Stop Center menghimpunkan semua laman web, borang dan portal rasmi Sekolah Tinta di satu tempat, supaya guru, murid dan ibu bapa boleh mencari apa yang diperlukan dengan pantas.',
-    installTitle: 'Pasang One Stop Center', installNow: 'Pasang App', continueWeb: 'Teruskan ke laman web',
+    installTitle: 'Pasang One Stop Center', installTitleAdmin: 'Pasang OSC Admin (preview)', installNow: 'Pasang App', continueWeb: 'Teruskan ke laman web',
     alreadyInstalled: 'Saya sudah pasang', installed: 'Berjaya dipasang! Buka dari Skrin Utama telefon.',
     benefit1: 'Buka terus dari Skrin Utama telefon', benefit2: 'Lebih pantas, skrin penuh macam app biasa', benefit3: 'Tetap boleh dibuka walaupun internet lemah',
     iosStep1: 'Di Safari, tekan butang Share {share} di bawah.', iosOther1: 'Tekan butang Share {share} (di atas atau bawah browser).',
@@ -427,7 +431,7 @@ function viewSettings() {
       ${settingsItem('notif', 'bell', 'blue', t('notifications'), t('notificationsSub'))}
       ${settingsItem('lang', 'globe', 'green', t('language'), S.prefs.lang === 'ms' ? 'Bahasa Melayu' : 'English')}
       ${settingsItem('reset-order', 'rotate', 'slate', t('resetOrder'), t('resetOrderSub'))}
-      ${standalone || PREVIEW ? '' : settingsItem('install', 'download', 'teal', t('install'), t('installSub'))}
+      ${standalone ? '' : settingsItem('install', 'download', 'teal', t('install'), t('installSub'))}
     </div>
     <div class="grp-label">${t('info')}</div><div class="card">
       ${settingsItem('help', 'help', 'violet', t('help'), t('helpSub'))}
@@ -561,16 +565,16 @@ function waitForInstallEvent(ms) {
 }
 /* Runs on every visit: show the install screen only when the app is not installed. */
 async function maybeShowInstall() {
-  if (isStandalone()) { save('osc.installed', true); return; }
+  if (isStandalone()) { save(KEY_INSTALLED, true); return; }
   if (/[?&]pasang\b/.test(location.search)) { // test link: ...?pasang always shows the install screen
-    sessionStorage.removeItem('osc.installLater'); localStorage.removeItem('osc.installed');
+    sessionStorage.removeItem(KEY_LATER); localStorage.removeItem(KEY_INSTALLED);
     await waitForInstallEvent(1500);
     return showInstallGate();
   }
-  if (sessionStorage.getItem('osc.installLater')) return;
-  if (await alreadyInstalled()) { save('osc.installed', true); return; }
-  if (S.installEvt) { localStorage.removeItem('osc.installed'); return showInstallGate('prompt'); } // browser says: not installed
-  if (load('osc.installed', false)) return;
+  if (sessionStorage.getItem(KEY_LATER)) return;
+  if (await alreadyInstalled()) { save(KEY_INSTALLED, true); return; }
+  if (S.installEvt) { localStorage.removeItem(KEY_INSTALLED); return showInstallGate('prompt'); } // browser says: not installed
+  if (load(KEY_INSTALLED, false)) return;
   if (isInApp()) return showInstallGate('inapp');
   if (isIOS()) return showInstallGate(isIOSSafari() ? 'ios' : 'ios-other');
   // Android: show the Install button straight away; it becomes active as soon as Chrome is ready.
@@ -604,8 +608,8 @@ function showInstallGate(mode = installMode()) {
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', t('installTitle'));
   el.innerHTML = `<div class="g-in">
-    <div class="g-logo"><img src="assets/icon-192.png" alt=""></div>
-    <h2>${t('installTitle')}</h2>
+    <div class="g-logo"><img src="assets/${PREVIEW ? 'icon-admin-192.png' : 'icon-192.png'}" alt=""></div>
+    <h2>${PREVIEW ? t('installTitleAdmin') : t('installTitle')}</h2>
     <p class="g-sub">${esc(sc.appName)} • ${esc(sc.name)}</p>
     <ul class="g-ben">${benefits.map(([ic, txt]) => `<li>${icon(ic)}<span>${esc(txt)}</span></li>`).join('')}</ul>
     ${mode === 'prompt' || mode === 'android'
@@ -641,7 +645,7 @@ function gateReady() {
 function closeGate(later = true) {
   const el = $('#gate');
   if (!el) return;
-  if (later) sessionStorage.setItem('osc.installLater', '1');
+  if (later) sessionStorage.setItem(KEY_LATER, '1');
   el.classList.remove('show');
   setTimeout(() => { el.remove(); if (!$('#sheets').children.length) document.body.style.overflow = ''; }, 300);
 }
@@ -656,10 +660,10 @@ async function gateInstall() {
   const choice = await evt.userChoice.catch(() => null);
   S.installEvt = null;
   window.__bip = null;
-  if (choice && choice.outcome === 'accepted') { save('osc.installed', true); closeGate(false); toast(t('installed'), 3500); }
+  if (choice && choice.outcome === 'accepted') { save(KEY_INSTALLED, true); closeGate(false); toast(t('installed'), 3500); }
   else closeGate();
 }
-function showInstall() { sessionStorage.removeItem('osc.installLater'); showInstallGate(); }
+function showInstall() { sessionStorage.removeItem(KEY_LATER); showInstallGate(); }
 
 /* =====================================================================
    ADMIN
@@ -1102,7 +1106,7 @@ const ACTIONS = {
   install: showInstall,
   'gate-install': gateInstall,
   'gate-later': () => closeGate(),
-  'gate-done': () => { save('osc.installed', true); closeGate(false); },
+  'gate-done': () => { save(KEY_INSTALLED, true); closeGate(false); },
   'gate-copy': async () => {
     try { await navigator.clipboard.writeText(location.href.split('#')[0]); toast(t('linkCopied')); }
     catch { prompt(t('copyLink'), location.href.split('#')[0]); }
@@ -1163,7 +1167,7 @@ let fitTimer;
 window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitHome, 120); });
 document.fonts?.ready.then(fitHome);
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; gateReady(); });
-window.addEventListener('appinstalled', () => { save('osc.installed', true); S.installEvt = null; closeGate(false); });
+window.addEventListener('appinstalled', () => { save(KEY_INSTALLED, true); S.installEvt = null; closeGate(false); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (S.prefs.theme === 'system') applyPrefs(); });
 
 /* ---------------- Splash & start ---------------- */
@@ -1200,52 +1204,15 @@ function runSplash(ready, onDone) {
 /* ---------------- Preview (admin only) ----------------
    preview/index.html sets window.OSC_PREVIEW = true and <base href="../">,
    so the preview shares the real data (data/links.json) with the official site. */
-const PREVIEW = !!window.OSC_PREVIEW;
 function previewBanner() {
   const b = document.createElement('div');
   b.className = 'pv-banner';
   b.textContent = `PREVIEW v${APP_VERSION} • ADMIN SAHAJA`;
   document.body.appendChild(b);
 }
-async function previewLock() {
-  if (sessionStorage.getItem('osc.previewOk')) return;
-  await loadConfig();
-  if (!S.config.vault) return; // admin not set up yet
-  return new Promise((resolve) => {
-    const el = document.createElement('div');
-    el.id = 'gate';
-    el.className = 'show';
-    el.style.zIndex = '130'; // above the splash screen
-    el.innerHTML = `<div class="g-in">
-      <div class="g-logo"><img src="assets/icon-192.png" alt=""></div>
-      <h2>Preview Admin</h2>
-      <p class="g-sub">Versi ${APP_VERSION} (belum diterbitkan kepada umum)</p>
-      <form id="pv-form" class="g-how"><b>Masukkan password admin</b>
-        <input class="input" type="password" id="pv-pw" autocomplete="current-password" required style="margin:4px 0 10px">
-        <p id="pv-err" class="hidden" style="color:#e11d48;font-size:13px;margin:0 0 8px">Password salah. Cuba lagi.</p>
-        <button class="btn block" type="submit">${icon('lock')} Buka Preview</button></form>
-      <a class="g-later" href="./">Pergi ke laman rasmi</a></div>`;
-    document.body.appendChild(el);
-    document.body.style.overflow = 'hidden';
-    setTimeout(() => $('#pv-pw')?.focus(), 50);
-    $('#pv-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = e.target.querySelector('button');
-      await busy(btn, async () => {
-        const ok = await openToken(S.config.vault, $('#pv-pw').value);
-        if (!ok) { $('#pv-err').classList.remove('hidden'); return; }
-        sessionStorage.setItem('osc.previewOk', '1');
-        el.remove();
-        document.body.style.overflow = '';
-        resolve();
-      });
-    });
-  });
-}
-
 (async function start() {
   applyPrefs();
-  if (PREVIEW) { previewBanner(); await previewLock(); }
+  if (PREVIEW) previewBanner();
   const hashTab = location.hash.slice(1);
   if (['websites', 'favorites', 'settings'].includes(hashTab)) S.tab = hashTab;
   const cached = load('osc.cache', null);
@@ -1257,7 +1224,7 @@ async function previewLock() {
     save('osc.ver', APP_VERSION);
   }
   let loaded = false;
-  runSplash(() => loaded, () => { if (!PREVIEW) maybeShowInstall(); });
+  runSplash(() => loaded, () => maybeShowInstall());
   render();
   await loadData();
   loaded = true;
