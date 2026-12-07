@@ -30,7 +30,7 @@ const CHANGELOG = [
     'Butang "Tanya AI" dalam OSC Admin untuk minta perubahan terus kepada Claude',
     'Tab "Sejarah" dalam Panel Admin: senarai semua perubahan yang pernah dibuat',
     'Butang "Terbitkan ke umum" dalam OSC Admin',
-    'OSC Admin boleh dipasang sebagai app sendiri (PWA)'
+    'OSC Admin kini di alamat sendiri (/osc-admin/), boleh dipasang bersama app rasmi'
   ]],
   ['1.7', '2026-12-07', 'Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru"'],
   ['1.6', '2026-12-07', 'Muat naik logo sendiri untuk setiap pautan'],
@@ -288,7 +288,7 @@ async function loadConfig() {
 function guessRepo() {
   // https://<owner>.github.io/<repo>/
   const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '';
-  const name = location.pathname.split('/').filter(Boolean)[0] || '';
+  const name = new URL(document.baseURI).pathname.split('/').filter(Boolean)[0] || ''; // OSC Admin: <base href="/OneStopCenter/">
   return { owner, name, branch: 'main' };
 }
 function normalize(d) {
@@ -1324,7 +1324,8 @@ function runSplash(ready, onDone) {
 }
 
 /* ---------------- Preview (admin only) ----------------
-   preview/index.html sets window.OSC_PREVIEW = true and <base href="../">,
+   The OSC Admin page (akmalhakim-96.github.io/osc-admin/) sets window.OSC_PREVIEW = true and
+   <base href="/OneStopCenter/">, loading preview/app.js from this repo,
    so the preview shares the real data (data/links.json) with the official site. */
 function previewBanner() {
   const b = document.createElement('button');
@@ -1360,8 +1361,9 @@ function previewBanner() {
   render();
   loadConfig();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    // OSC Admin has its own small service worker (scope /preview/), which Chrome needs to offer "Install app".
-    if (PREVIEW) navigator.serviceWorker.register(new URL('preview/sw.js', document.baseURI).href).catch(() => {});
+    // OSC Admin (served from the separate osc-admin repo) has its own small service worker,
+    // which Chrome needs to offer "Install app". Its path is set in the admin index.html.
+    if (PREVIEW) { if (window.OSC_SW) navigator.serviceWorker.register(window.OSC_SW).catch(() => {}); }
     else navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 })();
