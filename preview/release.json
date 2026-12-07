@@ -1,0 +1,25 @@
+{
+  "version": "1.8",
+  "files": [
+    [
+      "preview/app.js",
+      "app.js"
+    ],
+    [
+      "preview/styles.css",
+      "styles.css"
+    ],
+    [
+      "preview/_release/index.html",
+      "index.html"
+    ],
+    [
+      "preview/_release/sw.js",
+      "sw.js"
+    ],
+    [
+      "preview/_release/manifest.webmanifest",
+      "manifest.webmanifest"
+    ]
+  ]
+}

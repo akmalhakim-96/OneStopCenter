@@ -4,7 +4,7 @@ Portal pautan sekolah: semua laman web, borang dan portal rasmi Sekolah Tinta di
 Berjalan **100% percuma di GitHub**: tiada Google Cloud, tiada Firebase, tiada server.
 
 - **Cikgu / murid / ibu bapa:** buka link sahaja, tak perlu login. Boleh *Add to Home Screen* supaya jadi macam app.
-- **Admin:** Tetapan → **Akses Admin** → masukkan password → tambah/edit/padam/susun pautan → **Simpan & Terbit**.
+- **Admin:** Tetapan → **Akses Admin** → masukkan password → tambah/edit/padam/susun pautan → **Simpan Data**.
   Semua pengguna nampak perubahan dalam lebih kurang 1 minit.
 
 ## Bagaimana ia berfungsi
@@ -16,7 +16,7 @@ Berjalan **100% percuma di GitHub**: tiada Google Cloud, tiada Firebase, tiada s
 | App | `index.html`, `styles.css`, `app.js` |
 | Boleh dipasang & guna offline | `manifest.webmanifest`, `sw.js` |
 
-Bila admin tekan **Simpan & Terbit**, app menyimpan `data/links.json` terus ke repo ini melalui GitHub API.
+Bila admin tekan **Simpan Data**, app menyimpan `data/links.json` terus ke repo ini melalui GitHub API.
 GitHub Pages kemudian mengemas kini laman secara automatik. Setiap simpanan direkod dalam sejarah commit,
 jadi apa-apa kesilapan boleh dikembalikan.
 
@@ -66,9 +66,12 @@ Guna password yang kuat.
 Preview guna data yang sama (`data/links.json`) tetapi menjalankan versi app yang baru. Ia dibina dengan
 `python3 scripts/make-preview.py`, dan hanya folder `preview/` dihantar ke `main` semasa semakan.
 
-**Aliran kemas kini:** perubahan app dibuat di branch kerja dahulu dan disemak oleh admin.
-Hanya selepas admin sahkan ("confirm update ke web"), perubahan dihantar ke branch `main` dan keluar di laman.
-Versi baru diumumkan secara automatik di loceng 🔔 bersama senarai apa yang baru (diambil dari baris pertama `CHANGELOG`).
+**Aliran kemas kini:**
+1. Perubahan app dibuat di branch kerja, kemudian hanya folder `preview/` dihantar ke `main`, jadi app **OSC Admin** dapat versi baru, manakala app rasmi tidak berubah.
+2. Admin cuba versi baru dalam OSC Admin.
+3. Bila puas hati: tekan label oren **PREVIEW** (atau Tetapan → Akses Admin) → password → tab **Versi App** → **Terbitkan ke umum**.
+   Butang ini menyalin fail dalam `preview/release.json` ke laman rasmi dalam satu commit.
+4. Versi baru diumumkan secara automatik di loceng 🔔 bersama senarai apa yang baru (baris pertama `CHANGELOG`).
 
 Versi semasa dipaparkan di splash screen, **Tetapan** (bawah sekali) dan **Tetapan → Tentang One Stop Center**.
 Setiap kali app diubah, versi dinaikkan (1.8 → 1.9 → 2.0 …): `APP_VERSION` dan `CHANGELOG` dalam `app.js`,

@@ -668,7 +668,7 @@ function showInstall() { sessionStorage.removeItem(KEY_LATER); showInstallGate()
 /* =====================================================================
    ADMIN
    ===================================================================== */
-const A = { token: null, password: null, draft: null, sha: null, cfgSha: null, dirty: false, tab: 'links' };
+const A = { token: null, password: null, draft: null, sha: null, cfgSha: null, dirty: false, tab: PREVIEW ? 'release' : 'links' };
 const DATA_PATH = 'data/links.json';
 const CONFIG_PATH = 'data/config.json';
 
@@ -843,7 +843,7 @@ function openAdminPanel() {
   openSheet('admin', 'Panel Admin', '', {
     full: true,
     foot: `<button class="btn ghost" data-act="admin-logout">${icon('logout')} Keluar</button>
-           <button class="btn green block" id="publish-btn" data-act="publish">${icon('upload')} Simpan & Terbit</button>`
+           <button class="btn green block" id="publish-btn" data-act="publish">${icon('upload')} Simpan Data</button>`
   });
   renderAdmin();
 }
@@ -852,14 +852,80 @@ function renderAdmin() {
   const body = sheetBody('admin');
   if (!body) return;
   const tabs = [['links', 'link', 'Pautan'], ['ann', 'megaphone', 'Pengumuman'], ['school', 'home', 'Sekolah'], ['security', 'shield', 'Keselamatan']];
-  const pane = { links: adminLinks, ann: adminAnn, school: adminSchool, security: adminSecurity }[A.tab]();
-  body.innerHTML = `<div class="seg tabs">${tabs.map(([id, ic, label]) => `<button class="${A.tab === id ? 'on' : ''}" data-act="admin-tab" data-tab="${id}">${icon(ic)}${label}</button>`).join('')}</div>
-    <div id="dirty" class="dirty-bar ${A.dirty ? '' : 'hidden'}">${icon('info')} Ada perubahan belum disimpan. Tekan <b>Simpan & Terbit</b>.</div>${pane}`;
+  if (PREVIEW) tabs.unshift(['release', 'upload', 'Versi App']);
+  const pane = { release: adminRelease, links: adminLinks, ann: adminAnn, school: adminSchool, security: adminSecurity }[A.tab]();
+  body.innerHTML = `<div class="seg tabs" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([id, ic, label]) => `<button class="${A.tab === id ? 'on' : ''}" data-act="admin-tab" data-tab="${id}">${icon(ic)}${label}</button>`).join('')}</div>
+    <div id="dirty" class="dirty-bar ${A.dirty ? '' : 'hidden'}">${icon('info')} Ada perubahan belum disimpan. Tekan <b>Simpan Data</b>.</div>${pane}`;
   if (A.tab === 'security') bindSecurityForms();
+  if (A.tab === 'release') loadReleaseInfo();
   if (A.tab === 'school') {
     body.querySelectorAll('[data-school]').forEach((el) => el.addEventListener('input', () => { A.draft.school[el.dataset.school] = el.value; markDirty(); }));
   }
 }
+/* --- Publish the preview version to the official site (preview app only) ---
+   preview/release.json lists which preview files become which official files.
+   Everything is copied in ONE commit using the GitHub Git API, so the official
+   site never ends up half updated. */
+const RELEASE_TARGETS = ['app.js', 'styles.css', 'index.html', 'sw.js', 'manifest.webmanifest'];
+const REL = { official: null, loading: false, done: false };
+async function loadReleaseInfo() {
+  if (REL.official || REL.loading) return;
+  REL.loading = true;
+  try {
+    const txt = await (await fetch('app.js', { cache: 'no-store' })).text(); // <base href="../"> = official app.js
+    REL.official = (txt.match(/APP_VERSION = '([^']+)'/) || [])[1] || '?';
+  } catch { REL.official = '?'; }
+  REL.loading = false;
+  if (A.tab === 'release') renderAdmin();
+}
+function adminRelease() {
+  const [v, d, items] = CHANGELOG[0];
+  const same = REL.official === APP_VERSION;
+  return `<div class="card" style="padding:16px;margin-bottom:12px">
+      <div class="rel-row"><span>Versi umum sekarang</span><b class="ver-tag">${REL.official ? 'v' + esc(REL.official) : '…'}</b></div>
+      <div class="rel-row"><span>Versi dalam OSC Admin</span><b class="ver-tag new">v${esc(APP_VERSION)}</b></div></div>
+    <div class="ann sys" style="margin-bottom:14px"><span class="ann-tag">${icon('rotate')} Apa yang baru v${esc(v)}</span>
+      <p style="margin:6px 0 0">${changeItems(items).map((x) => '• ' + esc(x)).join('<br>')}</p><small>${esc(fmtDate(d))}</small></div>
+    ${same || REL.done
+      ? `<div class="note">${icon('check')} Versi ${esc(APP_VERSION)} sudah diterbitkan kepada umum.</div>`
+      : `<div class="note warn">Selepas diterbitkan, semua pengguna akan mendapat versi ${esc(APP_VERSION)} dalam ~1 minit, dan pengumuman versi baru akan keluar di loceng 🔔.</div>
+         <div id="rel-err" class="hidden"></div>
+         <button class="btn block" style="background:#f59e0b;color:#1f2937" data-act="release-publish">${icon('upload')} Terbitkan v${esc(APP_VERSION)} ke umum</button>`}
+    <p class="foot-note">Butang hijau "Simpan Data" di bawah hanya untuk pautan, pengumuman & info sekolah.</p>`;
+}
+async function publishRelease(btn) {
+  if (!confirm(`Terbitkan versi ${APP_VERSION} kepada semua pengguna sekarang?`)) return;
+  const r = S.config.repo, base = repoPath(r), tok = A.token;
+  await busy(btn, async () => {
+    errBox('rel-err', '');
+    try {
+      const ref = await gh(tok, `${base}/git/ref/heads/${encodeURIComponent(r.branch)}`);
+      const head = await gh(tok, `${base}/git/commits/${ref.object.sha}`);
+      const tree = await gh(tok, `${base}/git/trees/${head.tree.sha}?recursive=1`);
+      const blob = (path) => (tree.tree.find((x) => x.path === path && x.type === 'blob') || {}).sha;
+      const relSha = blob('preview/release.json');
+      if (!relSha) throw new Error('preview/release.json tidak dijumpai di GitHub.');
+      const rel = JSON.parse(b64ToText((await gh(tok, `${base}/git/blobs/${relSha}`)).content));
+      if (rel.version !== APP_VERSION) throw new Error(`Versi di GitHub (${rel.version}) berbeza dengan app ini (${APP_VERSION}). Tutup dan buka semula OSC Admin.`);
+      const entries = rel.files.map(([src, dest]) => {
+        if (!RELEASE_TARGETS.includes(dest)) throw new Error('Fail tidak dibenarkan: ' + dest);
+        const sha = blob(src);
+        if (!sha) throw new Error('Fail tidak dijumpai: ' + src);
+        return { path: dest, mode: '100644', type: 'blob', sha };
+      });
+      const newTree = await gh(tok, `${base}/git/trees`, { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree: entries }) });
+      const commit = await gh(tok, `${base}/git/commits`, { method: 'POST', body: JSON.stringify({
+        message: `Terbit versi ${APP_VERSION} ke umum (dari OSC Admin)`, tree: newTree.sha, parents: [ref.object.sha] }) });
+      await gh(tok, `${base}/git/refs/heads/${encodeURIComponent(r.branch)}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
+      REL.done = true; REL.official = APP_VERSION;
+      renderAdmin();
+      toast(`✅ Versi ${APP_VERSION} diterbitkan! Pengguna akan nampak dalam ~1 minit.`, 5000);
+    } catch (err) {
+      errBox('rel-err', err.message || String(err));
+    }
+  });
+}
+
 function adminLinks() {
   const L = A.draft.links;
   return `<button class="btn block" data-act="link-edit" style="margin-bottom:14px">${icon('plus')} Tambah Pautan Baru</button>
@@ -1008,7 +1074,7 @@ function showLinkEditor(id) {
     <div style="display:flex;gap:10px;margin-top:8px">
       ${existing ? `<button type="button" class="btn danger" data-act="link-del" data-id="${esc(l.id)}">${icon('trash')}</button>` : ''}
       <button class="btn block" type="submit">${icon('check')} ${existing ? 'Kemas kini' : 'Tambah'}</button></div>
-    <p class="foot-note">Perubahan hanya diterbitkan selepas anda tekan <b>Simpan & Terbit</b>.</p></form>`, { full: true, back: true });
+    <p class="foot-note">Perubahan hanya diterbitkan selepas anda tekan <b>Simpan Data</b>.</p></form>`, { full: true, back: true });
   bindLogoUpload(l);
   $('#link-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -1072,7 +1138,7 @@ async function publish(btn) {
 }
 function adminLogout() {
   if (A.dirty && !confirm('Ada perubahan belum disimpan. Keluar juga?')) return;
-  Object.assign(A, { token: null, password: null, draft: null, sha: null, dirty: false, tab: 'links' });
+  Object.assign(A, { token: null, password: null, draft: null, sha: null, dirty: false, tab: PREVIEW ? 'release' : 'links' });
   closeSheet('admin');
   toast('Anda telah log keluar.');
 }
@@ -1139,6 +1205,8 @@ const ACTIONS = {
     a.splice(i, 1); markDirty(); renderAdmin();
   },
   publish: (el) => publish(el),
+  'release-publish': (el) => publishRelease(el),
+  'open-release': () => { A.tab = 'release'; showAdmin(); },
   'admin-logout': adminLogout
 };
 document.addEventListener('click', (e) => {
@@ -1205,9 +1273,10 @@ function runSplash(ready, onDone) {
    preview/index.html sets window.OSC_PREVIEW = true and <base href="../">,
    so the preview shares the real data (data/links.json) with the official site. */
 function previewBanner() {
-  const b = document.createElement('div');
+  const b = document.createElement('button');
   b.className = 'pv-banner';
-  b.textContent = `PREVIEW v${APP_VERSION} • ADMIN SAHAJA`;
+  b.dataset.act = 'open-release';
+  b.textContent = `PREVIEW v${APP_VERSION} • TEKAN UNTUK TERBIT`;
   document.body.appendChild(b);
 }
 (async function start() {
