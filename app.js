@@ -7,10 +7,16 @@
 'use strict';
 
 /* ---------------- Version ----------------
-   Naikkan APP_VERSION setiap kali app diubah (1.7 -> 1.8 -> 1.9 ...),
-   tambah satu baris di atas CHANGELOG, dan samakan VERSION dalam sw.js. */
-const APP_VERSION = '1.7';
+   Naikkan APP_VERSION setiap kali app diubah (1.8 -> 1.9 -> 2.0 ...),
+   tambah satu baris di atas CHANGELOG, dan samakan VERSION dalam sw.js.
+   Baris pertama CHANGELOG dipaparkan automatik sebagai pengumuman di loceng,
+   jadi tulis dalam bahasa mudah untuk pengguna (senarai poin). */
+const APP_VERSION = '1.8';
 const CHANGELOG = [
+  ['1.8', '2026-12-07', [
+    'Pengumuman automatik di loceng 🔔 setiap kali app dikemas kini',
+    'Senarai "Apa yang baru" kini lebih jelas, satu poin bagi setiap perubahan'
+  ]],
   ['1.7', '2026-12-07', 'Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru"'],
   ['1.6', '2026-12-07', 'Muat naik logo sendiri untuk setiap pautan'],
   ['1.5', '2026-12-07', 'Android: butang Pasang App terus keluar, tunggu Chrome sedia'],
@@ -138,7 +144,7 @@ const STR = {
     preparing: 'Preparing…', preparingSub: 'Chrome is getting the app ready. Tap the screen and wait a moment, the button will change to "Install App".',
     readySub: 'Ready! Tap the button above to install.', slowSub: 'Still not ready? Use the manual steps below.', notReady: 'Not ready yet. Please wait a few more seconds.',
     copyLink: 'Copy link', linkCopied: 'Link copied. Paste it in Chrome or Safari.',
-    whatsNew: "What's new", updatedTo: 'Updated to version',
+    whatsNew: "What's new", updatedTo: 'Updated to version', verAnnTitle: 'Version', appUpdate: 'App update', newLabel: 'NEW',
     close: 'Close'
   },
   ms: {
@@ -175,7 +181,7 @@ const STR = {
     preparing: 'Menyediakan…', preparingSub: 'Chrome sedang menyediakan app. Sentuh skrin dan tunggu sebentar, butang akan bertukar jadi "Pasang App".',
     readySub: 'Sedia! Tekan butang di atas untuk pasang.', slowSub: 'Masih belum sedia? Guna cara manual di bawah.', notReady: 'Belum sedia. Sila tunggu beberapa saat lagi.',
     copyLink: 'Salin link', linkCopied: 'Link disalin. Paste di Chrome atau Safari.',
-    whatsNew: 'Apa yang baru', updatedTo: 'Dikemas kini ke versi',
+    whatsNew: 'Apa yang baru', updatedTo: 'Dikemas kini ke versi', verAnnTitle: 'One Stop Center kini versi', appUpdate: 'Kemas kini app', newLabel: 'BARU',
     close: 'Tutup'
   }
 };
@@ -289,8 +295,19 @@ function matches(l, q) {
   return [l.title, l.description, l.category, l.url].some((v) => String(v || '').toLowerCase().includes(q));
 }
 const categories = () => [...new Set(S.data.links.map((l) => l.category).filter(Boolean))];
-const latestAnnId = () => (S.data.announcements[0] || {}).id || '';
-const hasNewAnn = () => S.prefs.badge && latestAnnId() && latestAnnId() !== S.seenAnn;
+const changeItems = (c) => (Array.isArray(c) ? c : [c]);
+/* The newest version is announced automatically, together with what's new. */
+function versionAnnouncement() {
+  const [v, d, items] = CHANGELOG[0];
+  return { id: 'ver-' + v, system: true, date: d, title: `${t('verAnnTitle')} ${v} 🎉`,
+    body: `${t('whatsNew')}:\n` + changeItems(items).map((x) => '• ' + x).join('\n') };
+}
+function allAnnouncements() {
+  const list = [versionAnnouncement(), ...S.data.announcements];
+  return list.map((a, i) => ({ a, i })).sort((x, y) => String(y.a.date || '').localeCompare(String(x.a.date || '')) || x.i - y.i).map((x) => x.a);
+}
+const seenList = () => (Array.isArray(S.seenAnn) ? S.seenAnn : S.seenAnn ? [S.seenAnn] : []);
+const hasNewAnn = () => S.prefs.badge && allAnnouncements().some((a) => !seenList().includes(a.id));
 
 /* ---------------- Link markup ---------------- */
 function linkAttrs(l) {
@@ -484,9 +501,12 @@ function showLang() {
     <button class="${S.prefs.lang === 'en' ? 'on' : ''}" data-act="set-lang" data-v="en">English</button></div>`);
 }
 function showAnnouncements() {
-  const a = S.data.announcements;
-  openSheet('ann', t('announcements'), a.length ? a.map((x) => `<div class="ann"><b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(fmtDate(x.date))}</small></div>`).join('') : emptyBox('bell', t('noAnn'), ''));
-  S.seenAnn = latestAnnId();
+  const a = allAnnouncements();
+  const seen = seenList();
+  openSheet('ann', t('announcements'), a.map((x) => `<div class="ann ${x.system ? 'sys' : ''}">
+    ${x.system ? `<span class="ann-tag">${icon('rotate')} ${t('appUpdate')}</span>` : ''}${seen.includes(x.id) ? '' : `<span class="ann-new">${t('newLabel')}</span>`}
+    <b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(fmtDate(x.date))}</small></div>`).join(''));
+  S.seenAnn = a.map((x) => x.id);
   save('osc.seenAnn', S.seenAnn);
   $('#hdr').innerHTML = headerHtml();
 }
@@ -510,7 +530,7 @@ function showAbout() {
     <div class="note">${t('aboutText')}</div>
     <div class="grp-label">${t('whatsNew')}</div>
     <div class="card">${CHANGELOG.map(([v, d, txt], i) => `<div class="item"><span class="ver-tag ${i ? '' : 'new'}">v${v}</span>
-      <span class="item-txt"><b style="font-size:13.5px;font-weight:600">${esc(txt)}</b><span>${esc(fmtDate(d))}</span></span></div>`).join('')}</div>`);
+      <span class="item-txt">${changeItems(txt).map((x) => `<b style="font-size:13.5px;font-weight:600">${esc(x)}</b>`).join('')}<span>${esc(fmtDate(d))}</span></span></div>`).join('')}</div>`);
 }
 /* ---------------- Install (PWA) ---------------- */
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
