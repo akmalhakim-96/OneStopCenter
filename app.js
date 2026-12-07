@@ -6,6 +6,21 @@
    ========================================================== */
 'use strict';
 
+/* ---------------- Version ----------------
+   Naikkan APP_VERSION setiap kali app diubah (1.7 -> 1.8 -> 1.9 ...),
+   tambah satu baris di atas CHANGELOG, dan samakan VERSION dalam sw.js. */
+const APP_VERSION = '1.7';
+const CHANGELOG = [
+  ['1.7', '2026-12-07', 'Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru"'],
+  ['1.6', '2026-12-07', 'Muat naik logo sendiri untuk setiap pautan'],
+  ['1.5', '2026-12-07', 'Android: butang Pasang App terus keluar, tunggu Chrome sedia'],
+  ['1.4', '2026-12-07', 'Telefon sentiasa ambil versi terbaru (tiada cache lama)'],
+  ['1.3', '2026-12-07', 'Skrin "Pasang App" bila app belum dipasang'],
+  ['1.2', '2026-12-06', 'Splash screen baru, gaya biru diraja'],
+  ['1.1', '2026-12-06', 'Saiz lebih kecil, halaman Utama muat satu skrin, nama pautan penuh'],
+  ['1.0', '2026-12-04', 'Versi pertama: pautan, kegemaran, tetapan, Panel Admin']
+];
+
 /* ---------------- Icons (Lucide-style, 24x24 strokes) ---------------- */
 const ICONS = {
   globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
@@ -123,6 +138,7 @@ const STR = {
     preparing: 'Preparing…', preparingSub: 'Chrome is getting the app ready. Tap the screen and wait a moment, the button will change to "Install App".',
     readySub: 'Ready! Tap the button above to install.', slowSub: 'Still not ready? Use the manual steps below.', notReady: 'Not ready yet. Please wait a few more seconds.',
     copyLink: 'Copy link', linkCopied: 'Link copied. Paste it in Chrome or Safari.',
+    whatsNew: "What's new", updatedTo: 'Updated to version',
     close: 'Close'
   },
   ms: {
@@ -159,6 +175,7 @@ const STR = {
     preparing: 'Menyediakan…', preparingSub: 'Chrome sedang menyediakan app. Sentuh skrin dan tunggu sebentar, butang akan bertukar jadi "Pasang App".',
     readySub: 'Sedia! Tekan butang di atas untuk pasang.', slowSub: 'Masih belum sedia? Guna cara manual di bawah.', notReady: 'Belum sedia. Sila tunggu beberapa saat lagi.',
     copyLink: 'Salin link', linkCopied: 'Link disalin. Paste di Chrome atau Safari.',
+    whatsNew: 'Apa yang baru', updatedTo: 'Dikemas kini ke versi',
     close: 'Tutup'
   }
 };
@@ -402,7 +419,7 @@ function viewSettings() {
     <div class="grp-label">${t('administrator')}</div><div class="card">
       ${settingsItem('admin', 'lock', 'slate', t('admin'), t('adminSub'))}
     </div>
-    <p class="foot-note">${esc(school().appName)} • ${esc(school().name)} • v1.0</p></div>`;
+    <p class="foot-note">${esc(school().appName)} • ${esc(school().name)} • ${t('version')} ${APP_VERSION}</p></div>`;
 }
 
 function navHtml() {
@@ -488,9 +505,12 @@ function showHelp() {
 function showAbout() {
   const sc = school();
   openSheet('about', t('about'), `<img class="about-logo" src="assets/logo.png" alt="">
-    <h2 class="center" style="margin:0">${esc(sc.appName)}</h2><p class="center" style="color:var(--muted);margin:4px 0 18px">${esc(sc.name)} • ${t('version')} 1.0</p>
+    <h2 class="center" style="margin:0">${esc(sc.appName)}</h2><p class="center" style="color:var(--muted);margin:4px 0 18px">${esc(sc.name)} • ${t('version')} ${APP_VERSION}</p>
     ${sc.motto ? `<p class="center" style="font:italic 700 20px var(--serif);color:var(--accent)">"${esc(sc.motto)}"</p>` : ''}
-    <div class="note">${t('aboutText')}</div>`);
+    <div class="note">${t('aboutText')}</div>
+    <div class="grp-label">${t('whatsNew')}</div>
+    <div class="card">${CHANGELOG.map(([v, d, txt], i) => `<div class="item"><span class="ver-tag ${i ? '' : 'new'}">v${v}</span>
+      <span class="item-txt"><b style="font-size:13.5px;font-weight:600">${esc(txt)}</b><span>${esc(fmtDate(d))}</span></span></div>`).join('')}</div>`);
 }
 /* ---------------- Install (PWA) ---------------- */
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1131,6 +1151,7 @@ function runSplash(ready, onDone) {
   const sp = $('#splash');
   const sc = school();
   if (sessionStorage.getItem('osc.splash')) { sp.remove(); onDone(); return; }
+  $('#sp-ver').textContent = `VER ${APP_VERSION} • SECURE`;
   $('#sp-title').textContent = sc.appName;
   $('#sp-school').textContent = sc.name.toUpperCase();
   if (sc.motto) $('#sp-motto').textContent = `"${sc.motto}"`;
@@ -1163,6 +1184,9 @@ function runSplash(ready, onDone) {
   const cached = load('osc.cache', null);
   if (cached) S.data = normalize(cached);
   S.installEvt = window.__bip || null; // captured early in index.html
+  const lastVer = load('osc.ver', null);
+  if (lastVer && lastVer !== APP_VERSION) setTimeout(() => toast(`✨ ${t('updatedTo')} ${APP_VERSION}`, 3500), 3200);
+  save('osc.ver', APP_VERSION);
   let loaded = false;
   runSplash(() => loaded, () => maybeShowInstall());
   render();

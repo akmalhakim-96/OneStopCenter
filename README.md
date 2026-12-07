@@ -55,4 +55,21 @@ Guna password yang kuat.
 
 **Tukar logo?** Ganti fail dalam `assets/` (`logo.png`, `icon-*.png`, `apple-touch-icon.png`, `favicon.png`).
 
-**Selepas ubah kod app** (bukan data), naikkan `VERSION` dalam `sw.js` supaya telefon pengguna ambil versi baru.
+**Selepas ubah kod app** (bukan data), naikkan versi (lihat bahagian Versi di bawah) supaya telefon pengguna ambil versi baru.
+
+## Versi
+
+Versi semasa dipaparkan di splash screen, **Tetapan** (bawah sekali) dan **Tetapan → Tentang One Stop Center**.
+Setiap kali app diubah, versi dinaikkan (1.7 → 1.8 → 1.9 …): `APP_VERSION` dan `CHANGELOG` dalam `app.js`,
+`VERSION` dalam `sw.js`, dan `?v=` dalam `index.html`.
+
+| Versi | Tarikh | Perubahan |
+|---|---|---|
+| 1.7 | 2026-12-07 | Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru" |
+| 1.6 | 2026-12-07 | Muat naik logo sendiri untuk setiap pautan |
+| 1.5 | 2026-12-07 | Android: butang Pasang App terus keluar, tunggu Chrome sedia |
+| 1.4 | 2026-12-07 | Telefon sentiasa ambil versi terbaru (tiada cache lama) |
+| 1.3 | 2026-12-07 | Skrin "Pasang App" bila app belum dipasang |
+| 1.2 | 2026-12-06 | Splash screen baru, gaya biru diraja |
+| 1.1 | 2026-12-06 | Saiz lebih kecil, halaman Utama muat satu skrin, nama pautan penuh |
+| 1.0 | 2026-12-04 | Versi pertama: pautan, kegemaran, tetapan, Panel Admin |
