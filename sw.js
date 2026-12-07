@@ -1,13 +1,13 @@
 // Service worker: app works offline and opens instantly.
 // Bump VERSION whenever app files change so phones fetch the new version.
-const VERSION = 'osc-v4';
+const VERSION = 'osc-v5';
 const SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'assets/logo.png', 'assets/favicon.png', 'assets/icon-192.png', 'assets/icon-512.png'
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -28,7 +28,8 @@ self.addEventListener('fetch', (e) => {
   const fresh = url.pathname.includes('/data/') || req.mode === 'navigate' || /\.(js|css|html)$/.test(url.pathname);
   if (fresh) {
     e.respondWith(
-      fetch(req)
+      // 'no-cache' = always check GitHub for a newer file (never use a stale browser copy)
+      fetch(req.mode === 'navigate' ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(req, { cache: 'no-cache' }))
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();

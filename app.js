@@ -510,6 +510,11 @@ function waitForInstallEvent(ms) {
 /* Runs on every visit: show the install screen only when the app is not installed. */
 async function maybeShowInstall() {
   if (isStandalone()) { save('osc.installed', true); return; }
+  if (/[?&]pasang\b/.test(location.search)) { // test link: ...?pasang always shows the install screen
+    sessionStorage.removeItem('osc.installLater'); localStorage.removeItem('osc.installed');
+    await waitForInstallEvent(1500);
+    return showInstallGate();
+  }
   if (sessionStorage.getItem('osc.installLater')) return;
   if (await alreadyInstalled()) { save('osc.installed', true); return; }
   await waitForInstallEvent(3000);
@@ -517,7 +522,7 @@ async function maybeShowInstall() {
   if (load('osc.installed', false)) return;
   if (isInApp()) return showInstallGate('inapp');
   if (isIOS()) return showInstallGate(isIOSSafari() ? 'ios' : 'ios-other');
-  if (isAndroid()) return showInstallGate('android');
+  if (isAndroid() || /mobile/i.test(UA)) return showInstallGate('android');
   // Desktop without install support: don't interrupt.
 }
 function installMode() {
