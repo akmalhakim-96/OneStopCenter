@@ -25,12 +25,15 @@ const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
   ['1.8', '2026-12-07', [
     'Pengumuman automatik di loceng 🔔 setiap kali app dikemas kini',
-    'Senarai "Apa yang baru" kini lebih jelas, satu poin bagi setiap perubahan'
+    'Senarai "Apa yang baru" kini lebih jelas, satu poin bagi setiap perubahan',
+    'Menu Tetapan lebih ringkas'
   ], [
     'Butang "Tanya AI" dalam OSC Admin untuk minta perubahan terus kepada Claude',
     'Tab "Sejarah" dalam Panel Admin: senarai semua perubahan yang pernah dibuat',
     'Butang "Terbitkan ke umum" dalam OSC Admin',
-    'OSC Admin kini di alamat sendiri (/OSC-ADMIN/), boleh dipasang bersama app rasmi'
+    'OSC Admin kini di alamat sendiri (/OSC-ADMIN/), boleh dipasang bersama app rasmi',
+    'Menu Akses Admin dibuang dari app rasmi; semua urusan admin dalam OSC Admin',
+    'OSC Admin ingat password di telefon ini: masukkan sekali sahaja'
   ]],
   ['1.7', '2026-12-07', 'Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru"'],
   ['1.6', '2026-12-07', 'Muat naik logo sendiri untuk setiap pautan'],
@@ -450,10 +453,10 @@ function viewSettings() {
       ${settingsItem('help', 'help', 'violet', t('help'), t('helpSub'))}
       ${settingsItem('about', 'info', 'navy', t('about'), t('aboutSub'))}
     </div>
-    <div class="grp-label">${t('administrator')}</div><div class="card">
-      ${settingsItem('admin', 'lock', 'slate', t('admin'), t('adminSub'))}
-      ${PREVIEW ? settingsItem('ask-ai', 'sparkle', 'violet', 'Tanya AI (Claude)', 'Minta perubahan app terus kepada Claude') : ''}
-    </div>
+    ${PREVIEW ? `<div class="grp-label">${t('administrator')}</div><div class="card">
+      ${settingsItem('admin', 'lock', 'slate', 'Panel Admin', 'Pautan, pengumuman, info sekolah & terbit versi')}
+      ${settingsItem('ask-ai', 'sparkle', 'violet', 'Tanya AI (Claude)', 'Minta perubahan app terus kepada Claude')}
+    </div>` : '' /* the official app has no admin entry: everything is done in OSC Admin */}
     <p class="foot-note">${esc(school().appName)} • ${esc(school().name)} • ${t('version')} ${APP_VERSION}</p></div>`;
 }
 
@@ -759,10 +762,21 @@ async function busy(btn, fn) {
 const errBox = (id, msg) => { const el = $('#' + id); if (el) { el.className = msg ? 'note err' : 'hidden'; el.textContent = msg || ''; } };
 
 /* --- Entry point: Admin Access --- */
+/* OSC Admin remembers the admin password on this phone after the first login,
+   so the admin is not asked again (until "Keluar" is pressed). */
+const KEY_PW = 'osc.pv.pw';
 async function showAdmin() {
   if (A.token) return openAdminPanel();
   await loadConfig();
   if (!S.config.vault) return showSetup();
+  const saved = PREVIEW && localStorage.getItem(KEY_PW);
+  if (saved) {
+    const token = await openToken(S.config.vault, saved);
+    if (token) {
+      try { await startAdmin(token, saved, S.config.repo); return openAdminPanel(); }
+      catch (err) { toast(err.message || String(err), 4000); }
+    } else localStorage.removeItem(KEY_PW); // password was changed elsewhere
+  }
   openSheet('login', 'Admin Access', `
     <div class="center" style="margin:8px 0 18px"><span class="item-ic c-blue" style="margin:0 auto;width:64px;height:64px">${icon('lock')}</span></div>
     <p class="center" style="color:var(--muted);margin:0 0 18px">Masukkan password admin untuk urus senarai pautan.</p>
@@ -782,6 +796,7 @@ async function showAdmin() {
       if (!token) return errBox('login-err', 'Password salah. Cuba lagi.');
       try {
         await startAdmin(token, pw, S.config.repo);
+        if (PREVIEW) localStorage.setItem(KEY_PW, pw);
         closeSheet('login');
         openAdminPanel();
       } catch (err) { errBox('login-err', err.message); }
@@ -1034,7 +1049,7 @@ function bindSecurityForms() {
       const p1 = $('#np1').value;
       if (p1.length < 8) return errBox('pw-err', 'Password mesti sekurang-kurangnya 8 aksara.');
       if (p1 !== $('#np2').value) return errBox('pw-err', 'Password tidak sama.');
-      try { await saveVault(A.token, p1, 'Tukar password admin'); A.password = p1; e.target.reset(); toast('Password berjaya ditukar.'); }
+      try { await saveVault(A.token, p1, 'Tukar password admin'); A.password = p1; if (PREVIEW) localStorage.setItem(KEY_PW, p1); e.target.reset(); toast('Password berjaya ditukar.'); }
       catch (err) { errBox('pw-err', err.message); }
     });
   });
@@ -1190,6 +1205,8 @@ async function publish(btn) {
 }
 function adminLogout() {
   if (A.dirty && !confirm('Ada perubahan belum disimpan. Keluar juga?')) return;
+  if (PREVIEW && localStorage.getItem(KEY_PW) && !confirm('Keluar? Password perlu dimasukkan semula selepas ini.')) return;
+  localStorage.removeItem(KEY_PW);
   Object.assign(A, { token: null, password: null, draft: null, sha: null, dirty: false, tab: PREVIEW ? 'release' : 'links' });
   closeSheet('admin');
   toast('Anda telah log keluar.');
@@ -1281,7 +1298,7 @@ document.addEventListener('input', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && $('#sheets').children.length) {
     const top = $('#sheets').lastElementChild;
-    if (top.dataset.sheet === 'admin') adminLogout(); else closeSheet(top.dataset.sheet);
+    if (top.dataset.sheet === 'admin' && !PREVIEW) adminLogout(); else closeSheet(top.dataset.sheet);
   }
 });
 window.addEventListener('beforeunload', (e) => { if (A.dirty) { e.preventDefault(); e.returnValue = ''; } });
