@@ -7,6 +7,7 @@ assets as the official site, but runs its own copy of app.js and styles.css.
 
 Usage:  python3 scripts/make-preview.py
 """
+import hashlib
 import json
 import pathlib
 import re
@@ -61,6 +62,10 @@ def main():
     html, a = re.subn(r'href="styles\.css', 'href="preview/styles.css', html, count=1)
     html, b = re.subn(r'src="app\.js', 'src="preview/app.js', html, count=1)
     assert a == 1 and b == 1, "styles.css / app.js reference not found"
+    # The version only goes up after a release, so OSC Admin can change many times
+    # within one version: add a content hash so phones always load the newest files.
+    stamp = hashlib.sha1((ROOT / "app.js").read_bytes() + (ROOT / "styles.css").read_bytes()).hexdigest()[:8]
+    html = re.sub(r'(preview/(?:styles\.css|app\.js)\?v=[^"]*)', r"\1-" + stamp, html)
     (OUT / "index.html").write_text(html, encoding="utf-8")
 
     # Release bundle: what the "Terbitkan ke umum" button in OSC Admin copies to the official site

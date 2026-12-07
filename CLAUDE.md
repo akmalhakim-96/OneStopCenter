@@ -1,0 +1,40 @@
+# One Stop Center – peraturan kerja untuk Claude
+
+Pemilik: admin Sekolah Tinta. **Balas dalam Bahasa Melayu, ringkas dan mudah.**
+
+## Dua app
+- **Rasmi:** `https://akmalhakim-96.github.io/OneStopCenter/` = fail root di branch `main` (`index.html`, `app.js`, `styles.css`, `sw.js`, `manifest.webmanifest`).
+- **OSC Admin (preview):** `/preview/` = dibina dengan `python3 scripts/make-preview.py` (guna `<base href="../">`, `window.OSC_PREVIEW = true`).
+- GitHub Pages deploy dari `main`. Branch kerja: `ccr-7f9db23c-y3z9lj`.
+
+## Peraturan wajib
+1. **Jangan sekali-kali ubah fail root rasmi di `main`.** Admin sendiri yang terbitkan melalui butang
+   **Terbitkan ke umum** dalam OSC Admin (tab Versi App), yang menyalin fail dalam `preview/release.json`.
+2. Kerja di branch `ccr-7f9db23c-y3z9lj`. Untuk kemas kini OSC Admin: jalankan `make-preview.py`, commit di ccr,
+   kemudian hantar **hanya** `preview/` (+ `scripts/`, `CLAUDE.md`, aset baru) ke `main` melalui worktree:
+   `git fetch origin main && git checkout -B main-preview origin/main && git checkout ccr-7f9db23c-y3z9lj -- preview scripts CLAUDE.md`
+   → commit → `git push origin main-preview:main`. Selepas itu merge `origin/main` ke ccr.
+3. **Jangan sentuh `data/links.json` atau `data/config.json`** (data sebenar + token tersulit admin).
+4. Jangan letak token/password dalam kod atau commit.
+
+## Versi
+- Versi **hanya naik selepas versi semasa diterbitkan**. Bandingkan `APP_VERSION` dengan versi rasmi
+  (`git show origin/main:app.js | grep APP_VERSION`):
+  - Rasmi < APP_VERSION (belum terbit) → **kekalkan versi**, tambah poin pada baris pertama `CHANGELOG`.
+  - Rasmi == APP_VERSION (sudah terbit) → naikkan (1.8 → 1.9): `APP_VERSION`, baris baru `CHANGELOG`,
+    `VERSION` dalam `sw.js`, `?v=` dan `VER x.y` dalam `index.html`, jadual versi dalam `README.md`.
+- Baris pertama `CHANGELOG` = pengumuman automatik kepada pengguna (bahasa mudah).
+  Elemen ke-4 (pilihan) = nota khas admin sahaja.
+
+## Ujian
+- Uji dengan Playwright (Chromium sedia ada) + mock `api.github.com`. Server: `python3 -m http.server` di root,
+  atau di `/home/user` supaya laluan sama seperti `/OneStopCenter/` dan `/OneStopCenter/preview/`.
+- Semak: tiada ralat konsol, halaman Utama muat satu skrin, PWA boleh dipasang.
+
+## Commit
+- Mesej commit ke `main` dalam Bahasa Melayu mudah (ia dipaparkan dalam tab **Sejarah** sebagai "AI").
+- Mesej yang dimulakan "Kemas kini One Stop Center (", "Terbit versi", "Setup admin", "Tukar password",
+  "Tukar token" dikhaskan untuk tindakan admin dalam app.
+
+## Butang Tanya AI
+`AI_URL` dalam `app.js` menunjuk ke sesi Claude Code ini. Kemas kini jika sesi bertukar.

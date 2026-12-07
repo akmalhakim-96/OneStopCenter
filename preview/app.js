@@ -7,12 +7,18 @@
 'use strict';
 
 /* ---------------- Version ----------------
-   Naikkan APP_VERSION setiap kali app diubah (1.8 -> 1.9 -> 2.0 ...),
-   tambah satu baris di atas CHANGELOG, dan samakan VERSION dalam sw.js.
-   Baris pertama CHANGELOG dipaparkan automatik sebagai pengumuman di loceng,
-   jadi tulis dalam bahasa mudah untuk pengguna (senarai poin). */
+   Versi hanya naik SELEPAS versi semasa diterbitkan kepada umum.
+   Selagi versi semasa belum diterbitkan, perubahan baru ditambah ke baris
+   pertama CHANGELOG (versi sama). Bila sudah diterbitkan dan ada perubahan baru,
+   naikkan APP_VERSION (1.8 -> 1.9), tambah baris baru di atas CHANGELOG, dan
+   samakan VERSION dalam sw.js + ?v= dalam index.html.
+   Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
+   Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
 const APP_VERSION = '1.8';
-const PREVIEW = !!window.OSC_PREVIEW; // admin preview app at /preview/ (set in preview/index.html)
+const PREVIEW = !!window.OSC_PREVIEW;
+/* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
+   so every request is recorded in one place. Update this if the session changes. */
+const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // admin preview app at /preview/ (set in preview/index.html)
 /* Storage keys for "installed" are kept apart, so the official app and the admin app don't mix up. */
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
@@ -20,6 +26,10 @@ const CHANGELOG = [
   ['1.8', '2026-12-07', [
     'Pengumuman automatik di loceng 🔔 setiap kali app dikemas kini',
     'Senarai "Apa yang baru" kini lebih jelas, satu poin bagi setiap perubahan'
+  ], [
+    'Butang "Tanya AI" dalam OSC Admin untuk minta perubahan terus kepada Claude',
+    'Tab "Sejarah" dalam Panel Admin: senarai semua perubahan yang pernah dibuat',
+    'Butang "Terbitkan ke umum" dalam OSC Admin'
   ]],
   ['1.7', '2026-12-07', 'Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru"'],
   ['1.6', '2026-12-07', 'Muat naik logo sendiri untuk setiap pautan'],
@@ -56,6 +66,8 @@ const ICONS = {
   right: '<path d="m9 18 6-6-6-6"/>',
   left: '<path d="m15 18-6-6 6-6"/>',
   arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  sparkle: '<path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9z"/><path d="M19 3v4M21 5h-4"/>',
   lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   palette: '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z"/>',
   help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
@@ -439,6 +451,7 @@ function viewSettings() {
     </div>
     <div class="grp-label">${t('administrator')}</div><div class="card">
       ${settingsItem('admin', 'lock', 'slate', t('admin'), t('adminSub'))}
+      ${PREVIEW ? settingsItem('ask-ai', 'sparkle', 'violet', 'Tanya AI (Claude)', 'Minta perubahan app terus kepada Claude') : ''}
     </div>
     <p class="foot-note">${esc(school().appName)} • ${esc(school().name)} • ${t('version')} ${APP_VERSION}</p></div>`;
 }
@@ -852,12 +865,14 @@ function renderAdmin() {
   const body = sheetBody('admin');
   if (!body) return;
   const tabs = [['links', 'link', 'Pautan'], ['ann', 'megaphone', 'Pengumuman'], ['school', 'home', 'Sekolah'], ['security', 'shield', 'Keselamatan']];
-  if (PREVIEW) tabs.unshift(['release', 'upload', 'Versi App']);
-  const pane = { release: adminRelease, links: adminLinks, ann: adminAnn, school: adminSchool, security: adminSecurity }[A.tab]();
-  body.innerHTML = `<div class="seg tabs" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([id, ic, label]) => `<button class="${A.tab === id ? 'on' : ''}" data-act="admin-tab" data-tab="${id}">${icon(ic)}${label}</button>`).join('')}</div>
+  if (PREVIEW) { tabs.unshift(['release', 'upload', 'Versi App']); tabs.push(['history', 'clock', 'Sejarah']); }
+  const pane = { release: adminRelease, links: adminLinks, ann: adminAnn, school: adminSchool, security: adminSecurity, history: adminHistory }[A.tab]();
+  const cols = tabs.length > 5 ? Math.ceil(tabs.length / 2) : tabs.length;
+  body.innerHTML = `<div class="seg tabs" style="grid-template-columns:repeat(${cols},1fr)">${tabs.map(([id, ic, label]) => `<button class="${A.tab === id ? 'on' : ''}" data-act="admin-tab" data-tab="${id}">${icon(ic)}${label}</button>`).join('')}</div>
     <div id="dirty" class="dirty-bar ${A.dirty ? '' : 'hidden'}">${icon('info')} Ada perubahan belum disimpan. Tekan <b>Simpan Data</b>.</div>${pane}`;
   if (A.tab === 'security') bindSecurityForms();
   if (A.tab === 'release') loadReleaseInfo();
+  if (A.tab === 'history') loadHistory();
   if (A.tab === 'school') {
     body.querySelectorAll('[data-school]').forEach((el) => el.addEventListener('input', () => { A.draft.school[el.dataset.school] = el.value; markDirty(); }));
   }
@@ -879,13 +894,15 @@ async function loadReleaseInfo() {
   if (A.tab === 'release') renderAdmin();
 }
 function adminRelease() {
-  const [v, d, items] = CHANGELOG[0];
+  const [v, d, items, adminNotes] = CHANGELOG[0];
   const same = REL.official === APP_VERSION;
   return `<div class="card" style="padding:16px;margin-bottom:12px">
       <div class="rel-row"><span>Versi umum sekarang</span><b class="ver-tag">${REL.official ? 'v' + esc(REL.official) : '…'}</b></div>
       <div class="rel-row"><span>Versi dalam OSC Admin</span><b class="ver-tag new">v${esc(APP_VERSION)}</b></div></div>
     <div class="ann sys" style="margin-bottom:14px"><span class="ann-tag">${icon('rotate')} Apa yang baru v${esc(v)}</span>
       <p style="margin:6px 0 0">${changeItems(items).map((x) => '• ' + esc(x)).join('<br>')}</p><small>${esc(fmtDate(d))}</small></div>
+    ${adminNotes ? `<div class="ann" style="margin-bottom:14px"><span class="ann-tag">${icon('lock')} Khas untuk admin (tidak diumumkan)</span>
+      <p style="margin:6px 0 0">${changeItems(adminNotes).map((x) => '• ' + esc(x)).join('<br>')}</p></div>` : ''}
     ${same || REL.done
       ? `<div class="note">${icon('check')} Versi ${esc(APP_VERSION)} sudah diterbitkan kepada umum.</div>`
       : `<div class="note warn">Selepas diterbitkan, semua pengguna akan mendapat versi ${esc(APP_VERSION)} dalam ~1 minit, dan pengumuman versi baru akan keluar di loceng 🔔.</div>
@@ -924,6 +941,40 @@ async function publishRelease(btn) {
       errBox('rel-err', err.message || String(err));
     }
   });
+}
+
+/* --- Sejarah: every change made to the site, from the GitHub commit list --- */
+const HIST = { list: null, loading: false, err: '' };
+function commitWho(msg) {
+  if (/^Kemas kini One Stop Center \(/.test(msg)) return ['Admin', 'Simpan Data'];
+  if (/^Terbit versi/.test(msg)) return ['Admin', 'Terbit'];
+  if (/^(Setup admin|Tukar password|Tukar token)/i.test(msg)) return ['Admin', 'Keselamatan'];
+  return ['AI', 'Claude'];
+}
+async function loadHistory(force) {
+  if ((HIST.list && !force) || HIST.loading) return;
+  HIST.loading = true; HIST.err = '';
+  if (force) renderAdmin();
+  try {
+    const r = S.config.repo;
+    HIST.list = await gh(A.token, `${repoPath(r)}/commits?sha=${encodeURIComponent(r.branch)}&per_page=30`);
+  } catch (err) { HIST.err = err.message || String(err); }
+  HIST.loading = false;
+  if (A.tab === 'history') renderAdmin();
+}
+function adminHistory() {
+  const head = `<div class="rel-row" style="margin-bottom:8px"><span>30 perubahan terkini</span>
+    <button class="btn ghost sm" data-act="history-refresh">${icon('rotate')} Muat semula</button></div>`;
+  if (HIST.err) return head + `<div class="note warn">${esc(HIST.err)}</div>`;
+  if (!HIST.list || HIST.loading) return head + `<div class="note">${icon('clock')} Memuatkan sejarah…</div>`;
+  const fmt = (iso) => new Date(iso).toLocaleString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return head + `<div class="list hist">${HIST.list.map((c) => {
+    const msg = String(c.commit.message || '').split('\n')[0];
+    const [who, what] = commitWho(msg);
+    return `<a class="row hist-row" href="${esc(c.html_url)}" target="_blank" rel="noopener">
+      <span class="hist-who ${who === 'AI' ? 'ai' : ''}">${who === 'AI' ? '✨ AI' : '👤 Admin'}</span>
+      <span class="row-txt"><b>${esc(msg)}</b><span>${esc(fmt(c.commit.author.date))} • ${esc(what)}</span></span></a>`;
+  }).join('')}</div>`;
 }
 
 function adminLinks() {
@@ -1207,6 +1258,8 @@ const ACTIONS = {
   publish: (el) => publish(el),
   'release-publish': (el) => publishRelease(el),
   'open-release': () => { A.tab = 'release'; showAdmin(); },
+  'history-refresh': () => loadHistory(true),
+  'ask-ai': () => window.open(AI_URL, '_blank', 'noopener'),
   'admin-logout': adminLogout
 };
 document.addEventListener('click', (e) => {
@@ -1278,6 +1331,12 @@ function previewBanner() {
   b.dataset.act = 'open-release';
   b.textContent = `PREVIEW v${APP_VERSION} • TEKAN UNTUK TERBIT`;
   document.body.appendChild(b);
+  const ai = document.createElement('button');
+  ai.className = 'ai-fab';
+  ai.dataset.act = 'ask-ai';
+  ai.setAttribute('aria-label', 'Tanya AI');
+  ai.innerHTML = `${icon('sparkle')}<span>AI</span>`;
+  document.body.appendChild(ai);
 }
 (async function start() {
   applyPrefs();
