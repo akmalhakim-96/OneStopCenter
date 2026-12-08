@@ -15,7 +15,7 @@
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
    Elemen ke-3 = HANYA perkara yang pengguna nampak/guna (tiada apa-apa tentang admin).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
-const APP_VERSION = '1.9';
+const APP_VERSION = '2.0';
 const PREVIEW = !!window.OSC_PREVIEW;
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
    so every request is recorded in one place. Update this if the session changes. */
@@ -24,6 +24,14 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
+  ['2.0', '2026-12-08', [
+    { en: 'Quick Access now follows your exact order (Arrange), including wide cards', ms: 'Akses Pantas kini ikut susunan anda sepenuhnya (Susun), termasuk kad lebar', ar: 'الوصول السريع يتبع ترتيبك تمامًا (ترتيب)، بما في ذلك البطاقات العريضة' },
+    { en: 'Feels like a real app: no accidental zooming, and the Home page stays still', ms: 'Rasa macam app sebenar: tidak ter-zoom, dan halaman Utama kekal tetap', ar: 'إحساس تطبيق حقيقي: لا تكبير عرضي، والصفحة الرئيسية ثابتة' },
+    { en: 'New introduction video: meet One Stop Center (Settings → Introduction video)', ms: 'Video pengenalan baharu: kenali One Stop Center (Tetapan → Video pengenalan)', ar: 'فيديو تعريفي جديد بـ One Stop Center (الإعدادات ← فيديو تعريفي)' },
+  ], [
+    'Panel Admin → Pautan: pilih bentuk kad di halaman Utama (Petak, Lebar atau Auto), dengan peta kecil rupa Akses Pantas',
+    'Label "Pilihan" kini hanya tanda pada kad lebar; bentuk kad ditetapkan berasingan'
+  ]],
   ['1.9', '2026-12-08', [
     { en: 'Now in English, with Bahasa Melayu and Arabic (Settings → Language)', ms: 'Kini dalam English, dengan pilihan Bahasa Melayu dan Arab (Tetapan → Bahasa)', ar: 'التطبيق الآن بالإنجليزية مع الملايوية والعربية (الإعدادات ← اللغة)' },
     { en: 'A smoother, more premium look with new animations', ms: 'Paparan lebih premium dengan animasi baru yang licin', ar: 'مظهر أكثر فخامة مع حركات انسيابية جديدة' }
@@ -169,6 +177,8 @@ const STR = {
     deskStep1: 'Click the install icon in the address bar, or the browser menu.', deskStep2: 'Choose <b>"Install One Stop Center"</b>.',
     preparing: 'Preparing…', preparingSub: 'Chrome is getting the app ready. Tap the screen and wait a moment, the button will change to "Install App".',
     readySub: 'Ready! Tap the button above to install.', slowSub: 'Still not ready? Use the manual steps below.', notReady: 'Not ready yet. Please wait a few more seconds.',
+    introVideo: 'Introduction video', introVideoSub: 'Meet One Stop Center (1 min)',
+    introTitle: 'Meet One Stop Center 🎉', tapSound: 'Tap for sound', watchAgain: 'Watch again',
     copyLink: 'Copy link', linkCopied: 'Link copied. Paste it in Chrome or Safari.',
     whatsNew: "What's new", updatedTo: 'Updated to version', verAnnTitle: 'Version', appUpdate: 'App update', newLabel: 'NEW',
     close: 'Close'
@@ -206,6 +216,8 @@ const STR = {
     deskStep1: 'Klik ikon pasang di bar alamat, atau menu browser.', deskStep2: 'Pilih <b>"Install One Stop Center"</b>.',
     preparing: 'Menyediakan…', preparingSub: 'Chrome sedang menyediakan app. Sentuh skrin dan tunggu sebentar, butang akan bertukar jadi "Pasang App".',
     readySub: 'Sedia! Tekan butang di atas untuk pasang.', slowSub: 'Masih belum sedia? Guna cara manual di bawah.', notReady: 'Belum sedia. Sila tunggu beberapa saat lagi.',
+    introVideo: 'Video pengenalan', introVideoSub: 'Kenali One Stop Center (1 minit)',
+    introTitle: 'Kenali One Stop Center 🎉', tapSound: 'Tekan untuk bunyi', watchAgain: 'Tonton semula',
     copyLink: 'Salin link', linkCopied: 'Link disalin. Paste di Chrome atau Safari.',
     whatsNew: 'Apa yang baru', updatedTo: 'Dikemas kini ke versi', verAnnTitle: 'One Stop Center kini versi', appUpdate: 'Kemas kini app', newLabel: 'BARU',
     close: 'Tutup'
@@ -243,6 +255,8 @@ const STR = {
     deskStep1: 'انقر أيقونة التثبيت في شريط العنوان أو قائمة المتصفح.', deskStep2: 'اختر <b>"Install One Stop Center"</b>.',
     preparing: 'جارٍ التحضير…', preparingSub: 'يقوم Chrome بتجهيز التطبيق. المس الشاشة وانتظر قليلاً، وسيتحول الزر إلى "تثبيت التطبيق".',
     readySub: 'جاهز! اضغط الزر أعلاه للتثبيت.', slowSub: 'لم يجهز بعد؟ استخدم الخطوات اليدوية أدناه.', notReady: 'لم يجهز بعد. يرجى الانتظار بضع ثوانٍ.',
+    introVideo: 'فيديو تعريفي', introVideoSub: 'تعرّف على One Stop Center (دقيقة واحدة)',
+    introTitle: 'تعرّف على One Stop Center 🎉', tapSound: 'اضغط لتشغيل الصوت', watchAgain: 'شاهد مرة أخرى',
     copyLink: 'نسخ الرابط', linkCopied: 'تم نسخ الرابط. الصقه في Chrome أو Safari.',
     whatsNew: 'ما الجديد', updatedTo: 'تم التحديث إلى الإصدار', verAnnTitle: 'One Stop Center الإصدار', appUpdate: 'تحديث التطبيق', newLabel: 'جديد',
     close: 'إغلاق'
@@ -396,10 +410,11 @@ function bigCard(l) {
     <div class="qcard-top"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span><span class="qgo">${icon('right')}</span></div>
     <h3>${esc(l.title)}</h3><p>${esc(l.description)}</p><span class="qcat">${esc(l.category)}</span></a>`;
 }
-function featCard(l) {
+function featCard(l, tag = true) {
   return `<a class="feat c-${esc(l.color)}" ${linkAttrs(l)}>
+    ${l.main ? `<span class="main-badge">${icon('home')}MAIN</span>` : ''}
     <span class="feat-icon${iconCls(l)}">${linkIcon(l)}</span>
-    <span class="feat-body"><h3>${esc(l.title)} <span class="tag">${t('featured')}</span></h3><p>${esc(l.description)}</p></span>
+    <span class="feat-body"><h3>${esc(l.title)}${tag ? ` <span class="tag">${t('featured')}</span>` : ''}</h3><p>${esc(l.description)}</p></span>
     <span class="qgo">${icon('right')}</span></a>`;
 }
 function rowItem(l) {
@@ -453,23 +468,50 @@ function homeBody() {
       <button class="icon-btn" data-act="qmove" data-id="${esc(l.id)}" data-dir="1" ${i === q.length - 1 ? 'disabled' : ''} aria-label="Down">${icon('down')}</button>
     </div>`).join('')}</div>`;
   }
-  // Normal cards in order; featured links appear as a wide card after the first 4.
-  const cards = q.filter((l) => !l.featured), feat = q.filter((l) => l.featured);
-  const html = [...cards.slice(0, 4).map(bigCard), ...feat.map(featCard), ...cards.slice(4).map(bigCard)].join('');
-  return head + `<div class="grid" id="qgrid">${html}</div>`;
+  return head + `<div class="grid" id="qgrid">${gridHtml(q, 2)}</div>`;
+}
+/* Cards follow the user's order exactly ("Susun"). Featured links are wide cards in their own place;
+   a card left alone on its row (before a wide card or at the end) also becomes wide, so there are no gaps. */
+/* Card shape on Home, set by admin: 'square' (petak), 'wide' (lebar) or 'auto'
+   (petak, but becomes wide when it would sit alone on its row). Old links: Featured = wide. */
+const shapeOf = (l) => l.shape || (l.featured ? 'wide' : 'auto');
+function gridHtml(q, cols, sq = bigCard, wd = (l) => featCard(l, !!l.featured)) {
+  let out = '', run = [];
+  const flush = () => {
+    const lone = run.length % cols === 1 && shapeOf(run[run.length - 1]) === 'auto' ? run.pop() : null;
+    out += run.map(sq).join('') + (lone ? wd(lone) : '');
+    run = [];
+  };
+  for (const l of q) {
+    if (shapeOf(l) === 'wide') { flush(); out += wd(l); } else run.push(l);
+  }
+  flush();
+  return out;
+}
+/* Small map of the Home page for the admin: shows which links are square and which are wide. */
+function miniLayout(links) {
+  const q = links.filter((l) => l.quickAccess);
+  if (!q.length) return '';
+  const box = (l, w) => `<span class="mini-c c-${esc(l.color)} ${w ? 'w' : ''}"><b>${esc(l.title || '?')}</b><i>${w ? 'LEBAR' : 'PETAK'}</i></span>`;
+  return `<div class="mini-wrap"><b class="mini-h">${icon('smartphone')} Rupa Akses Pantas di halaman Utama</b>
+    <div class="mini">${gridHtml(q, 2, (l) => box(l, false), (l) => box(l, true))}</div></div>`;
 }
 /* Make the home page fit on one screen: step up density until nothing scrolls. */
 function fitHome() {
+  document.documentElement.classList.remove('lock');
   const g = $('#qgrid');
   if (!g || S.tab !== 'home') return;
-  g.classList.remove('d1', 'd2', 'd3');
+  const q = quickLinks();
+  const set = (lv, cols) => { g.classList.remove('d1', 'd2', 'd3'); if (lv.length) g.classList.add(...lv); g.innerHTML = gridHtml(q, cols); };
+  document.documentElement.classList.remove('lock');
   const over = () => document.documentElement.scrollHeight > window.innerHeight + 1;
-  const levels = [['d1'], ['d1', 'd2'], ['d1', 'd2', 'd3']];
-  for (const lv of levels) {
-    if (!over()) return;
-    g.classList.remove('d1', 'd2', 'd3');
-    g.classList.add(...lv);
+  const levels = [[[], 2], [['d1'], 2], [['d1', 'd2'], 3], [['d1', 'd2', 'd3'], 4]];
+  for (const [lv, cols] of levels) {
+    set(lv, cols);
+    if (!over()) break;
   }
+  // Home fits on one screen: lock it so it does not scroll or bounce.
+  if (!over()) document.documentElement.classList.add('lock');
 }
 
 function viewWebsites() {
@@ -503,6 +545,7 @@ function viewSettings() {
       ${settingsItem('notif', 'bell', 'blue', t('notifications'), t('notificationsSub'))}
       ${settingsItem('lang', 'globe', 'green', t('language'), LANGS[S.prefs.lang] || 'English')}
       ${settingsItem('reset-order', 'rotate', 'slate', t('resetOrder'), t('resetOrderSub'))}
+      ${settingsItem('intro', 'video', 'violet', t('introVideo'), t('introVideoSub'))}
       ${standalone ? '' : settingsItem('install', 'download', 'teal', t('install'), t('installSub'))}
     </div>
     <div class="grp-label">${t('info')}</div><div class="card">
@@ -683,7 +726,7 @@ function installMode() {
   return isAndroid() ? 'android' : 'desktop';
 }
 const IOS_SHARE = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
-function showInstallGate(mode = installMode()) {
+function showInstallGate(mode = installMode(), introOnly = false) {
   if ($('#gate')) return;
   const sc = school();
   const step = (n, html) => `<li><span class="g-n">${n}</span><span>${html}</span></li>`;
@@ -700,7 +743,7 @@ function showInstallGate(mode = installMode()) {
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', t('installTitle'));
-  el.innerHTML = `<div class="g-in">
+  const installHTML = `<div class="g-in">
     <div class="g-logo"><img src="assets/${PREVIEW ? 'icon-admin-192.png' : 'icon-192.png'}" alt=""></div>
     <h2>${PREVIEW ? t('installTitleAdmin') : t('installTitle')}</h2>
     <p class="g-sub">${esc(sc.appName)} • ${esc(sc.name)}</p>
@@ -714,9 +757,34 @@ function showInstallGate(mode = installMode()) {
          ${mode === 'inapp' ? `<button class="g-btn" data-act="gate-copy">${icon('link')} ${t('copyLink')}</button>` : ''}`}
     <button class="g-later" data-act="gate-later">${t('continueWeb')}</button>
   </div>`;
+  // First page: the One Stop Center introduction video (plays muted; tap for sound).
+  const saveData = !!(navigator.connection && navigator.connection.saveData);
+  const videoHTML = `<div class="g-in g-intro">
+    <h2>${t('introTitle')}</h2>
+    <div class="g-vid">
+      <video id="g-video" src="assets/osc-intro.mp4" poster="assets/osc-intro.jpg" playsinline muted ${saveData ? 'preload="none"' : 'autoplay preload="auto"'} data-act="gate-video"></video>
+      <button class="g-snd" id="g-snd" data-act="gate-sound">🔊 ${t('tapSound')}</button>
+    </div>
+    ${introOnly
+      ? `<button class="g-btn ghost" data-act="gate-close">${icon('x')} ${t('close')}</button>`
+      : `<button class="g-btn" data-act="gate-next">${icon('download')} ${t('installNow')}</button>
+    <button class="g-later" data-act="gate-later">${t('continueWeb')}</button>`}
+  </div>`;
+  el._install = installHTML;
+  el.innerHTML = videoHTML;
   document.body.appendChild(el);
   document.body.style.overflow = 'hidden';
   requestAnimationFrame(() => el.classList.add('show'));
+  const v = $('#g-video');
+  v.addEventListener('ended', () => { const b = $('#g-snd'); if (b) { b.classList.remove('hidden'); b.textContent = '↻ ' + t('watchAgain'); } });
+}
+/* "Install App" under the video: install straight away when the browser is ready, otherwise show the steps. */
+function gateNext() {
+  const el = $('#gate');
+  if (!el) return;
+  $('#g-video')?.pause();
+  if (S.installEvt) return gateInstall();
+  el.innerHTML = el._install;
   if (!S.installEvt && $('#g-install')) {
     // Chrome may take a while (it wants a tap and some time on the page). If it never comes, show the manual way.
     setTimeout(() => {
@@ -1093,11 +1161,13 @@ function adminHistory() {
 
 function adminLinks() {
   const L = A.draft.links;
+  const SH = { square: 'PETAK', wide: 'LEBAR', auto: 'AUTO' };
   return `<button class="btn block" data-act="link-edit" style="margin-bottom:14px">${icon('plus')} Tambah Pautan Baru</button>
+    ${miniLayout(L)}
     ${L.length ? `<div class="list">${L.map((l, i) => `<div class="row c-${esc(l.color)}">
       <button class="row-main" data-act="link-edit" data-id="${esc(l.id)}"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span>
         <span class="row-txt"><b>${esc(l.title || '(tiada nama)')}</b><span>${esc(l.url || '⚠ Tiada URL')}</span>
-        <i>${esc(l.category)}${l.quickAccess ? ' • AKSES PANTAS' : ''}${l.featured ? ' • FEATURED' : ''}${l.main ? ' • MAIN' : ''}</i></span></button>
+        <i>${esc(l.category)}${l.quickAccess ? ` • AKSES PANTAS (${SH[shapeOf(l)]})` : ''}${l.featured ? ' • PILIHAN' : ''}${l.main ? ' • MAIN' : ''}</i></span></button>
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Naik">${icon('up')}</button>
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="1" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Turun">${icon('down')}</button>
     </div>`).join('')}</div>` : emptyBox('link', 'Tiada pautan', 'Tekan "Tambah Pautan Baru".')}
@@ -1233,7 +1303,11 @@ function showLinkEditor(id) {
     <div class="field"><span>Ikon</span><div class="pick">${PICK_ICONS.map((ic) => `<label><input type="radio" name="icon" value="${ic}" ${l.icon === ic ? 'checked' : ''} aria-label="${ic}"><span class="sw">${icon(ic)}</span></label>`).join('')}</div></div>
     <div class="field"><span>Warna</span><div class="pick">${COLORS.map((c) => `<label class="c-${c}"><input type="radio" name="color" value="${c}" ${l.color === c ? 'checked' : ''} aria-label="${c}"><span class="sw"><span class="dotc"></span></span></label>`).join('')}</div></div>
     <label class="check"><input type="checkbox" name="quickAccess" ${l.quickAccess ? 'checked' : ''}><div><b>Tunjuk di Akses Pantas</b><span>Kad besar di halaman Utama</span></div></label>
-    <label class="check"><input type="checkbox" name="featured" ${l.featured ? 'checked' : ''}><div><b>Featured</b><span>Kad lebar dengan label "Featured"</span></div></label>
+    <div class="field"><span>Bentuk kad di halaman Utama</span><div class="shape-pick">
+      ${[['square', 'Petak', 'Kotak, 2 sebaris'], ['wide', 'Lebar', 'Satu baris penuh'], ['auto', 'Auto', 'Petak; jadi lebar jika tinggal seorang']].map(([v, b, sub]) => `<label><input type="radio" name="shape" value="${v}" ${shapeOf(l) === v ? 'checked' : ''}>
+        <span class="shape-box"><span class="shape-ic ${v}"><i></i><i></i></span><b>${b}</b><small>${sub}</small></span></label>`).join('')}
+    </div></div>
+    <label class="check"><input type="checkbox" name="featured" ${l.featured ? 'checked' : ''}><div><b>Label "Pilihan"</b><span>Tambah tanda "Pilihan" (Featured) pada kad lebar</span></div></label>
     <label class="check"><input type="checkbox" name="main" ${l.main ? 'checked' : ''}><div><b>Label MAIN</b><span>Untuk laman utama sekolah</span></div></label>
     <div id="le-err" class="hidden"></div>
     <div style="display:flex;gap:10px;margin-top:8px">
@@ -1250,7 +1324,8 @@ function showLinkEditor(id) {
       title: String(f.get('title')).trim(), description: String(f.get('description')).trim(), url,
       category: String(f.get('category')).trim().toUpperCase() || 'SCHOOL', icon: f.get('icon') || 'globe', color: f.get('color') || 'blue',
       image: safeImg(f.get('image')),
-      quickAccess: f.has('quickAccess'), featured: f.has('featured'), main: f.has('main')
+      quickAccess: f.has('quickAccess'), featured: f.has('featured'), main: f.has('main'),
+      shape: ['square', 'wide', 'auto'].includes(f.get('shape')) ? f.get('shape') : 'auto'
     });
     if (existing) Object.assign(existing, l); else A.draft.links.push(l);
     markDirty();
@@ -1342,6 +1417,21 @@ const ACTIONS = {
   install: showInstall,
   'gate-install': gateInstall,
   'gate-later': () => closeGate(),
+  'gate-next': gateNext,
+  'gate-close': () => closeGate(false),
+  intro: () => showInstallGate(undefined, true),
+  'gate-sound': () => {
+    const v = $('#g-video');
+    if (!v) return;
+    v.muted = false; v.currentTime = 0; v.play().catch(() => {});
+    $('#g-snd').classList.add('hidden');
+  },
+  'gate-video': () => {
+    const v = $('#g-video');
+    if (!v) return;
+    if (v.muted) return ACTIONS['gate-sound']();
+    if (v.paused) v.play().catch(() => {}); else v.pause();
+  },
   'gate-done': () => { save(KEY_INSTALLED, true); closeGate(false); },
   'gate-copy': async () => {
     try { await navigator.clipboard.writeText(location.href.split('#')[0]); toast(t('linkCopied')); }
@@ -1405,6 +1495,10 @@ document.addEventListener('keydown', (e) => {
 window.addEventListener('beforeunload', (e) => { if (A.dirty) { e.preventDefault(); e.returnValue = ''; } });
 let fitTimer;
 window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitHome, 120); });
+/* No zooming, like a normal app (iOS Safari ignores user-scalable=no, so block its pinch gesture too). */
+['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault()));
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 document.fonts?.ready.then(fitHome);
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; gateReady(); });
 window.addEventListener('appinstalled', () => { save(KEY_INSTALLED, true); S.installEvt = null; closeGate(false); });
