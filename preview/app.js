@@ -13,6 +13,7 @@
    naikkan APP_VERSION (1.8 -> 1.9), tambah baris baru di atas CHANGELOG, dan
    samakan VERSION dalam sw.js + ?v= dalam index.html.
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
+   Elemen ke-3 = HANYA perkara yang pengguna nampak/guna (tiada apa-apa tentang admin).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
 const APP_VERSION = '1.9';
 const PREVIEW = !!window.OSC_PREVIEW;
@@ -29,9 +30,9 @@ const CHANGELOG = [
   ]],
   ['1.8', '2026-12-08', [
     { en: 'Automatic 🔔 announcement whenever the app is updated', ms: 'Pengumuman automatik di loceng 🔔 setiap kali app dikemas kini', ar: 'إعلان تلقائي 🔔 عند كل تحديث للتطبيق' },
-    { en: 'Simpler Settings menu', ms: 'Menu Tetapan lebih ringkas', ar: 'قائمة إعدادات أبسط' },
     { en: 'New address: onestopcenter.sekolahtinta.my', ms: 'Alamat baru: onestopcenter.sekolahtinta.my', ar: 'العنوان الجديد: onestopcenter.sekolahtinta.my' }
   ], [
+    'Menu Tetapan app rasmi lebih ringkas (Akses Admin dibuang)',
     'Butang "Tanya AI" dalam OSC Admin untuk minta perubahan terus kepada Claude',
     'Tab "Sejarah" dalam Panel Admin: senarai semua perubahan yang pernah dibuat',
     'Butang "Terbitkan ke umum" dalam OSC Admin',
@@ -41,13 +42,13 @@ const CHANGELOG = [
     'Semua perubahan (pautan, logo, pengumuman, info sekolah) disimpan sebagai draf dalam OSC Admin dan hanya keluar kepada umum selepas Terbitkan ke umum'
   ]],
   ['1.7', '2026-12-07', { en: "Version number on the splash, Settings & About, plus a \"What's new\" list", ms: "Nombor versi di splash, Tetapan & About, serta senarai \"Apa yang baru\"", ar: "رقم الإصدار في شاشة البداية والإعدادات وحول، مع قائمة \"ما الجديد\"" }],
-  ['1.6', '2026-12-07', { en: "Upload your own logo for each link", ms: "Muat naik logo sendiri untuk setiap pautan", ar: "رفع شعار خاص لكل رابط" }],
+  ['1.6', '2026-12-07', { en: "Links now show their own logos", ms: "Pautan kini dipaparkan dengan logo masing-masing", ar: "تظهر الروابط الآن بشعاراتها الخاصة" }],
   ['1.5', '2026-12-07', { en: "Android: the Install App button appears as soon as Chrome is ready", ms: "Android: butang Pasang App terus keluar, tunggu Chrome sedia", ar: "أندرويد: يظهر زر التثبيت فور جاهزية Chrome" }],
   ['1.4', '2026-12-07', { en: "Phones always get the latest version (no old cache)", ms: "Telefon sentiasa ambil versi terbaru (tiada cache lama)", ar: "الهواتف تحصل دائماً على أحدث إصدار" }],
   ['1.3', '2026-12-07', { en: "\"Install App\" screen when the app is not installed yet", ms: "Skrin \"Pasang App\" bila app belum dipasang", ar: "شاشة \"تثبيت التطبيق\" عندما لا يكون مثبتاً" }],
   ['1.2', '2026-12-06', { en: "New splash screen in royal blue", ms: "Splash screen baru, gaya biru diraja", ar: "شاشة بداية جديدة باللون الأزرق الملكي" }],
   ['1.1', '2026-12-06', { en: "Smaller sizes, Home fits one screen, full link names", ms: "Saiz lebih kecil, halaman Utama muat satu skrin, nama pautan penuh", ar: "أحجام أصغر، الرئيسية في شاشة واحدة، أسماء الروابط كاملة" }],
-  ['1.0', '2026-12-04', { en: "First version: links, favorites, settings, Admin Panel", ms: "Versi pertama: pautan, kegemaran, tetapan, Panel Admin", ar: "الإصدار الأول: الروابط والمفضلة والإعدادات ولوحة المسؤول" }]
+  ['1.0', '2026-12-04', { en: "First version: links, favorites and settings", ms: "Versi pertama: pautan, kegemaran dan tetapan", ar: "الإصدار الأول: الروابط والمفضلة والإعدادات" }]
 ];
 
 /* ---------------- Icons (Lucide-style, 24x24 strokes) ---------------- */
@@ -373,11 +374,12 @@ const changeItems = (c) => (Array.isArray(c) ? c : [c]).map((x) => (x && typeof 
 /* The newest version is announced automatically, together with what's new. */
 function versionAnnouncement() {
   const [v, d, items] = CHANGELOG[0];
+  if (!changeItems(items).length) return null; // admin-only version: nothing to announce to users
   return { id: 'ver-' + v, system: true, date: d, title: `${t('verAnnTitle')} ${v} 🎉`,
     body: `${t('whatsNew')}:\n` + changeItems(items).map((x) => '• ' + x).join('\n') };
 }
 function allAnnouncements() {
-  const list = [versionAnnouncement(), ...S.data.announcements];
+  const list = [versionAnnouncement(), ...S.data.announcements].filter(Boolean);
   return list.map((a, i) => ({ a, i })).sort((x, y) => String(y.a.date || '').localeCompare(String(x.a.date || '')) || x.i - y.i).map((x) => x.a);
 }
 const seenList = () => (Array.isArray(S.seenAnn) ? S.seenAnn : S.seenAnn ? [S.seenAnn] : []);
@@ -624,7 +626,7 @@ function showAbout() {
     ${sc.motto ? `<p class="center" style="font:italic 700 20px var(--serif);color:var(--accent)">"${esc(sc.motto)}"</p>` : ''}
     <div class="note">${t('aboutText')}</div>
     <div class="grp-label">${t('whatsNew')}</div>
-    <div class="card">${CHANGELOG.map(([v, d, txt], i) => `<div class="item"><span class="ver-tag ${i ? '' : 'new'}">v${v}</span>
+    <div class="card">${CHANGELOG.filter(([, , txt]) => changeItems(txt).length).map(([v, d, txt], i) => `<div class="item"><span class="ver-tag ${i ? '' : 'new'}">v${v}</span>
       <span class="item-txt">${changeItems(txt).map((x) => `<b style="font-size:13.5px;font-weight:600">${esc(x)}</b>`).join('')}<span>${esc(fmtDate(d))}</span></span></div>`).join('')}</div>`);
 }
 /* ---------------- Install (PWA) ---------------- */
@@ -1004,8 +1006,8 @@ function adminRelease() {
       <div class="rel-row"><span>Versi umum sekarang</span><b class="ver-tag">${REL.official ? 'v' + esc(REL.official) : '…'}</b></div>
       <div class="rel-row"><span>Versi dalam OSC Admin</span><b class="ver-tag new">v${esc(APP_VERSION)}</b></div>
       <div class="rel-row"><span>Pautan, logo & pengumuman</span><b class="ver-tag ${REL.dataPending ? 'new' : ''}">${dataTxt}</b></div></div>
-    ${appPending ? `<div class="ann sys" style="margin-bottom:14px"><span class="ann-tag">${icon('rotate')} Apa yang baru v${esc(v)}</span>
-      <p style="margin:6px 0 0">${changeItems(items).map((x) => '• ' + esc(x)).join('<br>')}</p><small>${esc(fmtDate(d))}</small></div>
+    ${appPending ? `<div class="ann sys" style="margin-bottom:14px"><span class="ann-tag">${icon('bell')} Pengumuman kepada pengguna v${esc(v)}</span>
+      <p style="margin:6px 0 0">${changeItems(items).length ? changeItems(items).map((x) => '• ' + esc(x)).join('<br>') : 'Tiada pengumuman: versi ini hanya ada perubahan admin.'}</p><small>${esc(fmtDate(d))}</small></div>
     ${adminNotes ? `<div class="ann" style="margin-bottom:14px"><span class="ann-tag">${icon('lock')} Khas untuk admin (tidak diumumkan)</span>
       <p style="margin:6px 0 0">${changeItems(adminNotes).map((x) => '• ' + esc(x)).join('<br>')}</p></div>` : ''}` : ''}
     ${nothing || REL.done

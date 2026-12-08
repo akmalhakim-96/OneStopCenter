@@ -33,8 +33,11 @@ Pemilik: admin Sekolah Tinta. **Balas dalam Bahasa Melayu, ringkas dan mudah.**
   - Rasmi < APP_VERSION (belum terbit) → **kekalkan versi**, tambah poin pada baris pertama `CHANGELOG`.
   - Rasmi == APP_VERSION (sudah terbit) → naikkan (1.8 → 1.9): `APP_VERSION`, baris baru `CHANGELOG`,
     `VERSION` dalam `sw.js`, `?v=` dan `VER x.y` dalam `index.html`, jadual versi dalam `README.md`.
-- Baris pertama `CHANGELOG` = pengumuman automatik kepada pengguna (bahasa mudah).
-  Elemen ke-4 (pilihan) = nota khas admin sahaja.
+- Baris pertama `CHANGELOG` = pengumuman automatik kepada pengguna (bahasa mudah, `{ en, ms, ar }`).
+  **Pengumuman hanya untuk perkara yang pengguna nampak atau guna.** Apa-apa berkaitan admin
+  (OSC Admin, Panel Admin, terbit, draf, password, token, AI, sejarah) TIDAK masuk pengumuman;
+  letak dalam elemen ke-4 (nota khas admin, hanya dipaparkan dalam OSC Admin).
+  Jika satu versi hanya ada perubahan admin, elemen ke-3 boleh kosong (`[]`): tiada pengumuman dibuat.
 
 ## Ujian
 - Uji dengan Playwright (Chromium sedia ada) + mock `api.github.com`. Server: `python3 -m http.server` di root,
