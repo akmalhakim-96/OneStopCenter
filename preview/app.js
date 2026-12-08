@@ -14,7 +14,7 @@
    samakan VERSION dalam sw.js + ?v= dalam index.html.
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
-const APP_VERSION = '1.8';
+const APP_VERSION = '1.9';
 const PREVIEW = !!window.OSC_PREVIEW;
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
    so every request is recorded in one place. Update this if the session changes. */
@@ -23,9 +23,11 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
-  ['1.8', '2026-12-08', [
+  ['1.9', '2026-12-08', [
     { en: 'Now in English, with Bahasa Melayu and Arabic (Settings → Language)', ms: 'Kini dalam English, dengan pilihan Bahasa Melayu dan Arab (Tetapan → Bahasa)', ar: 'التطبيق الآن بالإنجليزية مع الملايوية والعربية (الإعدادات ← اللغة)' },
-    { en: 'A smoother, more premium look with new animations', ms: 'Paparan lebih premium dengan animasi baru yang licin', ar: 'مظهر أكثر فخامة مع حركات انسيابية جديدة' },
+    { en: 'A smoother, more premium look with new animations', ms: 'Paparan lebih premium dengan animasi baru yang licin', ar: 'مظهر أكثر فخامة مع حركات انسيابية جديدة' }
+  ]],
+  ['1.8', '2026-12-08', [
     { en: 'Automatic 🔔 announcement whenever the app is updated', ms: 'Pengumuman automatik di loceng 🔔 setiap kali app dikemas kini', ar: 'إعلان تلقائي 🔔 عند كل تحديث للتطبيق' },
     { en: 'Simpler Settings menu', ms: 'Menu Tetapan lebih ringkas', ar: 'قائمة إعدادات أبسط' },
     { en: 'New address: onestopcenter.sekolahtinta.my', ms: 'Alamat baru: onestopcenter.sekolahtinta.my', ar: 'العنوان الجديد: onestopcenter.sekolahtinta.my' }

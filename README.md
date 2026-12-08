@@ -85,7 +85,8 @@ jadi semua permintaan direkod di satu tempat. **Sejarah:** Panel Admin → tab *
 
 | Versi | Tarikh | Perubahan |
 |---|---|---|
-| 1.8 | 2026-12-08 | English (+ Bahasa Melayu & Arab), animasi premium; Pengumuman automatik di loceng; senarai "Apa yang baru" lebih jelas; OSC Admin: butang Terbitkan, Tanya AI, tab Sejarah |
+| 1.9 | 2026-12-08 | English sebagai bahasa utama (+ Bahasa Melayu & Arab), animasi premium |
+| 1.8 | 2026-12-08 | Pengumuman automatik di loceng; senarai "Apa yang baru" lebih jelas; OSC Admin: butang Terbitkan, Tanya AI, tab Sejarah |
 | 1.7 | 2026-12-07 | Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru" |
 | 1.6 | 2026-12-07 | Muat naik logo sendiri untuk setiap pautan |
 | 1.5 | 2026-12-07 | Android: butang Pasang App terus keluar, tunggu Chrome sedia |
