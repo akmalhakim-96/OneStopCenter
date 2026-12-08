@@ -7,10 +7,36 @@
 'use strict';
 
 /* ---------------- Version ----------------
-   Naikkan APP_VERSION setiap kali app diubah (1.7 -> 1.8 -> 1.9 ...),
-   tambah satu baris di atas CHANGELOG, dan samakan VERSION dalam sw.js. */
-const APP_VERSION = '1.7';
+   Versi hanya naik SELEPAS versi semasa diterbitkan kepada umum.
+   Selagi versi semasa belum diterbitkan, perubahan baru ditambah ke baris
+   pertama CHANGELOG (versi sama). Bila sudah diterbitkan dan ada perubahan baru,
+   naikkan APP_VERSION (1.8 -> 1.9), tambah baris baru di atas CHANGELOG, dan
+   samakan VERSION dalam sw.js + ?v= dalam index.html.
+   Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
+   Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
+const APP_VERSION = '1.8';
+const PREVIEW = !!window.OSC_PREVIEW;
+/* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
+   so every request is recorded in one place. Update this if the session changes. */
+const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // admin preview app at /preview/ (set in preview/index.html)
+/* Storage keys for "installed" are kept apart, so the official app and the admin app don't mix up. */
+const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
+const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
+  ['1.8', '2026-12-07', [
+    'Pengumuman automatik di loceng 🔔 setiap kali app dikemas kini',
+    'Senarai "Apa yang baru" kini lebih jelas, satu poin bagi setiap perubahan',
+    'Menu Tetapan lebih ringkas',
+    'Alamat baru: onestopcenter.sekolahtinta.my'
+  ], [
+    'Butang "Tanya AI" dalam OSC Admin untuk minta perubahan terus kepada Claude',
+    'Tab "Sejarah" dalam Panel Admin: senarai semua perubahan yang pernah dibuat',
+    'Butang "Terbitkan ke umum" dalam OSC Admin',
+    'OSC Admin kini di alamat sendiri (onestopcenter.admin.sekolahtinta.my), boleh dipasang bersama app rasmi',
+    'Menu Akses Admin dibuang dari app rasmi; semua urusan admin dalam OSC Admin',
+    'OSC Admin ingat password di telefon ini: masukkan sekali sahaja',
+    'Semua perubahan (pautan, logo, pengumuman, info sekolah) disimpan sebagai draf dalam OSC Admin dan hanya keluar kepada umum selepas Terbitkan ke umum'
+  ]],
   ['1.7', '2026-12-07', 'Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru"'],
   ['1.6', '2026-12-07', 'Muat naik logo sendiri untuk setiap pautan'],
   ['1.5', '2026-12-07', 'Android: butang Pasang App terus keluar, tunggu Chrome sedia'],
@@ -46,6 +72,8 @@ const ICONS = {
   right: '<path d="m9 18 6-6-6-6"/>',
   left: '<path d="m15 18-6-6 6-6"/>',
   arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  sparkle: '<path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9z"/><path d="M19 3v4M21 5h-4"/>',
   lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   palette: '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z"/>',
   help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
@@ -127,7 +155,7 @@ const STR = {
     installAndroid: 'Android (Chrome): tap the ⋮ menu → "Add to Home screen" / "Install app".',
     installIos: 'iPhone (Safari): tap the Share button → "Add to Home Screen".',
     version: 'Version', aboutText: 'One Stop Center gathers every official Sekolah Tinta website, form and portal in one place, so teachers, students and parents can find what they need quickly.',
-    installTitle: 'Install One Stop Center', installNow: 'Install App', continueWeb: 'Continue to website',
+    installTitle: 'Install One Stop Center', installTitleAdmin: 'Install OSC Admin (preview)', installNow: 'Install App', continueWeb: 'Continue to website',
     alreadyInstalled: 'I have installed it', installed: 'Installed! Open it from your Home Screen.',
     benefit1: 'Open straight from your phone Home Screen', benefit2: 'Faster, full screen like a normal app', benefit3: 'Works even with a weak connection',
     iosStep1: 'In Safari, tap the Share button {share} at the bottom.', iosOther1: 'Tap the Share button {share} (top or bottom of the browser).',
@@ -138,7 +166,7 @@ const STR = {
     preparing: 'Preparing…', preparingSub: 'Chrome is getting the app ready. Tap the screen and wait a moment, the button will change to "Install App".',
     readySub: 'Ready! Tap the button above to install.', slowSub: 'Still not ready? Use the manual steps below.', notReady: 'Not ready yet. Please wait a few more seconds.',
     copyLink: 'Copy link', linkCopied: 'Link copied. Paste it in Chrome or Safari.',
-    whatsNew: "What's new", updatedTo: 'Updated to version',
+    whatsNew: "What's new", updatedTo: 'Updated to version', verAnnTitle: 'Version', appUpdate: 'App update', newLabel: 'NEW',
     close: 'Close'
   },
   ms: {
@@ -164,7 +192,7 @@ const STR = {
     installAndroid: 'Android (Chrome): tekan menu ⋮ → "Add to Home screen" / "Install app".',
     installIos: 'iPhone (Safari): tekan butang Share → "Add to Home Screen".',
     version: 'Versi', aboutText: 'One Stop Center menghimpunkan semua laman web, borang dan portal rasmi Sekolah Tinta di satu tempat, supaya guru, murid dan ibu bapa boleh mencari apa yang diperlukan dengan pantas.',
-    installTitle: 'Pasang One Stop Center', installNow: 'Pasang App', continueWeb: 'Teruskan ke laman web',
+    installTitle: 'Pasang One Stop Center', installTitleAdmin: 'Pasang OSC Admin (preview)', installNow: 'Pasang App', continueWeb: 'Teruskan ke laman web',
     alreadyInstalled: 'Saya sudah pasang', installed: 'Berjaya dipasang! Buka dari Skrin Utama telefon.',
     benefit1: 'Buka terus dari Skrin Utama telefon', benefit2: 'Lebih pantas, skrin penuh macam app biasa', benefit3: 'Tetap boleh dibuka walaupun internet lemah',
     iosStep1: 'Di Safari, tekan butang Share {share} di bawah.', iosOther1: 'Tekan butang Share {share} (di atas atau bawah browser).',
@@ -175,7 +203,7 @@ const STR = {
     preparing: 'Menyediakan…', preparingSub: 'Chrome sedang menyediakan app. Sentuh skrin dan tunggu sebentar, butang akan bertukar jadi "Pasang App".',
     readySub: 'Sedia! Tekan butang di atas untuk pasang.', slowSub: 'Masih belum sedia? Guna cara manual di bawah.', notReady: 'Belum sedia. Sila tunggu beberapa saat lagi.',
     copyLink: 'Salin link', linkCopied: 'Link disalin. Paste di Chrome atau Safari.',
-    whatsNew: 'Apa yang baru', updatedTo: 'Dikemas kini ke versi',
+    whatsNew: 'Apa yang baru', updatedTo: 'Dikemas kini ke versi', verAnnTitle: 'One Stop Center kini versi', appUpdate: 'Kemas kini app', newLabel: 'BARU',
     close: 'Tutup'
   }
 };
@@ -245,7 +273,8 @@ function applyPrefs() {
 /* ---------------- Data ---------------- */
 async function loadData() {
   try {
-    const r = await fetch('data/links.json', { cache: 'no-store' });
+    let r = PREVIEW ? await fetch('data/draft.json', { cache: 'no-store' }).catch(() => null) : null; // OSC Admin shows the draft
+    if (!r || !r.ok) r = await fetch('data/links.json', { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
     S.data = normalize(await r.json());
     save('osc.cache', S.data);
@@ -265,7 +294,7 @@ async function loadConfig() {
 function guessRepo() {
   // https://<owner>.github.io/<repo>/
   const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '';
-  const name = location.pathname.split('/').filter(Boolean)[0] || '';
+  const name = new URL(document.baseURI).pathname.split('/').filter(Boolean)[0] || ''; // OSC Admin: <base href="/OneStopCenter/">
   return { owner, name, branch: 'main' };
 }
 function normalize(d) {
@@ -289,8 +318,19 @@ function matches(l, q) {
   return [l.title, l.description, l.category, l.url].some((v) => String(v || '').toLowerCase().includes(q));
 }
 const categories = () => [...new Set(S.data.links.map((l) => l.category).filter(Boolean))];
-const latestAnnId = () => (S.data.announcements[0] || {}).id || '';
-const hasNewAnn = () => S.prefs.badge && latestAnnId() && latestAnnId() !== S.seenAnn;
+const changeItems = (c) => (Array.isArray(c) ? c : [c]);
+/* The newest version is announced automatically, together with what's new. */
+function versionAnnouncement() {
+  const [v, d, items] = CHANGELOG[0];
+  return { id: 'ver-' + v, system: true, date: d, title: `${t('verAnnTitle')} ${v} 🎉`,
+    body: `${t('whatsNew')}:\n` + changeItems(items).map((x) => '• ' + x).join('\n') };
+}
+function allAnnouncements() {
+  const list = [versionAnnouncement(), ...S.data.announcements];
+  return list.map((a, i) => ({ a, i })).sort((x, y) => String(y.a.date || '').localeCompare(String(x.a.date || '')) || x.i - y.i).map((x) => x.a);
+}
+const seenList = () => (Array.isArray(S.seenAnn) ? S.seenAnn : S.seenAnn ? [S.seenAnn] : []);
+const hasNewAnn = () => S.prefs.badge && allAnnouncements().some((a) => !seenList().includes(a.id));
 
 /* ---------------- Link markup ---------------- */
 function linkAttrs(l) {
@@ -416,9 +456,10 @@ function viewSettings() {
       ${settingsItem('help', 'help', 'violet', t('help'), t('helpSub'))}
       ${settingsItem('about', 'info', 'navy', t('about'), t('aboutSub'))}
     </div>
-    <div class="grp-label">${t('administrator')}</div><div class="card">
-      ${settingsItem('admin', 'lock', 'slate', t('admin'), t('adminSub'))}
-    </div>
+    ${PREVIEW ? `<div class="grp-label">${t('administrator')}</div><div class="card">
+      ${settingsItem('admin', 'lock', 'slate', 'Panel Admin', 'Pautan, pengumuman, info sekolah & terbit versi')}
+      ${settingsItem('ask-ai', 'sparkle', 'violet', 'Tanya AI (Claude)', 'Minta perubahan app terus kepada Claude')}
+    </div>` : '' /* the official app has no admin entry: everything is done in OSC Admin */}
     <p class="foot-note">${esc(school().appName)} • ${esc(school().name)} • ${t('version')} ${APP_VERSION}</p></div>`;
 }
 
@@ -440,7 +481,7 @@ function setTab(tab) {
   S.arranging = false;
   render();
   window.scrollTo(0, 0);
-  history.replaceState(null, '', tab === 'home' ? location.pathname : '#' + tab);
+  history.replaceState(null, '', location.pathname + (tab === 'home' ? '' : '#' + tab));
 }
 
 /* ---------------- Sheets (pop-up panels) ---------------- */
@@ -484,9 +525,12 @@ function showLang() {
     <button class="${S.prefs.lang === 'en' ? 'on' : ''}" data-act="set-lang" data-v="en">English</button></div>`);
 }
 function showAnnouncements() {
-  const a = S.data.announcements;
-  openSheet('ann', t('announcements'), a.length ? a.map((x) => `<div class="ann"><b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(fmtDate(x.date))}</small></div>`).join('') : emptyBox('bell', t('noAnn'), ''));
-  S.seenAnn = latestAnnId();
+  const a = allAnnouncements();
+  const seen = seenList();
+  openSheet('ann', t('announcements'), a.map((x) => `<div class="ann ${x.system ? 'sys' : ''}">
+    ${x.system ? `<span class="ann-tag">${icon('rotate')} ${t('appUpdate')}</span>` : ''}${seen.includes(x.id) ? '' : `<span class="ann-new">${t('newLabel')}</span>`}
+    <b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(fmtDate(x.date))}</small></div>`).join(''));
+  S.seenAnn = a.map((x) => x.id);
   save('osc.seenAnn', S.seenAnn);
   $('#hdr').innerHTML = headerHtml();
 }
@@ -510,7 +554,7 @@ function showAbout() {
     <div class="note">${t('aboutText')}</div>
     <div class="grp-label">${t('whatsNew')}</div>
     <div class="card">${CHANGELOG.map(([v, d, txt], i) => `<div class="item"><span class="ver-tag ${i ? '' : 'new'}">v${v}</span>
-      <span class="item-txt"><b style="font-size:13.5px;font-weight:600">${esc(txt)}</b><span>${esc(fmtDate(d))}</span></span></div>`).join('')}</div>`);
+      <span class="item-txt">${changeItems(txt).map((x) => `<b style="font-size:13.5px;font-weight:600">${esc(x)}</b>`).join('')}<span>${esc(fmtDate(d))}</span></span></div>`).join('')}</div>`);
 }
 /* ---------------- Install (PWA) ---------------- */
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -541,16 +585,16 @@ function waitForInstallEvent(ms) {
 }
 /* Runs on every visit: show the install screen only when the app is not installed. */
 async function maybeShowInstall() {
-  if (isStandalone()) { save('osc.installed', true); return; }
+  if (isStandalone()) { save(KEY_INSTALLED, true); return; }
   if (/[?&]pasang\b/.test(location.search)) { // test link: ...?pasang always shows the install screen
-    sessionStorage.removeItem('osc.installLater'); localStorage.removeItem('osc.installed');
+    sessionStorage.removeItem(KEY_LATER); localStorage.removeItem(KEY_INSTALLED);
     await waitForInstallEvent(1500);
     return showInstallGate();
   }
-  if (sessionStorage.getItem('osc.installLater')) return;
-  if (await alreadyInstalled()) { save('osc.installed', true); return; }
-  if (S.installEvt) { localStorage.removeItem('osc.installed'); return showInstallGate('prompt'); } // browser says: not installed
-  if (load('osc.installed', false)) return;
+  if (sessionStorage.getItem(KEY_LATER)) return;
+  if (await alreadyInstalled()) { save(KEY_INSTALLED, true); return; }
+  if (S.installEvt) { localStorage.removeItem(KEY_INSTALLED); return showInstallGate('prompt'); } // browser says: not installed
+  if (load(KEY_INSTALLED, false)) return;
   if (isInApp()) return showInstallGate('inapp');
   if (isIOS()) return showInstallGate(isIOSSafari() ? 'ios' : 'ios-other');
   // Android: show the Install button straight away; it becomes active as soon as Chrome is ready.
@@ -584,8 +628,8 @@ function showInstallGate(mode = installMode()) {
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', t('installTitle'));
   el.innerHTML = `<div class="g-in">
-    <div class="g-logo"><img src="assets/icon-192.png" alt=""></div>
-    <h2>${t('installTitle')}</h2>
+    <div class="g-logo"><img src="assets/${PREVIEW ? 'icon-admin-192.png' : 'icon-192.png'}" alt=""></div>
+    <h2>${PREVIEW ? t('installTitleAdmin') : t('installTitle')}</h2>
     <p class="g-sub">${esc(sc.appName)} • ${esc(sc.name)}</p>
     <ul class="g-ben">${benefits.map(([ic, txt]) => `<li>${icon(ic)}<span>${esc(txt)}</span></li>`).join('')}</ul>
     ${mode === 'prompt' || mode === 'android'
@@ -621,7 +665,7 @@ function gateReady() {
 function closeGate(later = true) {
   const el = $('#gate');
   if (!el) return;
-  if (later) sessionStorage.setItem('osc.installLater', '1');
+  if (later) sessionStorage.setItem(KEY_LATER, '1');
   el.classList.remove('show');
   setTimeout(() => { el.remove(); if (!$('#sheets').children.length) document.body.style.overflow = ''; }, 300);
 }
@@ -636,16 +680,20 @@ async function gateInstall() {
   const choice = await evt.userChoice.catch(() => null);
   S.installEvt = null;
   window.__bip = null;
-  if (choice && choice.outcome === 'accepted') { save('osc.installed', true); closeGate(false); toast(t('installed'), 3500); }
+  if (choice && choice.outcome === 'accepted') { save(KEY_INSTALLED, true); closeGate(false); toast(t('installed'), 3500); }
   else closeGate();
 }
-function showInstall() { sessionStorage.removeItem('osc.installLater'); showInstallGate(); }
+function showInstall() { sessionStorage.removeItem(KEY_LATER); showInstallGate(); }
 
 /* =====================================================================
    ADMIN
    ===================================================================== */
-const A = { token: null, password: null, draft: null, sha: null, cfgSha: null, dirty: false, tab: 'links' };
+const A = { token: null, password: null, draft: null, sha: null, cfgSha: null, dirty: false, tab: PREVIEW ? 'release' : 'links' };
 const DATA_PATH = 'data/links.json';
+/* OSC Admin never edits the live data. It saves to a draft (data/draft.json), which only
+   becomes data/links.json when the admin presses "Terbitkan ke umum". */
+const DRAFT_PATH = 'data/draft.json';
+const EDIT_PATH = PREVIEW ? DRAFT_PATH : DATA_PATH;
 const CONFIG_PATH = 'data/config.json';
 
 /* --- Encoding & crypto (token is AES-GCM encrypted with a key from the password) --- */
@@ -721,10 +769,21 @@ async function busy(btn, fn) {
 const errBox = (id, msg) => { const el = $('#' + id); if (el) { el.className = msg ? 'note err' : 'hidden'; el.textContent = msg || ''; } };
 
 /* --- Entry point: Admin Access --- */
+/* OSC Admin remembers the admin password on this phone after the first login,
+   so the admin is not asked again (until "Keluar" is pressed). */
+const KEY_PW = 'osc.pv.pw';
 async function showAdmin() {
   if (A.token) return openAdminPanel();
   await loadConfig();
   if (!S.config.vault) return showSetup();
+  const saved = PREVIEW && localStorage.getItem(KEY_PW);
+  if (saved) {
+    const token = await openToken(S.config.vault, saved);
+    if (token) {
+      try { await startAdmin(token, saved, S.config.repo); return openAdminPanel(); }
+      catch (err) { toast(err.message || String(err), 4000); }
+    } else localStorage.removeItem(KEY_PW); // password was changed elsewhere
+  }
   openSheet('login', 'Admin Access', `
     <div class="center" style="margin:8px 0 18px"><span class="item-ic c-blue" style="margin:0 auto;width:64px;height:64px">${icon('lock')}</span></div>
     <p class="center" style="color:var(--muted);margin:0 0 18px">Masukkan password admin untuk urus senarai pautan.</p>
@@ -744,6 +803,7 @@ async function showAdmin() {
       if (!token) return errBox('login-err', 'Password salah. Cuba lagi.');
       try {
         await startAdmin(token, pw, S.config.repo);
+        if (PREVIEW) localStorage.setItem(KEY_PW, pw);
         closeSheet('login');
         openAdminPanel();
       } catch (err) { errBox('login-err', err.message); }
@@ -752,10 +812,12 @@ async function showAdmin() {
 }
 
 async function startAdmin(token, password, repo) {
-  const [dataFile, cfgFile] = await Promise.all([ghGetFile(token, repo, DATA_PATH), ghGetFile(token, repo, CONFIG_PATH)]);
+  const [editFile, cfgFile] = await Promise.all([ghGetFile(token, repo, EDIT_PATH), ghGetFile(token, repo, CONFIG_PATH)]);
+  // No draft yet: start from the live data; the first save creates the draft file.
+  const dataFile = editFile || (EDIT_PATH !== DATA_PATH ? await ghGetFile(token, repo, DATA_PATH) : null);
   A.token = token; A.password = password;
   A.draft = normalize(dataFile ? JSON.parse(dataFile.text) : clone(S.data));
-  A.sha = dataFile ? dataFile.sha : null;
+  A.sha = editFile ? editFile.sha : null;
   A.cfgSha = cfgFile ? cfgFile.sha : null;
   if (cfgFile) S.config = JSON.parse(cfgFile.text);
   S.config.repo = repo;
@@ -819,7 +881,7 @@ function openAdminPanel() {
   openSheet('admin', 'Panel Admin', '', {
     full: true,
     foot: `<button class="btn ghost" data-act="admin-logout">${icon('logout')} Keluar</button>
-           <button class="btn green block" id="publish-btn" data-act="publish">${icon('upload')} Simpan & Terbit</button>`
+           <button class="btn green block" id="publish-btn" data-act="publish">${icon('upload')} Simpan Data</button>`
   });
   renderAdmin();
 }
@@ -828,14 +890,134 @@ function renderAdmin() {
   const body = sheetBody('admin');
   if (!body) return;
   const tabs = [['links', 'link', 'Pautan'], ['ann', 'megaphone', 'Pengumuman'], ['school', 'home', 'Sekolah'], ['security', 'shield', 'Keselamatan']];
-  const pane = { links: adminLinks, ann: adminAnn, school: adminSchool, security: adminSecurity }[A.tab]();
-  body.innerHTML = `<div class="seg tabs">${tabs.map(([id, ic, label]) => `<button class="${A.tab === id ? 'on' : ''}" data-act="admin-tab" data-tab="${id}">${icon(ic)}${label}</button>`).join('')}</div>
-    <div id="dirty" class="dirty-bar ${A.dirty ? '' : 'hidden'}">${icon('info')} Ada perubahan belum disimpan. Tekan <b>Simpan & Terbit</b>.</div>${pane}`;
+  if (PREVIEW) { tabs.unshift(['release', 'upload', 'Versi App']); tabs.push(['history', 'clock', 'Sejarah']); }
+  const pane = { release: adminRelease, links: adminLinks, ann: adminAnn, school: adminSchool, security: adminSecurity, history: adminHistory }[A.tab]();
+  const cols = tabs.length > 5 ? Math.ceil(tabs.length / 2) : tabs.length;
+  body.innerHTML = `<div class="seg tabs" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${tabs.map(([id, ic, label]) => `<button class="${A.tab === id ? 'on' : ''}" data-act="admin-tab" data-tab="${id}">${icon(ic)}${label}</button>`).join('')}</div>
+    <div id="dirty" class="dirty-bar ${A.dirty ? '' : 'hidden'}">${icon('info')} Ada perubahan belum disimpan. Tekan <b>Simpan Data</b>.</div>${pane}`;
   if (A.tab === 'security') bindSecurityForms();
+  if (A.tab === 'release') loadReleaseInfo();
+  if (A.tab === 'history') loadHistory();
   if (A.tab === 'school') {
     body.querySelectorAll('[data-school]').forEach((el) => el.addEventListener('input', () => { A.draft.school[el.dataset.school] = el.value; markDirty(); }));
   }
 }
+/* --- Publish the preview version to the official site (preview app only) ---
+   preview/release.json lists which preview files become which official files.
+   Everything is copied in ONE commit using the GitHub Git API, so the official
+   site never ends up half updated. */
+const RELEASE_TARGETS = ['app.js', 'styles.css', 'index.html', 'sw.js', 'manifest.webmanifest'];
+const REL = { official: null, loading: false, done: false, dataPending: null };
+async function loadReleaseInfo() {
+  if (REL.official || REL.loading) return;
+  REL.loading = true;
+  try {
+    const txt = await (await fetch('app.js', { cache: 'no-store' })).text(); // <base href="../"> = official app.js
+    REL.official = (txt.match(/APP_VERSION = '([^']+)'/) || [])[1] || '?';
+  } catch { REL.official = '?'; }
+  try { // draft data differs from the live data?
+    const r = S.config.repo;
+    const list = await gh(A.token, `${repoPath(r)}/contents/data?ref=${encodeURIComponent(r.branch)}`);
+    const sha = (n) => (list.find((f) => f.name === n) || {}).sha;
+    REL.dataPending = !!sha('draft.json') && sha('draft.json') !== sha('links.json');
+  } catch { REL.dataPending = null; }
+  REL.loading = false;
+  if (A.tab === 'release') renderAdmin();
+}
+function adminRelease() {
+  const [v, d, items, adminNotes] = CHANGELOG[0];
+  const appPending = !!REL.official && REL.official !== APP_VERSION;
+  const dataTxt = REL.dataPending == null ? '…' : REL.dataPending ? 'Ada perubahan belum terbit' : 'Sama dengan umum';
+  const nothing = REL.official && REL.dataPending === false && !appPending;
+  return `<div class="card" style="padding:16px;margin-bottom:12px">
+      <div class="rel-row"><span>Versi umum sekarang</span><b class="ver-tag">${REL.official ? 'v' + esc(REL.official) : '…'}</b></div>
+      <div class="rel-row"><span>Versi dalam OSC Admin</span><b class="ver-tag new">v${esc(APP_VERSION)}</b></div>
+      <div class="rel-row"><span>Pautan, logo & pengumuman</span><b class="ver-tag ${REL.dataPending ? 'new' : ''}">${dataTxt}</b></div></div>
+    ${appPending ? `<div class="ann sys" style="margin-bottom:14px"><span class="ann-tag">${icon('rotate')} Apa yang baru v${esc(v)}</span>
+      <p style="margin:6px 0 0">${changeItems(items).map((x) => '• ' + esc(x)).join('<br>')}</p><small>${esc(fmtDate(d))}</small></div>
+    ${adminNotes ? `<div class="ann" style="margin-bottom:14px"><span class="ann-tag">${icon('lock')} Khas untuk admin (tidak diumumkan)</span>
+      <p style="margin:6px 0 0">${changeItems(adminNotes).map((x) => '• ' + esc(x)).join('<br>')}</p></div>` : ''}` : ''}
+    ${nothing || REL.done
+      ? `<div class="note">${icon('check')} Semua sudah diterbitkan. App rasmi sama dengan OSC Admin.</div>`
+      : `<div class="note warn">Selepas diterbitkan, semua pengguna akan nampak ${appPending ? `versi ${esc(APP_VERSION)}${REL.dataPending ? ' serta pautan & pengumuman terkini' : ''}` : 'pautan & pengumuman terkini'} dalam ~1 minit.${appPending ? ' Pengumuman versi baru akan keluar di loceng 🔔.' : ''}</div>
+         <div id="rel-err" class="hidden"></div>
+         <button class="btn block" style="background:#f59e0b;color:#1f2937" data-act="release-publish" ${REL.official && REL.dataPending != null ? '' : 'disabled'}>${icon('upload')} Terbitkan ke umum</button>`}
+    <p class="foot-note">Butang hijau "Simpan Data" hanya menyimpan dalam OSC Admin. Tiada apa yang keluar kepada umum sehingga anda tekan <b>Terbitkan ke umum</b>.</p>`;
+}
+async function publishRelease(btn) {
+  if (A.dirty) return toast('Tekan Simpan Data dahulu, kemudian terbitkan.', 4000);
+  const appPending = REL.official !== APP_VERSION, dataPending = !!REL.dataPending;
+  if (!appPending && !dataPending) return toast('Tiada perubahan untuk diterbitkan.');
+  if (!confirm('Terbitkan semua perubahan OSC Admin kepada semua pengguna sekarang?')) return;
+  const r = S.config.repo, base = repoPath(r), tok = A.token;
+  await busy(btn, async () => {
+    errBox('rel-err', '');
+    try {
+      const ref = await gh(tok, `${base}/git/ref/heads/${encodeURIComponent(r.branch)}`);
+      const head = await gh(tok, `${base}/git/commits/${ref.object.sha}`);
+      const tree = await gh(tok, `${base}/git/trees/${head.tree.sha}?recursive=1`);
+      const blob = (path) => (tree.tree.find((x) => x.path === path && x.type === 'blob') || {}).sha;
+      const relSha = blob('preview/release.json');
+      if (!relSha) throw new Error('preview/release.json tidak dijumpai di GitHub.');
+      const rel = JSON.parse(b64ToText((await gh(tok, `${base}/git/blobs/${relSha}`)).content));
+      if (rel.version !== APP_VERSION) throw new Error(`Versi di GitHub (${rel.version}) berbeza dengan app ini (${APP_VERSION}). Tutup dan buka semula OSC Admin.`);
+      const entries = appPending ? rel.files.map(([src, dest]) => {
+        if (!RELEASE_TARGETS.includes(dest)) throw new Error('Fail tidak dibenarkan: ' + dest);
+        const sha = blob(src);
+        if (!sha) throw new Error('Fail tidak dijumpai: ' + src);
+        return { path: dest, mode: '100644', type: 'blob', sha };
+      }) : [];
+      const draftSha = blob(DRAFT_PATH);
+      if (draftSha && draftSha !== blob(DATA_PATH)) entries.push({ path: DATA_PATH, mode: '100644', type: 'blob', sha: draftSha });
+      if (!entries.length) throw new Error('Tiada perubahan untuk diterbitkan.');
+      const newTree = await gh(tok, `${base}/git/trees`, { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree: entries }) });
+      const commit = await gh(tok, `${base}/git/commits`, { method: 'POST', body: JSON.stringify({
+        message: appPending ? `Terbit versi ${APP_VERSION} ke umum (dari OSC Admin)` : 'Terbit pautan & pengumuman ke umum (dari OSC Admin)',
+        tree: newTree.sha, parents: [ref.object.sha] }) });
+      await gh(tok, `${base}/git/refs/heads/${encodeURIComponent(r.branch)}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
+      REL.done = true; REL.official = APP_VERSION; REL.dataPending = false;
+      renderAdmin();
+      toast('✅ Diterbitkan! Pengguna akan nampak dalam ~1 minit.', 5000);
+    } catch (err) {
+      errBox('rel-err', err.message || String(err));
+    }
+  });
+}
+
+/* --- Sejarah: every change made to the site, from the GitHub commit list --- */
+const HIST = { list: null, loading: false, err: '' };
+function commitWho(msg) {
+  if (/^Kemas kini One Stop Center \(/.test(msg)) return ['Admin', 'Simpan Data'];
+  if (/^Terbit /.test(msg)) return ['Admin', 'Terbit'];
+  if (/^(Setup admin|Tukar password|Tukar token)/i.test(msg)) return ['Admin', 'Keselamatan'];
+  return ['AI', 'Claude'];
+}
+async function loadHistory(force) {
+  if ((HIST.list && !force) || HIST.loading) return;
+  HIST.loading = true; HIST.err = '';
+  if (force) renderAdmin();
+  try {
+    const r = S.config.repo;
+    HIST.list = await gh(A.token, `${repoPath(r)}/commits?sha=${encodeURIComponent(r.branch)}&per_page=30`);
+  } catch (err) { HIST.err = err.message || String(err); }
+  HIST.loading = false;
+  if (A.tab === 'history') renderAdmin();
+}
+function adminHistory() {
+  const head = `<div class="rel-row" style="margin-bottom:8px"><span>30 perubahan terkini</span>
+    <button class="btn ghost sm" data-act="history-refresh">${icon('rotate')} Muat semula</button></div>`;
+  if (HIST.err) return head + `<div class="note warn">${esc(HIST.err)}</div>`;
+  if (!HIST.list || HIST.loading) return head + `<div class="note">${icon('clock')} Memuatkan sejarah…</div>`;
+  const fmt = (iso) => new Date(iso).toLocaleString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return head + `<div class="list hist">${HIST.list.map((c) => {
+    const msg = String(c.commit.message || '').split('\n')[0];
+    const [who, what] = commitWho(msg);
+    return `<a class="row hist-row" href="${esc(c.html_url)}" target="_blank" rel="noopener">
+      <span class="hist-who ${who === 'AI' ? 'ai' : ''}">${who === 'AI' ? '✨ AI' : '👤 Admin'}</span>
+      <span class="row-txt"><b>${esc(msg)}</b><span>${esc(fmt(c.commit.author.date))} • ${esc(what)}</span></span></a>`;
+  }).join('')}</div>`;
+}
+
 function adminLinks() {
   const L = A.draft.links;
   return `<button class="btn block" data-act="link-edit" style="margin-bottom:14px">${icon('plus')} Tambah Pautan Baru</button>
@@ -892,7 +1074,7 @@ function bindSecurityForms() {
       const p1 = $('#np1').value;
       if (p1.length < 8) return errBox('pw-err', 'Password mesti sekurang-kurangnya 8 aksara.');
       if (p1 !== $('#np2').value) return errBox('pw-err', 'Password tidak sama.');
-      try { await saveVault(A.token, p1, 'Tukar password admin'); A.password = p1; e.target.reset(); toast('Password berjaya ditukar.'); }
+      try { await saveVault(A.token, p1, 'Tukar password admin'); A.password = p1; if (PREVIEW) localStorage.setItem(KEY_PW, p1); e.target.reset(); toast('Password berjaya ditukar.'); }
       catch (err) { errBox('pw-err', err.message); }
     });
   });
@@ -984,7 +1166,7 @@ function showLinkEditor(id) {
     <div style="display:flex;gap:10px;margin-top:8px">
       ${existing ? `<button type="button" class="btn danger" data-act="link-del" data-id="${esc(l.id)}">${icon('trash')}</button>` : ''}
       <button class="btn block" type="submit">${icon('check')} ${existing ? 'Kemas kini' : 'Tambah'}</button></div>
-    <p class="foot-note">Perubahan hanya diterbitkan selepas anda tekan <b>Simpan & Terbit</b>.</p></form>`, { full: true, back: true });
+    <p class="foot-note">${PREVIEW ? 'Perubahan disimpan dalam OSC Admin dahulu (<b>Simpan Data</b>), dan hanya keluar kepada umum selepas <b>Terbitkan ke umum</b>.' : 'Perubahan hanya diterbitkan selepas anda tekan <b>Simpan Data</b>.'}</p></form>`, { full: true, back: true });
   bindLogoUpload(l);
   $('#link-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -1029,13 +1211,15 @@ async function publish(btn) {
   await busy(btn, async () => {
     try {
       const text = JSON.stringify(A.draft, null, 2) + '\n';
-      A.sha = await ghPutFile(A.token, S.config.repo, DATA_PATH, text, A.sha, `Kemas kini One Stop Center (${new Date().toLocaleString('ms-MY')})`);
+      A.sha = await ghPutFile(A.token, S.config.repo, EDIT_PATH, text, A.sha, `Kemas kini One Stop Center (${PREVIEW ? 'draf, ' : ''}${new Date().toLocaleString('ms-MY')})`);
       S.data = normalize(clone(A.draft));
       save('osc.cache', S.data);
       A.dirty = false;
+      if (PREVIEW) REL.dataPending = true;
       renderAdmin();
       render();
-      toast('✅ Disimpan! Semua pengguna akan nampak dalam ~1 minit.', 4000);
+      toast(PREVIEW ? '✅ Disimpan dalam OSC Admin. Belum keluar kepada umum: tekan Terbitkan ke umum (tab Versi App).'
+        : '✅ Disimpan! Semua pengguna akan nampak dalam ~1 minit.', 5000);
     } catch (err) {
       toast(err.message, 6000);
       if (err.status === 409 || err.status === 422) {
@@ -1048,7 +1232,9 @@ async function publish(btn) {
 }
 function adminLogout() {
   if (A.dirty && !confirm('Ada perubahan belum disimpan. Keluar juga?')) return;
-  Object.assign(A, { token: null, password: null, draft: null, sha: null, dirty: false, tab: 'links' });
+  if (PREVIEW && localStorage.getItem(KEY_PW) && !confirm('Keluar? Password perlu dimasukkan semula selepas ini.')) return;
+  localStorage.removeItem(KEY_PW);
+  Object.assign(A, { token: null, password: null, draft: null, sha: null, dirty: false, tab: PREVIEW ? 'release' : 'links' });
   closeSheet('admin');
   toast('Anda telah log keluar.');
 }
@@ -1082,7 +1268,7 @@ const ACTIONS = {
   install: showInstall,
   'gate-install': gateInstall,
   'gate-later': () => closeGate(),
-  'gate-done': () => { save('osc.installed', true); closeGate(false); },
+  'gate-done': () => { save(KEY_INSTALLED, true); closeGate(false); },
   'gate-copy': async () => {
     try { await navigator.clipboard.writeText(location.href.split('#')[0]); toast(t('linkCopied')); }
     catch { prompt(t('copyLink'), location.href.split('#')[0]); }
@@ -1115,6 +1301,10 @@ const ACTIONS = {
     a.splice(i, 1); markDirty(); renderAdmin();
   },
   publish: (el) => publish(el),
+  'release-publish': (el) => publishRelease(el),
+  'open-release': () => { A.tab = 'release'; showAdmin(); },
+  'history-refresh': () => loadHistory(true),
+  'ask-ai': () => window.open(AI_URL, '_blank', 'noopener'),
   'admin-logout': adminLogout
 };
 document.addEventListener('click', (e) => {
@@ -1135,7 +1325,7 @@ document.addEventListener('input', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && $('#sheets').children.length) {
     const top = $('#sheets').lastElementChild;
-    if (top.dataset.sheet === 'admin') adminLogout(); else closeSheet(top.dataset.sheet);
+    if (top.dataset.sheet === 'admin' && !PREVIEW) adminLogout(); else closeSheet(top.dataset.sheet);
   }
 });
 window.addEventListener('beforeunload', (e) => { if (A.dirty) { e.preventDefault(); e.returnValue = ''; } });
@@ -1143,7 +1333,7 @@ let fitTimer;
 window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitHome, 120); });
 document.fonts?.ready.then(fitHome);
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; gateReady(); });
-window.addEventListener('appinstalled', () => { save('osc.installed', true); S.installEvt = null; closeGate(false); });
+window.addEventListener('appinstalled', () => { save(KEY_INSTALLED, true); S.installEvt = null; closeGate(false); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (S.prefs.theme === 'system') applyPrefs(); });
 
 /* ---------------- Splash & start ---------------- */
@@ -1177,16 +1367,36 @@ function runSplash(ready, onDone) {
   }, 40);
 }
 
+/* ---------------- Preview (admin only) ----------------
+   The OSC Admin page (onestopcenter.admin.sekolahtinta.my) sets window.OSC_PREVIEW = true and
+   <base href="https://onestopcenter.sekolahtinta.my/">, loading preview/app.js from this repo,
+   so the preview shares the real data (data/links.json) with the official site. */
+function previewBanner() {
+  const b = document.createElement('button');
+  b.className = 'pv-banner';
+  b.dataset.act = 'open-release';
+  b.textContent = `PREVIEW v${APP_VERSION} • TEKAN UNTUK TERBIT`;
+  document.body.appendChild(b);
+  const ai = document.createElement('button');
+  ai.className = 'ai-fab';
+  ai.dataset.act = 'ask-ai';
+  ai.setAttribute('aria-label', 'Tanya AI');
+  ai.innerHTML = `${icon('sparkle')}<span>AI</span>`;
+  document.body.appendChild(ai);
+}
 (async function start() {
   applyPrefs();
+  if (PREVIEW) previewBanner();
   const hashTab = location.hash.slice(1);
   if (['websites', 'favorites', 'settings'].includes(hashTab)) S.tab = hashTab;
   const cached = load('osc.cache', null);
   if (cached) S.data = normalize(cached);
   S.installEvt = window.__bip || null; // captured early in index.html
   const lastVer = load('osc.ver', null);
-  if (lastVer && lastVer !== APP_VERSION) setTimeout(() => toast(`✨ ${t('updatedTo')} ${APP_VERSION}`, 3500), 3200);
-  save('osc.ver', APP_VERSION);
+  if (!PREVIEW) {
+    if (lastVer && lastVer !== APP_VERSION) setTimeout(() => toast(`✨ ${t('updatedTo')} ${APP_VERSION}`, 3500), 3200);
+    save('osc.ver', APP_VERSION);
+  }
   let loaded = false;
   runSplash(() => loaded, () => maybeShowInstall());
   render();
@@ -1194,5 +1404,10 @@ function runSplash(ready, onDone) {
   loaded = true;
   render();
   loadConfig();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    // OSC Admin (served from the separate osc-admin repo) has its own small service worker,
+    // which Chrome needs to offer "Install app". Its path is set in the admin index.html.
+    if (PREVIEW) { if (window.OSC_SW) navigator.serviceWorker.register(window.OSC_SW).catch(() => {}); }
+    else navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();
