@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms" data-theme="light" data-accent="blue">
+<html lang="en" data-theme="light" data-accent="blue">
 <head>
   <meta charset="utf-8">
   <base href="https://onestopcenter.sekolahtinta.my/">
@@ -18,8 +18,8 @@
   <link rel="apple-touch-icon" href="https://onestopcenter.admin.sekolahtinta.my/icons/icon-admin-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,700&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="preview/styles.css?v=1.8-87dc6507">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="preview/styles.css?v=1.8-b38a7901">
   <script>
     // Catch the browser's install offer as early as possible
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; });
@@ -29,6 +29,9 @@
       var th = p.theme === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : (p.theme || 'light');
       document.documentElement.dataset.theme = th;
       document.documentElement.dataset.accent = p.accent || 'blue';
+      var lg = p.lang || 'en';
+      document.documentElement.lang = lg;
+      document.documentElement.dir = lg === 'ar' ? 'rtl' : 'ltr';
     } catch (e) {}
   </script>
 </head>
@@ -64,6 +67,6 @@
   <div id="sheets"></div>
   <div id="toast" role="status" aria-live="polite"></div>
 
-  <script src="preview/app.js?v=1.8-87dc6507"></script>
+  <script src="preview/app.js?v=1.8-b38a7901"></script>
 </body>
 </html>
