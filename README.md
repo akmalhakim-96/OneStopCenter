@@ -60,7 +60,7 @@ Guna password yang kuat.
 ## Versi
 
 **Dua link:**
-- **Rasmi (semua pengguna):** `https://akmalhakim-96.github.io/OneStopCenter/`
+- **Rasmi (semua pengguna):** `https://onestopcenter.sekolahtinta.my/`
 - **OSC Admin (admin sahaja):** `https://akmalhakim-96.github.io/OSC-ADMIN/` (repo `OSC-ADMIN`, alamat berasingan supaya dua app boleh dipasang serentak)
 
 Preview guna data yang sama (`data/links.json`) tetapi menjalankan versi app yang baru. Ia dibina dengan

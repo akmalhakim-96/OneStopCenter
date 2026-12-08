@@ -26,12 +26,13 @@ const CHANGELOG = [
   ['1.8', '2026-12-07', [
     'Pengumuman automatik di loceng 🔔 setiap kali app dikemas kini',
     'Senarai "Apa yang baru" kini lebih jelas, satu poin bagi setiap perubahan',
-    'Menu Tetapan lebih ringkas'
+    'Menu Tetapan lebih ringkas',
+    'Alamat baru: onestopcenter.sekolahtinta.my'
   ], [
     'Butang "Tanya AI" dalam OSC Admin untuk minta perubahan terus kepada Claude',
     'Tab "Sejarah" dalam Panel Admin: senarai semua perubahan yang pernah dibuat',
     'Butang "Terbitkan ke umum" dalam OSC Admin',
-    'OSC Admin kini di alamat sendiri (/OSC-ADMIN/), boleh dipasang bersama app rasmi',
+    'OSC Admin kini di alamat sendiri (onestopcenter.admin.sekolahtinta.my), boleh dipasang bersama app rasmi',
     'Menu Akses Admin dibuang dari app rasmi; semua urusan admin dalam OSC Admin',
     'OSC Admin ingat password di telefon ini: masukkan sekali sahaja'
   ]],
@@ -1341,8 +1342,8 @@ function runSplash(ready, onDone) {
 }
 
 /* ---------------- Preview (admin only) ----------------
-   The OSC Admin page (akmalhakim-96.github.io/OSC-ADMIN/) sets window.OSC_PREVIEW = true and
-   <base href="/OneStopCenter/">, loading preview/app.js from this repo,
+   The OSC Admin page (onestopcenter.admin.sekolahtinta.my) sets window.OSC_PREVIEW = true and
+   <base href="https://onestopcenter.sekolahtinta.my/">, loading preview/app.js from this repo,
    so the preview shares the real data (data/links.json) with the official site. */
 function previewBanner() {
   const b = document.createElement('button');

@@ -2,7 +2,7 @@
   "name": "OSC Admin (Preview)",
   "short_name": "OSC Admin",
   "description": "Preview admin One Stop Center: versi terbaru sebelum diterbitkan kepada umum.",
-  "id": "/OSC-ADMIN/",
+  "id": "/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -32,7 +32,7 @@
   "related_applications": [
     {
       "platform": "webapp",
-      "url": "https://akmalhakim-96.github.io/OSC-ADMIN/manifest.webmanifest"
+      "url": "https://onestopcenter.admin.sekolahtinta.my/manifest.webmanifest"
     }
   ],
   "prefer_related_applications": false
