@@ -15,7 +15,7 @@
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
    Elemen ke-3 = HANYA perkara yang pengguna nampak/guna (tiada apa-apa tentang admin).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
-const APP_VERSION = '1.9';
+const APP_VERSION = '2.0';
 const PREVIEW = !!window.OSC_PREVIEW;
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
    so every request is recorded in one place. Update this if the session changes. */
@@ -24,8 +24,10 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
-  ['1.9', '2026-12-08', [
+  ['2.0', '2026-12-08', [
     { en: 'New introduction video: meet One Stop Center (Settings → Introduction video)', ms: 'Video pengenalan baharu: kenali One Stop Center (Tetapan → Video pengenalan)', ar: 'فيديو تعريفي جديد بـ One Stop Center (الإعدادات ← فيديو تعريفي)' },
+  ]],
+  ['1.9', '2026-12-08', [
     { en: 'Now in English, with Bahasa Melayu and Arabic (Settings → Language)', ms: 'Kini dalam English, dengan pilihan Bahasa Melayu dan Arab (Tetapan → Bahasa)', ar: 'التطبيق الآن بالإنجليزية مع الملايوية والعربية (الإعدادات ← اللغة)' },
     { en: 'A smoother, more premium look with new animations', ms: 'Paparan lebih premium dengan animasi baru yang licin', ar: 'مظهر أكثر فخامة مع حركات انسيابية جديدة' }
   ]],
