@@ -23,11 +23,12 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
-  ['1.8', '2026-12-07', [
-    'Pengumuman automatik di loceng 🔔 setiap kali app dikemas kini',
-    'Senarai "Apa yang baru" kini lebih jelas, satu poin bagi setiap perubahan',
-    'Menu Tetapan lebih ringkas',
-    'Alamat baru: onestopcenter.sekolahtinta.my'
+  ['1.8', '2026-12-08', [
+    { en: 'Now in English, with Bahasa Melayu and Arabic (Settings → Language)', ms: 'Kini dalam English, dengan pilihan Bahasa Melayu dan Arab (Tetapan → Bahasa)', ar: 'التطبيق الآن بالإنجليزية مع الملايوية والعربية (الإعدادات ← اللغة)' },
+    { en: 'A smoother, more premium look with new animations', ms: 'Paparan lebih premium dengan animasi baru yang licin', ar: 'مظهر أكثر فخامة مع حركات انسيابية جديدة' },
+    { en: 'Automatic 🔔 announcement whenever the app is updated', ms: 'Pengumuman automatik di loceng 🔔 setiap kali app dikemas kini', ar: 'إعلان تلقائي 🔔 عند كل تحديث للتطبيق' },
+    { en: 'Simpler Settings menu', ms: 'Menu Tetapan lebih ringkas', ar: 'قائمة إعدادات أبسط' },
+    { en: 'New address: onestopcenter.sekolahtinta.my', ms: 'Alamat baru: onestopcenter.sekolahtinta.my', ar: 'العنوان الجديد: onestopcenter.sekolahtinta.my' }
   ], [
     'Butang "Tanya AI" dalam OSC Admin untuk minta perubahan terus kepada Claude',
     'Tab "Sejarah" dalam Panel Admin: senarai semua perubahan yang pernah dibuat',
@@ -37,14 +38,14 @@ const CHANGELOG = [
     'OSC Admin ingat password di telefon ini: masukkan sekali sahaja',
     'Semua perubahan (pautan, logo, pengumuman, info sekolah) disimpan sebagai draf dalam OSC Admin dan hanya keluar kepada umum selepas Terbitkan ke umum'
   ]],
-  ['1.7', '2026-12-07', 'Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru"'],
-  ['1.6', '2026-12-07', 'Muat naik logo sendiri untuk setiap pautan'],
-  ['1.5', '2026-12-07', 'Android: butang Pasang App terus keluar, tunggu Chrome sedia'],
-  ['1.4', '2026-12-07', 'Telefon sentiasa ambil versi terbaru (tiada cache lama)'],
-  ['1.3', '2026-12-07', 'Skrin "Pasang App" bila app belum dipasang'],
-  ['1.2', '2026-12-06', 'Splash screen baru, gaya biru diraja'],
-  ['1.1', '2026-12-06', 'Saiz lebih kecil, halaman Utama muat satu skrin, nama pautan penuh'],
-  ['1.0', '2026-12-04', 'Versi pertama: pautan, kegemaran, tetapan, Panel Admin']
+  ['1.7', '2026-12-07', { en: "Version number on the splash, Settings & About, plus a \"What's new\" list", ms: "Nombor versi di splash, Tetapan & About, serta senarai \"Apa yang baru\"", ar: "رقم الإصدار في شاشة البداية والإعدادات وحول، مع قائمة \"ما الجديد\"" }],
+  ['1.6', '2026-12-07', { en: "Upload your own logo for each link", ms: "Muat naik logo sendiri untuk setiap pautan", ar: "رفع شعار خاص لكل رابط" }],
+  ['1.5', '2026-12-07', { en: "Android: the Install App button appears as soon as Chrome is ready", ms: "Android: butang Pasang App terus keluar, tunggu Chrome sedia", ar: "أندرويد: يظهر زر التثبيت فور جاهزية Chrome" }],
+  ['1.4', '2026-12-07', { en: "Phones always get the latest version (no old cache)", ms: "Telefon sentiasa ambil versi terbaru (tiada cache lama)", ar: "الهواتف تحصل دائماً على أحدث إصدار" }],
+  ['1.3', '2026-12-07', { en: "\"Install App\" screen when the app is not installed yet", ms: "Skrin \"Pasang App\" bila app belum dipasang", ar: "شاشة \"تثبيت التطبيق\" عندما لا يكون مثبتاً" }],
+  ['1.2', '2026-12-06', { en: "New splash screen in royal blue", ms: "Splash screen baru, gaya biru diraja", ar: "شاشة بداية جديدة باللون الأزرق الملكي" }],
+  ['1.1', '2026-12-06', { en: "Smaller sizes, Home fits one screen, full link names", ms: "Saiz lebih kecil, halaman Utama muat satu skrin, nama pautan penuh", ar: "أحجام أصغر، الرئيسية في شاشة واحدة، أسماء الروابط كاملة" }],
+  ['1.0', '2026-12-04', { en: "First version: links, favorites, settings, Admin Panel", ms: "Versi pertama: pautan, kegemaran, tetapan, Panel Admin", ar: "الإصدار الأول: الروابط والمفضلة والإعدادات ولوحة المسؤول" }]
 ];
 
 /* ---------------- Icons (Lucide-style, 24x24 strokes) ---------------- */
@@ -150,7 +151,7 @@ const STR = {
     announcements: 'Announcements', noAnn: 'No announcements yet.',
     resetDone: 'Quick Access order restored', noLink: 'This link has not been set by the admin yet.',
     favAdded: 'Added to favorites', favRemoved: 'Removed from favorites',
-    contact: 'School office contact', faq: 'Frequently asked questions', officeHours: 'Office hours',
+    contact: 'School office contact', faq: 'Frequently asked questions', officeHours: 'Office hours', phone: 'Phone', email: 'Email',
     installHow: 'How to install',
     installAndroid: 'Android (Chrome): tap the ⋮ menu → "Add to Home screen" / "Install app".',
     installIos: 'iPhone (Safari): tap the Share button → "Add to Home Screen".',
@@ -187,7 +188,7 @@ const STR = {
     announcements: 'Pengumuman', noAnn: 'Tiada pengumuman buat masa ini.',
     resetDone: 'Susunan Akses Pantas dikembalikan', noLink: 'Pautan ini belum ditetapkan oleh admin.',
     favAdded: 'Ditambah ke kegemaran', favRemoved: 'Dibuang dari kegemaran',
-    contact: 'Hubungi pejabat sekolah', faq: 'Soalan lazim', officeHours: 'Waktu pejabat',
+    contact: 'Hubungi pejabat sekolah', faq: 'Soalan lazim', officeHours: 'Waktu pejabat', phone: 'Telefon', email: 'E-mel',
     installHow: 'Cara pasang',
     installAndroid: 'Android (Chrome): tekan menu ⋮ → "Add to Home screen" / "Install app".',
     installIos: 'iPhone (Safari): tekan butang Share → "Add to Home Screen".',
@@ -205,8 +206,47 @@ const STR = {
     copyLink: 'Salin link', linkCopied: 'Link disalin. Paste di Chrome atau Safari.',
     whatsNew: 'Apa yang baru', updatedTo: 'Dikemas kini ke versi', verAnnTitle: 'One Stop Center kini versi', appUpdate: 'Kemas kini app', newLabel: 'BARU',
     close: 'Tutup'
+  },
+  ar: {
+    home: 'الرئيسية', websites: 'المواقع', favorites: 'المفضلة', settings: 'الإعدادات',
+    searchPh: 'ابحث في مواقع المدرسة والنماذج والبوابات…', quick: 'وصول سريع', viewAll: 'عرض الكل', featured: 'مميز',
+    arrange: 'ترتيب', done: 'تم', results: 'النتائج', noResults: 'لا توجد نتائج', noResultsSub: 'جرّب كلمة بحث أخرى.',
+    allWebsites: 'جميع مواقع المدرسة والنماذج والبوابات', all: 'الكل',
+    favEmpty: 'لا توجد مفضلة بعد', favEmptySub: 'اضغط على النجمة ☆ في أي موقع لحفظه هنا.', favSub: 'المواقع التي حفظتها',
+    customize: 'خصّص تجربتك', prefs: 'التفضيلات', info: 'معلومات', administrator: 'المسؤول',
+    appearance: 'المظهر', appearanceSub: 'الوضع الفاتح/الداكن ولون السمة',
+    notifications: 'الإشعارات', notificationsSub: 'إدارة تنبيهات الجهاز',
+    language: 'اللغة', resetOrder: 'إعادة ترتيب الوصول السريع', resetOrderSub: 'استعادة الترتيب الافتراضي للمدرسة.',
+    help: 'المساعدة والدعم', helpSub: 'الأسئلة الشائعة والتواصل مع مكتب المدرسة', about: 'حول One Stop Center', aboutSub: 'بوابة دليل One Stop Center',
+    install: 'تثبيت التطبيق', installSub: 'أضِفه إلى الشاشة الرئيسية لهاتفك',
+    admin: 'دخول المسؤول', adminSub: 'تسجيل دخول الإدارة لمسؤولي المدرسة',
+    theme: 'السمة', light: 'فاتح', dark: 'داكن', system: 'تلقائي', accent: 'لون السمة',
+    showBadge: 'إظهار علامة الإعلانات', showBadgeSub: 'إظهار نقطة على الجرس عند وجود إعلان جديد',
+    announcements: 'الإعلانات', noAnn: 'لا توجد إعلانات حالياً.',
+    resetDone: 'تمت استعادة ترتيب الوصول السريع', noLink: 'لم يقم المسؤول بتعيين هذا الرابط بعد.',
+    favAdded: 'أُضيف إلى المفضلة', favRemoved: 'أُزيل من المفضلة',
+    contact: 'التواصل مع مكتب المدرسة', faq: 'الأسئلة الشائعة', officeHours: 'ساعات العمل', phone: 'الهاتف', email: 'البريد الإلكتروني',
+    installHow: 'طريقة التثبيت',
+    installAndroid: 'أندرويد (Chrome): اضغط على القائمة ⋮ ← "Install app".',
+    installIos: 'آيفون (Safari): اضغط زر المشاركة ← "Add to Home Screen".',
+    version: 'الإصدار', aboutText: 'يجمع One Stop Center جميع المواقع والنماذج والبوابات الرسمية لمدرسة تينتا في مكان واحد، ليجد المعلمون والطلاب وأولياء الأمور ما يحتاجونه بسرعة.',
+    installTitle: 'تثبيت One Stop Center', installTitleAdmin: 'تثبيت OSC Admin (معاينة)', installNow: 'تثبيت التطبيق', continueWeb: 'المتابعة إلى الموقع',
+    alreadyInstalled: 'لقد قمت بالتثبيت', installed: 'تم التثبيت! افتحه من الشاشة الرئيسية.',
+    benefit1: 'افتحه مباشرة من الشاشة الرئيسية لهاتفك', benefit2: 'أسرع، بشاشة كاملة مثل أي تطبيق', benefit3: 'يعمل حتى مع اتصال ضعيف',
+    iosStep1: 'في Safari، اضغط زر المشاركة {share} في الأسفل.', iosOther1: 'اضغط زر المشاركة {share} (أعلى أو أسفل المتصفح).',
+    iosStep2: 'مرّر واختر <b>"Add to Home Screen"</b>.', iosStep3: 'اضغط <b>"Add"</b> في الأعلى.',
+    andStep1: 'اضغط القائمة <b>⋮</b> أعلى المتصفح.', andStep2: 'اختر <b>"Install app"</b>. (وليس "Add to Home screen"، فهو مجرد اختصار.)', andStep3: 'اضغط <b>"Install"</b> للتأكيد.',
+    inapp1: 'هذه الصفحة مفتوحة داخل تطبيق آخر (مثل واتساب).', inapp2: 'اضغط <b>⋮</b> واختر <b>"Open in Chrome"</b> (آيفون: <b>"Open in Safari"</b>)، أو انسخ الرابط أدناه.', inapp3: 'ثم اتبع خطوات التثبيت في ذلك المتصفح.',
+    deskStep1: 'انقر أيقونة التثبيت في شريط العنوان أو قائمة المتصفح.', deskStep2: 'اختر <b>"Install One Stop Center"</b>.',
+    preparing: 'جارٍ التحضير…', preparingSub: 'يقوم Chrome بتجهيز التطبيق. المس الشاشة وانتظر قليلاً، وسيتحول الزر إلى "تثبيت التطبيق".',
+    readySub: 'جاهز! اضغط الزر أعلاه للتثبيت.', slowSub: 'لم يجهز بعد؟ استخدم الخطوات اليدوية أدناه.', notReady: 'لم يجهز بعد. يرجى الانتظار بضع ثوانٍ.',
+    copyLink: 'نسخ الرابط', linkCopied: 'تم نسخ الرابط. الصقه في Chrome أو Safari.',
+    whatsNew: 'ما الجديد', updatedTo: 'تم التحديث إلى الإصدار', verAnnTitle: 'One Stop Center الإصدار', appUpdate: 'تحديث التطبيق', newLabel: 'جديد',
+    close: 'إغلاق'
   }
 };
+const LANGS = { en: 'English', ms: 'Bahasa Melayu', ar: 'العربية' };
+const LOCALE = { en: 'en-GB', ms: 'ms-MY', ar: 'ar-u-nu-latn' };
 const t = (k) => (STR[S.prefs.lang] || STR.en)[k] || STR.en[k] || k;
 
 const FAQ = {
@@ -221,6 +261,12 @@ const FAQ = {
     ['Ada pautan salah atau tidak berfungsi. Siapa perlu saya maklumkan?', 'Sila hubungi pejabat sekolah atau admin One Stop Center. Admin boleh membetulkan pautan terus dari app.'],
     ['Boleh saya ubah susunan Akses Pantas?', 'Boleh. Di halaman Utama tekan "Susun" di sebelah Akses Pantas. Susunan disimpan di peranti anda sahaja. Guna "Set Semula Susunan" di Tetapan untuk kembalikan.'],
     ['Adakah kegemaran saya dikongsi dengan orang lain?', 'Tidak. Kegemaran, tema dan bahasa hanya disimpan di peranti anda sendiri.']
+  ],
+  ar: [
+    ['كيف أضيف هذا التطبيق إلى هاتفي؟', 'افتح الإعدادات ← تثبيت التطبيق واتبع الخطوات. سيظهر على الشاشة الرئيسية مثل أي تطبيق.'],
+    ['هناك رابط خاطئ أو لا يعمل. لمن أبلّغ؟', 'يرجى التواصل مع مكتب المدرسة أو مسؤول One Stop Center، ويمكن للمسؤول إصلاح الروابط مباشرة.'],
+    ['هل يمكنني تغيير ترتيب الوصول السريع؟', 'نعم. في الصفحة الرئيسية اضغط "ترتيب" بجانب الوصول السريع. يُحفظ الترتيب على جهازك فقط، ويمكن استعادته من الإعدادات.'],
+    ['هل تتم مشاركة المفضلة مع الآخرين؟', 'لا. المفضلة والسمة واللغة تُحفظ على جهازك فقط.']
   ]
 };
 
@@ -236,7 +282,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 function fmtDate(d) {
   if (!d) return '';
   const dt = new Date(d + 'T00:00:00');
-  return isNaN(dt) ? d : dt.toLocaleDateString(S.prefs.lang === 'ms' ? 'ms-MY' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return isNaN(dt) ? d : dt.toLocaleDateString(LOCALE[S.prefs.lang] || 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 let toastTimer;
 function toast(msg, ms = 2600) {
@@ -251,7 +297,7 @@ function toast(msg, ms = 2600) {
 const S = {
   data: { school: {}, announcements: [], links: [] },
   tab: 'home', query: '', wQuery: '', cat: 'ALL', arranging: false,
-  prefs: Object.assign({ theme: 'light', accent: 'blue', lang: 'ms', badge: true }, load('osc.prefs', {})),
+  prefs: Object.assign({ theme: 'light', accent: 'blue', lang: 'en', badge: true }, load('osc.prefs', {})),
   favs: load('osc.favs', []),
   order: load('osc.order', null),
   seenAnn: load('osc.seenAnn', ''),
@@ -265,7 +311,9 @@ function applyPrefs() {
   const th = S.prefs.theme === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : S.prefs.theme;
   root.dataset.theme = th;
   root.dataset.accent = S.prefs.accent;
-  root.lang = S.prefs.lang === 'ms' ? 'ms' : 'en';
+  if (!STR[S.prefs.lang]) S.prefs.lang = 'en';
+  root.lang = S.prefs.lang;
+  root.dir = S.prefs.lang === 'ar' ? 'rtl' : 'ltr'; // Arabic reads right-to-left
   $('meta[name="theme-color"]').setAttribute('content', ACCENTS[S.prefs.accent] || ACCENTS.blue);
   save('osc.prefs', S.prefs);
 }
@@ -318,7 +366,8 @@ function matches(l, q) {
   return [l.title, l.description, l.category, l.url].some((v) => String(v || '').toLowerCase().includes(q));
 }
 const categories = () => [...new Set(S.data.links.map((l) => l.category).filter(Boolean))];
-const changeItems = (c) => (Array.isArray(c) ? c : [c]);
+/* A changelog item is plain text (Malay) or { en, ms, ar } for the user's language. */
+const changeItems = (c) => (Array.isArray(c) ? c : [c]).map((x) => (x && typeof x === 'object' ? x[S.prefs.lang] || x.en || x.ms : x));
 /* The newest version is announced automatically, together with what's new. */
 function versionAnnouncement() {
   const [v, d, items] = CHANGELOG[0];
@@ -448,7 +497,7 @@ function viewSettings() {
     <div class="grp-label">${t('prefs')}</div><div class="card">
       ${settingsItem('appearance', 'palette', 'amber', t('appearance'), t('appearanceSub'))}
       ${settingsItem('notif', 'bell', 'blue', t('notifications'), t('notificationsSub'))}
-      ${settingsItem('lang', 'globe', 'green', t('language'), S.prefs.lang === 'ms' ? 'Bahasa Melayu' : 'English')}
+      ${settingsItem('lang', 'globe', 'green', t('language'), LANGS[S.prefs.lang] || 'English')}
       ${settingsItem('reset-order', 'rotate', 'slate', t('resetOrder'), t('resetOrderSub'))}
       ${standalone ? '' : settingsItem('install', 'download', 'teal', t('install'), t('installSub'))}
     </div>
@@ -476,10 +525,30 @@ function render() {
   $('#nav').innerHTML = navHtml();
   fitHome();
 }
+/* Motion: replay the "content rises in" animation when a page is opened. */
+let enterTimer;
+function animateView() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  ['#view', '#hdr'].forEach((s) => { const el = $(s); el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); });
+  clearTimeout(enterTimer);
+  enterTimer = setTimeout(() => ['#view', '#hdr'].forEach((s) => $(s).classList.remove('enter')), 1400);
+}
+/* Motion: ripple from the finger on buttons and cards. */
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('.btn, .qcard, .feat, .row-main, .item, .chip, .seg button, .lang-opt');
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = el.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2.2;
+  const rip = document.createElement('span');
+  rip.className = 'rip';
+  rip.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+  el.appendChild(rip);
+  setTimeout(() => rip.remove(), 700);
+}, { passive: true });
 function setTab(tab) {
   S.tab = tab;
   S.arranging = false;
   render();
+  animateView();
   window.scrollTo(0, 0);
   history.replaceState(null, '', location.pathname + (tab === 'home' ? '' : '#' + tab));
 }
@@ -520,9 +589,9 @@ function showNotif() {
   $('#pref-badge').addEventListener('change', (e) => { S.prefs.badge = e.target.checked; applyPrefs(); render(); });
 }
 function showLang() {
-  openSheet('lang', t('language'), `<div class="seg">
-    <button class="${S.prefs.lang === 'ms' ? 'on' : ''}" data-act="set-lang" data-v="ms">Bahasa Melayu</button>
-    <button class="${S.prefs.lang === 'en' ? 'on' : ''}" data-act="set-lang" data-v="en">English</button></div>`);
+  openSheet('lang', t('language'), `<div class="lang-list">${Object.entries(LANGS).map(([k, name]) =>
+    `<button class="lang-opt ${S.prefs.lang === k ? 'on' : ''}" data-act="set-lang" data-v="${k}" lang="${k}">
+      <span>${name}</span>${S.prefs.lang === k ? icon('check') : ''}</button>`).join('')}</div>`);
 }
 function showAnnouncements() {
   const a = allAnnouncements();
@@ -537,8 +606,8 @@ function showAnnouncements() {
 function showHelp() {
   const sc = school();
   const contact = [
-    sc.phone && `<a class="item c-green" href="tel:${esc(sc.phone.replace(/\s/g, ''))}"><span class="item-ic">${icon('phone')}</span><span class="item-txt"><b>${esc(sc.phone)}</b><span>Telefon</span></span>${icon('right')}</a>`,
-    sc.email && `<a class="item c-blue" href="mailto:${esc(sc.email)}"><span class="item-ic">${icon('mail')}</span><span class="item-txt"><b>${esc(sc.email)}</b><span>Email</span></span>${icon('right')}</a>`,
+    sc.phone && `<a class="item c-green" href="tel:${esc(sc.phone.replace(/\s/g, ''))}"><span class="item-ic">${icon('phone')}</span><span class="item-txt"><b>${esc(sc.phone)}</b><span>${t('phone')}</span></span>${icon('right')}</a>`,
+    sc.email && `<a class="item c-blue" href="mailto:${esc(sc.email)}"><span class="item-ic">${icon('mail')}</span><span class="item-txt"><b>${esc(sc.email)}</b><span>${t('email')}</span></span>${icon('right')}</a>`,
     sc.address && `<div class="item c-rose"><span class="item-ic">${icon('home')}</span><span class="item-txt"><b>${esc(sc.name)}</b><span>${esc(sc.address)}</span></span></div>`,
     sc.officeHours && `<div class="item c-amber"><span class="item-ic">${icon('calendar')}</span><span class="item-txt"><b>${t('officeHours')}</b><span>${esc(sc.officeHours)}</span></span></div>`
   ].filter(Boolean).join('');
@@ -1250,6 +1319,7 @@ const ACTIONS = {
     save('osc.favs', S.favs);
     toast(i >= 0 ? t('favRemoved') : t('favAdded'), 1500);
     render();
+    if (i < 0) $(`[data-act="fav"][data-id="${CSS.escape(id)}"]`)?.classList.add('pop');
   },
   cat: (el) => { S.cat = el.dataset.cat; render(); },
   arrange: () => { S.arranging = !S.arranging; $('#home-body').innerHTML = homeBody(); fitHome(); },
@@ -1280,7 +1350,7 @@ const ACTIONS = {
   'close-sheet': (el) => closeSheet(el.dataset.id),
   'set-theme': (el) => { S.prefs.theme = el.dataset.v; applyPrefs(); showAppearance.refresh(); },
   'set-accent': (el) => { S.prefs.accent = el.value; applyPrefs(); render(); },
-  'set-lang': (el) => { S.prefs.lang = el.dataset.v; applyPrefs(); closeSheet('lang'); render(); },
+  'set-lang': (el) => { S.prefs.lang = el.dataset.v; applyPrefs(); closeSheet('lang'); render(); animateView(); },
   'admin-tab': (el) => { A.tab = el.dataset.tab; renderAdmin(); },
   'link-edit': (el) => showLinkEditor(el.dataset.id),
   'link-move': (el) => {
@@ -1398,7 +1468,7 @@ function previewBanner() {
     save('osc.ver', APP_VERSION);
   }
   let loaded = false;
-  runSplash(() => loaded, () => maybeShowInstall());
+  runSplash(() => loaded, () => { animateView(); maybeShowInstall(); });
   render();
   await loadData();
   loaded = true;
