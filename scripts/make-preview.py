@@ -6,9 +6,10 @@ Two outputs:
                     _release/ (what the "Terbitkan ke umum" button copies to the official site).
                     preview/index.html only redirects to the OSC Admin site.
   preview/_admin/   the OSC Admin site itself. Copy its contents to the akmalhakim-96/osc-admin repo
-                    (served at https://akmalhakim-96.github.io/osc-admin/). It is a separate path so
+                    (served at https://onestopcenter.admin.sekolahtinta.my/). It is a separate path so
                     Android lets the official app and OSC Admin be installed side by side.
-                    It uses <base href="/OneStopCenter/"> so it reads the same data and runs
+                    It uses <base href="https://onestopcenter.sekolahtinta.my/"> (absolute URLs, because
+                    <base> also applies to them, so the manifest and service worker use ADMIN_SITE) so it reads the same data and runs
                     preview/app.js from this repo.
 
 Usage:  python3 scripts/make-preview.py
@@ -22,16 +23,16 @@ import shutil
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "preview"
 ADMIN = OUT / "_admin"
-OFFICIAL_PATH = "/OneStopCenter/"
-ADMIN_PATH = "/OSC-ADMIN/"
-ADMIN_SITE = "https://akmalhakim-96.github.io" + ADMIN_PATH
+# Custom domains (set in each repo: Settings -> Pages -> Custom domain, saved as the CNAME file)
+OFFICIAL_SITE = "https://onestopcenter.sekolahtinta.my/"        # repo OneStopCenter
+ADMIN_SITE = "https://onestopcenter.admin.sekolahtinta.my/"     # repo OSC-ADMIN
 ICONS = ["icon-admin-180.png", "icon-admin-192.png", "icon-admin-512.png", "icon-admin-maskable-512.png"]
-# Paths in a manifest are relative to the manifest file (osc-admin/).
+# Paths in a manifest are relative to the manifest file.
 MANIFEST = {
     "name": "OSC Admin (Preview)",
     "short_name": "OSC Admin",
     "description": "Preview admin One Stop Center: versi terbaru sebelum diterbitkan kepada umum.",
-    "id": ADMIN_PATH,
+    "id": "/",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
@@ -87,17 +88,17 @@ def main():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     head_extra = (
         '<meta charset="utf-8">\n'
-        f'  <base href="{OFFICIAL_PATH}">\n'
+        f'  <base href="{OFFICIAL_SITE}">\n'
         '  <meta name="robots" content="noindex, nofollow">\n'
-        f"  <script>window.OSC_PREVIEW = true; window.OSC_SW = '{ADMIN_PATH}sw.js';</script>"
+        f"  <script>window.OSC_PREVIEW = true; window.OSC_SW = '{ADMIN_SITE}sw.js';</script>"
     )
     html, n = re.subn(r'<meta charset="utf-8">', head_extra, html, count=1)
     assert n == 1, "charset meta not found"
     html = re.sub(r"<title>(.*?)</title>", r"<title>OSC Admin – \1</title>", html, count=1)
     # OSC Admin is its own installable app, with an ADMIN icon
-    html, m = re.subn(r'<link rel="manifest" href="[^"]*">', f'<link rel="manifest" href="{ADMIN_PATH}manifest.webmanifest">', html, count=1)
+    html, m = re.subn(r'<link rel="manifest" href="[^"]*">', f'<link rel="manifest" href="{ADMIN_SITE}manifest.webmanifest">', html, count=1)
     assert m == 1, "manifest link not found"
-    html = html.replace('href="assets/apple-touch-icon.png"', f'href="{ADMIN_PATH}icons/icon-admin-180.png"')
+    html = html.replace('href="assets/apple-touch-icon.png"', f'href="{ADMIN_SITE}icons/icon-admin-180.png"')
     html = html.replace('content="One Stop Center">', 'content="OSC Admin">')  # iOS home-screen name
     html, a = re.subn(r'href="styles\.css', 'href="preview/styles.css', html, count=1)
     html, b = re.subn(r'src="app\.js', 'src="preview/app.js', html, count=1)
