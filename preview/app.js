@@ -25,6 +25,8 @@ const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
   ['2.0', '2026-12-08', [
+    { en: 'Quick Access now follows your exact order (Arrange), including wide cards', ms: 'Akses Pantas kini ikut susunan anda sepenuhnya (Susun), termasuk kad lebar', ar: 'الوصول السريع يتبع ترتيبك تمامًا (ترتيب)، بما في ذلك البطاقات العريضة' },
+    { en: 'Feels like a real app: no accidental zooming, and the Home page stays still', ms: 'Rasa macam app sebenar: tidak ter-zoom, dan halaman Utama kekal tetap', ar: 'إحساس تطبيق حقيقي: لا تكبير عرضي، والصفحة الرئيسية ثابتة' },
     { en: 'New introduction video: meet One Stop Center (Settings → Introduction video)', ms: 'Video pengenalan baharu: kenali One Stop Center (Tetapan → Video pengenalan)', ar: 'فيديو تعريفي جديد بـ One Stop Center (الإعدادات ← فيديو تعريفي)' },
   ]],
   ['1.9', '2026-12-08', [
@@ -405,10 +407,11 @@ function bigCard(l) {
     <div class="qcard-top"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span><span class="qgo">${icon('right')}</span></div>
     <h3>${esc(l.title)}</h3><p>${esc(l.description)}</p><span class="qcat">${esc(l.category)}</span></a>`;
 }
-function featCard(l) {
+function featCard(l, tag = true) {
   return `<a class="feat c-${esc(l.color)}" ${linkAttrs(l)}>
+    ${l.main ? `<span class="main-badge">${icon('home')}MAIN</span>` : ''}
     <span class="feat-icon${iconCls(l)}">${linkIcon(l)}</span>
-    <span class="feat-body"><h3>${esc(l.title)} <span class="tag">${t('featured')}</span></h3><p>${esc(l.description)}</p></span>
+    <span class="feat-body"><h3>${esc(l.title)}${tag ? ` <span class="tag">${t('featured')}</span>` : ''}</h3><p>${esc(l.description)}</p></span>
     <span class="qgo">${icon('right')}</span></a>`;
 }
 function rowItem(l) {
@@ -462,23 +465,39 @@ function homeBody() {
       <button class="icon-btn" data-act="qmove" data-id="${esc(l.id)}" data-dir="1" ${i === q.length - 1 ? 'disabled' : ''} aria-label="Down">${icon('down')}</button>
     </div>`).join('')}</div>`;
   }
-  // Normal cards in order; featured links appear as a wide card after the first 4.
-  const cards = q.filter((l) => !l.featured), feat = q.filter((l) => l.featured);
-  const html = [...cards.slice(0, 4).map(bigCard), ...feat.map(featCard), ...cards.slice(4).map(bigCard)].join('');
-  return head + `<div class="grid" id="qgrid">${html}</div>`;
+  return head + `<div class="grid" id="qgrid">${gridHtml(q, 2)}</div>`;
+}
+/* Cards follow the user's order exactly ("Susun"). Featured links are wide cards in their own place;
+   a card left alone on its row (before a wide card or at the end) also becomes wide, so there are no gaps. */
+function gridHtml(q, cols) {
+  let out = '', run = [];
+  const flush = () => {
+    const lone = run.length % cols === 1 ? run.pop() : null;
+    out += run.map(bigCard).join('') + (lone ? featCard(lone, false) : '');
+    run = [];
+  };
+  for (const l of q) {
+    if (l.featured) { flush(); out += featCard(l); } else run.push(l);
+  }
+  flush();
+  return out;
 }
 /* Make the home page fit on one screen: step up density until nothing scrolls. */
 function fitHome() {
+  document.documentElement.classList.remove('lock');
   const g = $('#qgrid');
   if (!g || S.tab !== 'home') return;
-  g.classList.remove('d1', 'd2', 'd3');
+  const q = quickLinks();
+  const set = (lv, cols) => { g.classList.remove('d1', 'd2', 'd3'); if (lv.length) g.classList.add(...lv); g.innerHTML = gridHtml(q, cols); };
+  document.documentElement.classList.remove('lock');
   const over = () => document.documentElement.scrollHeight > window.innerHeight + 1;
-  const levels = [['d1'], ['d1', 'd2'], ['d1', 'd2', 'd3']];
-  for (const lv of levels) {
-    if (!over()) return;
-    g.classList.remove('d1', 'd2', 'd3');
-    g.classList.add(...lv);
+  const levels = [[[], 2], [['d1'], 2], [['d1', 'd2'], 3], [['d1', 'd2', 'd3'], 4]];
+  for (const [lv, cols] of levels) {
+    set(lv, cols);
+    if (!over()) break;
   }
+  // Home fits on one screen: lock it so it does not scroll or bounce.
+  if (!over()) document.documentElement.classList.add('lock');
 }
 
 function viewWebsites() {
@@ -1455,6 +1474,10 @@ document.addEventListener('keydown', (e) => {
 window.addEventListener('beforeunload', (e) => { if (A.dirty) { e.preventDefault(); e.returnValue = ''; } });
 let fitTimer;
 window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitHome, 120); });
+/* No zooming, like a normal app (iOS Safari ignores user-scalable=no, so block its pinch gesture too). */
+['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault()));
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 document.fonts?.ready.then(fitHome);
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; gateReady(); });
 window.addEventListener('appinstalled', () => { save(KEY_INSTALLED, true); S.installEvt = null; closeGate(false); });
