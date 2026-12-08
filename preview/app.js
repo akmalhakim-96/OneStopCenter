@@ -34,7 +34,8 @@ const CHANGELOG = [
     'Butang "Terbitkan ke umum" dalam OSC Admin',
     'OSC Admin kini di alamat sendiri (onestopcenter.admin.sekolahtinta.my), boleh dipasang bersama app rasmi',
     'Menu Akses Admin dibuang dari app rasmi; semua urusan admin dalam OSC Admin',
-    'OSC Admin ingat password di telefon ini: masukkan sekali sahaja'
+    'OSC Admin ingat password di telefon ini: masukkan sekali sahaja',
+    'Semua perubahan (pautan, logo, pengumuman, info sekolah) disimpan sebagai draf dalam OSC Admin dan hanya keluar kepada umum selepas Terbitkan ke umum'
   ]],
   ['1.7', '2026-12-07', 'Nombor versi di splash, Tetapan & About, serta senarai "Apa yang baru"'],
   ['1.6', '2026-12-07', 'Muat naik logo sendiri untuk setiap pautan'],
@@ -272,7 +273,8 @@ function applyPrefs() {
 /* ---------------- Data ---------------- */
 async function loadData() {
   try {
-    const r = await fetch('data/links.json', { cache: 'no-store' });
+    let r = PREVIEW ? await fetch('data/draft.json', { cache: 'no-store' }).catch(() => null) : null; // OSC Admin shows the draft
+    if (!r || !r.ok) r = await fetch('data/links.json', { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
     S.data = normalize(await r.json());
     save('osc.cache', S.data);
@@ -688,6 +690,10 @@ function showInstall() { sessionStorage.removeItem(KEY_LATER); showInstallGate()
    ===================================================================== */
 const A = { token: null, password: null, draft: null, sha: null, cfgSha: null, dirty: false, tab: PREVIEW ? 'release' : 'links' };
 const DATA_PATH = 'data/links.json';
+/* OSC Admin never edits the live data. It saves to a draft (data/draft.json), which only
+   becomes data/links.json when the admin presses "Terbitkan ke umum". */
+const DRAFT_PATH = 'data/draft.json';
+const EDIT_PATH = PREVIEW ? DRAFT_PATH : DATA_PATH;
 const CONFIG_PATH = 'data/config.json';
 
 /* --- Encoding & crypto (token is AES-GCM encrypted with a key from the password) --- */
@@ -806,10 +812,12 @@ async function showAdmin() {
 }
 
 async function startAdmin(token, password, repo) {
-  const [dataFile, cfgFile] = await Promise.all([ghGetFile(token, repo, DATA_PATH), ghGetFile(token, repo, CONFIG_PATH)]);
+  const [editFile, cfgFile] = await Promise.all([ghGetFile(token, repo, EDIT_PATH), ghGetFile(token, repo, CONFIG_PATH)]);
+  // No draft yet: start from the live data; the first save creates the draft file.
+  const dataFile = editFile || (EDIT_PATH !== DATA_PATH ? await ghGetFile(token, repo, DATA_PATH) : null);
   A.token = token; A.password = password;
   A.draft = normalize(dataFile ? JSON.parse(dataFile.text) : clone(S.data));
-  A.sha = dataFile ? dataFile.sha : null;
+  A.sha = editFile ? editFile.sha : null;
   A.cfgSha = cfgFile ? cfgFile.sha : null;
   if (cfgFile) S.config = JSON.parse(cfgFile.text);
   S.config.repo = repo;
@@ -885,7 +893,7 @@ function renderAdmin() {
   if (PREVIEW) { tabs.unshift(['release', 'upload', 'Versi App']); tabs.push(['history', 'clock', 'Sejarah']); }
   const pane = { release: adminRelease, links: adminLinks, ann: adminAnn, school: adminSchool, security: adminSecurity, history: adminHistory }[A.tab]();
   const cols = tabs.length > 5 ? Math.ceil(tabs.length / 2) : tabs.length;
-  body.innerHTML = `<div class="seg tabs" style="grid-template-columns:repeat(${cols},1fr)">${tabs.map(([id, ic, label]) => `<button class="${A.tab === id ? 'on' : ''}" data-act="admin-tab" data-tab="${id}">${icon(ic)}${label}</button>`).join('')}</div>
+  body.innerHTML = `<div class="seg tabs" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${tabs.map(([id, ic, label]) => `<button class="${A.tab === id ? 'on' : ''}" data-act="admin-tab" data-tab="${id}">${icon(ic)}${label}</button>`).join('')}</div>
     <div id="dirty" class="dirty-bar ${A.dirty ? '' : 'hidden'}">${icon('info')} Ada perubahan belum disimpan. Tekan <b>Simpan Data</b>.</div>${pane}`;
   if (A.tab === 'security') bindSecurityForms();
   if (A.tab === 'release') loadReleaseInfo();
@@ -899,7 +907,7 @@ function renderAdmin() {
    Everything is copied in ONE commit using the GitHub Git API, so the official
    site never ends up half updated. */
 const RELEASE_TARGETS = ['app.js', 'styles.css', 'index.html', 'sw.js', 'manifest.webmanifest'];
-const REL = { official: null, loading: false, done: false };
+const REL = { official: null, loading: false, done: false, dataPending: null };
 async function loadReleaseInfo() {
   if (REL.official || REL.loading) return;
   REL.loading = true;
@@ -907,28 +915,40 @@ async function loadReleaseInfo() {
     const txt = await (await fetch('app.js', { cache: 'no-store' })).text(); // <base href="../"> = official app.js
     REL.official = (txt.match(/APP_VERSION = '([^']+)'/) || [])[1] || '?';
   } catch { REL.official = '?'; }
+  try { // draft data differs from the live data?
+    const r = S.config.repo;
+    const list = await gh(A.token, `${repoPath(r)}/contents/data?ref=${encodeURIComponent(r.branch)}`);
+    const sha = (n) => (list.find((f) => f.name === n) || {}).sha;
+    REL.dataPending = !!sha('draft.json') && sha('draft.json') !== sha('links.json');
+  } catch { REL.dataPending = null; }
   REL.loading = false;
   if (A.tab === 'release') renderAdmin();
 }
 function adminRelease() {
   const [v, d, items, adminNotes] = CHANGELOG[0];
-  const same = REL.official === APP_VERSION;
+  const appPending = !!REL.official && REL.official !== APP_VERSION;
+  const dataTxt = REL.dataPending == null ? '…' : REL.dataPending ? 'Ada perubahan belum terbit' : 'Sama dengan umum';
+  const nothing = REL.official && REL.dataPending === false && !appPending;
   return `<div class="card" style="padding:16px;margin-bottom:12px">
       <div class="rel-row"><span>Versi umum sekarang</span><b class="ver-tag">${REL.official ? 'v' + esc(REL.official) : '…'}</b></div>
-      <div class="rel-row"><span>Versi dalam OSC Admin</span><b class="ver-tag new">v${esc(APP_VERSION)}</b></div></div>
-    <div class="ann sys" style="margin-bottom:14px"><span class="ann-tag">${icon('rotate')} Apa yang baru v${esc(v)}</span>
+      <div class="rel-row"><span>Versi dalam OSC Admin</span><b class="ver-tag new">v${esc(APP_VERSION)}</b></div>
+      <div class="rel-row"><span>Pautan, logo & pengumuman</span><b class="ver-tag ${REL.dataPending ? 'new' : ''}">${dataTxt}</b></div></div>
+    ${appPending ? `<div class="ann sys" style="margin-bottom:14px"><span class="ann-tag">${icon('rotate')} Apa yang baru v${esc(v)}</span>
       <p style="margin:6px 0 0">${changeItems(items).map((x) => '• ' + esc(x)).join('<br>')}</p><small>${esc(fmtDate(d))}</small></div>
     ${adminNotes ? `<div class="ann" style="margin-bottom:14px"><span class="ann-tag">${icon('lock')} Khas untuk admin (tidak diumumkan)</span>
-      <p style="margin:6px 0 0">${changeItems(adminNotes).map((x) => '• ' + esc(x)).join('<br>')}</p></div>` : ''}
-    ${same || REL.done
-      ? `<div class="note">${icon('check')} Versi ${esc(APP_VERSION)} sudah diterbitkan kepada umum.</div>`
-      : `<div class="note warn">Selepas diterbitkan, semua pengguna akan mendapat versi ${esc(APP_VERSION)} dalam ~1 minit, dan pengumuman versi baru akan keluar di loceng 🔔.</div>
+      <p style="margin:6px 0 0">${changeItems(adminNotes).map((x) => '• ' + esc(x)).join('<br>')}</p></div>` : ''}` : ''}
+    ${nothing || REL.done
+      ? `<div class="note">${icon('check')} Semua sudah diterbitkan. App rasmi sama dengan OSC Admin.</div>`
+      : `<div class="note warn">Selepas diterbitkan, semua pengguna akan nampak ${appPending ? `versi ${esc(APP_VERSION)}${REL.dataPending ? ' serta pautan & pengumuman terkini' : ''}` : 'pautan & pengumuman terkini'} dalam ~1 minit.${appPending ? ' Pengumuman versi baru akan keluar di loceng 🔔.' : ''}</div>
          <div id="rel-err" class="hidden"></div>
-         <button class="btn block" style="background:#f59e0b;color:#1f2937" data-act="release-publish">${icon('upload')} Terbitkan v${esc(APP_VERSION)} ke umum</button>`}
-    <p class="foot-note">Butang hijau "Simpan Data" di bawah hanya untuk pautan, pengumuman & info sekolah.</p>`;
+         <button class="btn block" style="background:#f59e0b;color:#1f2937" data-act="release-publish" ${REL.official && REL.dataPending != null ? '' : 'disabled'}>${icon('upload')} Terbitkan ke umum</button>`}
+    <p class="foot-note">Butang hijau "Simpan Data" hanya menyimpan dalam OSC Admin. Tiada apa yang keluar kepada umum sehingga anda tekan <b>Terbitkan ke umum</b>.</p>`;
 }
 async function publishRelease(btn) {
-  if (!confirm(`Terbitkan versi ${APP_VERSION} kepada semua pengguna sekarang?`)) return;
+  if (A.dirty) return toast('Tekan Simpan Data dahulu, kemudian terbitkan.', 4000);
+  const appPending = REL.official !== APP_VERSION, dataPending = !!REL.dataPending;
+  if (!appPending && !dataPending) return toast('Tiada perubahan untuk diterbitkan.');
+  if (!confirm('Terbitkan semua perubahan OSC Admin kepada semua pengguna sekarang?')) return;
   const r = S.config.repo, base = repoPath(r), tok = A.token;
   await busy(btn, async () => {
     errBox('rel-err', '');
@@ -941,19 +961,23 @@ async function publishRelease(btn) {
       if (!relSha) throw new Error('preview/release.json tidak dijumpai di GitHub.');
       const rel = JSON.parse(b64ToText((await gh(tok, `${base}/git/blobs/${relSha}`)).content));
       if (rel.version !== APP_VERSION) throw new Error(`Versi di GitHub (${rel.version}) berbeza dengan app ini (${APP_VERSION}). Tutup dan buka semula OSC Admin.`);
-      const entries = rel.files.map(([src, dest]) => {
+      const entries = appPending ? rel.files.map(([src, dest]) => {
         if (!RELEASE_TARGETS.includes(dest)) throw new Error('Fail tidak dibenarkan: ' + dest);
         const sha = blob(src);
         if (!sha) throw new Error('Fail tidak dijumpai: ' + src);
         return { path: dest, mode: '100644', type: 'blob', sha };
-      });
+      }) : [];
+      const draftSha = blob(DRAFT_PATH);
+      if (draftSha && draftSha !== blob(DATA_PATH)) entries.push({ path: DATA_PATH, mode: '100644', type: 'blob', sha: draftSha });
+      if (!entries.length) throw new Error('Tiada perubahan untuk diterbitkan.');
       const newTree = await gh(tok, `${base}/git/trees`, { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree: entries }) });
       const commit = await gh(tok, `${base}/git/commits`, { method: 'POST', body: JSON.stringify({
-        message: `Terbit versi ${APP_VERSION} ke umum (dari OSC Admin)`, tree: newTree.sha, parents: [ref.object.sha] }) });
+        message: appPending ? `Terbit versi ${APP_VERSION} ke umum (dari OSC Admin)` : 'Terbit pautan & pengumuman ke umum (dari OSC Admin)',
+        tree: newTree.sha, parents: [ref.object.sha] }) });
       await gh(tok, `${base}/git/refs/heads/${encodeURIComponent(r.branch)}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
-      REL.done = true; REL.official = APP_VERSION;
+      REL.done = true; REL.official = APP_VERSION; REL.dataPending = false;
       renderAdmin();
-      toast(`✅ Versi ${APP_VERSION} diterbitkan! Pengguna akan nampak dalam ~1 minit.`, 5000);
+      toast('✅ Diterbitkan! Pengguna akan nampak dalam ~1 minit.', 5000);
     } catch (err) {
       errBox('rel-err', err.message || String(err));
     }
@@ -964,7 +988,7 @@ async function publishRelease(btn) {
 const HIST = { list: null, loading: false, err: '' };
 function commitWho(msg) {
   if (/^Kemas kini One Stop Center \(/.test(msg)) return ['Admin', 'Simpan Data'];
-  if (/^Terbit versi/.test(msg)) return ['Admin', 'Terbit'];
+  if (/^Terbit /.test(msg)) return ['Admin', 'Terbit'];
   if (/^(Setup admin|Tukar password|Tukar token)/i.test(msg)) return ['Admin', 'Keselamatan'];
   return ['AI', 'Claude'];
 }
@@ -1142,7 +1166,7 @@ function showLinkEditor(id) {
     <div style="display:flex;gap:10px;margin-top:8px">
       ${existing ? `<button type="button" class="btn danger" data-act="link-del" data-id="${esc(l.id)}">${icon('trash')}</button>` : ''}
       <button class="btn block" type="submit">${icon('check')} ${existing ? 'Kemas kini' : 'Tambah'}</button></div>
-    <p class="foot-note">Perubahan hanya diterbitkan selepas anda tekan <b>Simpan Data</b>.</p></form>`, { full: true, back: true });
+    <p class="foot-note">${PREVIEW ? 'Perubahan disimpan dalam OSC Admin dahulu (<b>Simpan Data</b>), dan hanya keluar kepada umum selepas <b>Terbitkan ke umum</b>.' : 'Perubahan hanya diterbitkan selepas anda tekan <b>Simpan Data</b>.'}</p></form>`, { full: true, back: true });
   bindLogoUpload(l);
   $('#link-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -1187,13 +1211,15 @@ async function publish(btn) {
   await busy(btn, async () => {
     try {
       const text = JSON.stringify(A.draft, null, 2) + '\n';
-      A.sha = await ghPutFile(A.token, S.config.repo, DATA_PATH, text, A.sha, `Kemas kini One Stop Center (${new Date().toLocaleString('ms-MY')})`);
+      A.sha = await ghPutFile(A.token, S.config.repo, EDIT_PATH, text, A.sha, `Kemas kini One Stop Center (${PREVIEW ? 'draf, ' : ''}${new Date().toLocaleString('ms-MY')})`);
       S.data = normalize(clone(A.draft));
       save('osc.cache', S.data);
       A.dirty = false;
+      if (PREVIEW) REL.dataPending = true;
       renderAdmin();
       render();
-      toast('✅ Disimpan! Semua pengguna akan nampak dalam ~1 minit.', 4000);
+      toast(PREVIEW ? '✅ Disimpan dalam OSC Admin. Belum keluar kepada umum: tekan Terbitkan ke umum (tab Versi App).'
+        : '✅ Disimpan! Semua pengguna akan nampak dalam ~1 minit.', 5000);
     } catch (err) {
       toast(err.message, 6000);
       if (err.status === 409 || err.status === 422) {

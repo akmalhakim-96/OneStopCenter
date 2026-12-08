@@ -20,6 +20,11 @@ Pemilik: admin Sekolah Tinta. **Balas dalam Bahasa Melayu, ringkas dan mudah.**
    → commit → `git push origin main-preview:main`. Selepas itu merge `origin/main` ke ccr.
    Jika `preview/_admin/` berubah: `cp -r preview/_admin/. /home/user/osc-admin/`, commit dan push `main` repo osc-admin.
 3. **Jangan sentuh `data/links.json`, `data/config.json` atau fail `CNAME`** di kedua-dua repo (data sebenar + token tersulit admin).
+   **Tiada apa yang masuk ke app rasmi secara terus, walau sekecil edit teks.** Semua perubahan kandungan
+   (pautan, logo, pengumuman, info sekolah) masuk ke **`data/draft.json`** di `main` (draf OSC Admin;
+   jika belum wujud, salin dari `data/links.json` dahulu). `links.json` hanya berubah bila admin tekan
+   **Terbitkan ke umum**, yang menyalin draf → `links.json` (dan fail app jika versi berbeza) dalam satu commit.
+   Perubahan kandungan tidak menaikkan versi app.
 4. Jangan letak token/password dalam kod atau commit.
 
 ## Versi
