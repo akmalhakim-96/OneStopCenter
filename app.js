@@ -28,6 +28,9 @@ const CHANGELOG = [
     { en: 'Quick Access now follows your exact order (Arrange), including wide cards', ms: 'Akses Pantas kini ikut susunan anda sepenuhnya (Susun), termasuk kad lebar', ar: 'الوصول السريع يتبع ترتيبك تمامًا (ترتيب)، بما في ذلك البطاقات العريضة' },
     { en: 'Feels like a real app: no accidental zooming, and the Home page stays still', ms: 'Rasa macam app sebenar: tidak ter-zoom, dan halaman Utama kekal tetap', ar: 'إحساس تطبيق حقيقي: لا تكبير عرضي، والصفحة الرئيسية ثابتة' },
     { en: 'New introduction video: meet One Stop Center (Settings → Introduction video)', ms: 'Video pengenalan baharu: kenali One Stop Center (Tetapan → Video pengenalan)', ar: 'فيديو تعريفي جديد بـ One Stop Center (الإعدادات ← فيديو تعريفي)' },
+  ], [
+    'Panel Admin → Pautan: pilih bentuk kad di halaman Utama (Petak, Lebar atau Auto), dengan peta kecil rupa Akses Pantas',
+    'Label "Pilihan" kini hanya tanda pada kad lebar; bentuk kad ditetapkan berasingan'
   ]],
   ['1.9', '2026-12-08', [
     { en: 'Now in English, with Bahasa Melayu and Arabic (Settings → Language)', ms: 'Kini dalam English, dengan pilihan Bahasa Melayu dan Arab (Tetapan → Bahasa)', ar: 'التطبيق الآن بالإنجليزية مع الملايوية والعربية (الإعدادات ← اللغة)' },
@@ -469,18 +472,29 @@ function homeBody() {
 }
 /* Cards follow the user's order exactly ("Susun"). Featured links are wide cards in their own place;
    a card left alone on its row (before a wide card or at the end) also becomes wide, so there are no gaps. */
-function gridHtml(q, cols) {
+/* Card shape on Home, set by admin: 'square' (petak), 'wide' (lebar) or 'auto'
+   (petak, but becomes wide when it would sit alone on its row). Old links: Featured = wide. */
+const shapeOf = (l) => l.shape || (l.featured ? 'wide' : 'auto');
+function gridHtml(q, cols, sq = bigCard, wd = (l) => featCard(l, !!l.featured)) {
   let out = '', run = [];
   const flush = () => {
-    const lone = run.length % cols === 1 ? run.pop() : null;
-    out += run.map(bigCard).join('') + (lone ? featCard(lone, false) : '');
+    const lone = run.length % cols === 1 && shapeOf(run[run.length - 1]) === 'auto' ? run.pop() : null;
+    out += run.map(sq).join('') + (lone ? wd(lone) : '');
     run = [];
   };
   for (const l of q) {
-    if (l.featured) { flush(); out += featCard(l); } else run.push(l);
+    if (shapeOf(l) === 'wide') { flush(); out += wd(l); } else run.push(l);
   }
   flush();
   return out;
+}
+/* Small map of the Home page for the admin: shows which links are square and which are wide. */
+function miniLayout(links) {
+  const q = links.filter((l) => l.quickAccess);
+  if (!q.length) return '';
+  const box = (l, w) => `<span class="mini-c c-${esc(l.color)} ${w ? 'w' : ''}"><b>${esc(l.title || '?')}</b><i>${w ? 'LEBAR' : 'PETAK'}</i></span>`;
+  return `<div class="mini-wrap"><b class="mini-h">${icon('smartphone')} Rupa Akses Pantas di halaman Utama</b>
+    <div class="mini">${gridHtml(q, 2, (l) => box(l, false), (l) => box(l, true))}</div></div>`;
 }
 /* Make the home page fit on one screen: step up density until nothing scrolls. */
 function fitHome() {
@@ -1147,11 +1161,13 @@ function adminHistory() {
 
 function adminLinks() {
   const L = A.draft.links;
+  const SH = { square: 'PETAK', wide: 'LEBAR', auto: 'AUTO' };
   return `<button class="btn block" data-act="link-edit" style="margin-bottom:14px">${icon('plus')} Tambah Pautan Baru</button>
+    ${miniLayout(L)}
     ${L.length ? `<div class="list">${L.map((l, i) => `<div class="row c-${esc(l.color)}">
       <button class="row-main" data-act="link-edit" data-id="${esc(l.id)}"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span>
         <span class="row-txt"><b>${esc(l.title || '(tiada nama)')}</b><span>${esc(l.url || '⚠ Tiada URL')}</span>
-        <i>${esc(l.category)}${l.quickAccess ? ' • AKSES PANTAS' : ''}${l.featured ? ' • FEATURED' : ''}${l.main ? ' • MAIN' : ''}</i></span></button>
+        <i>${esc(l.category)}${l.quickAccess ? ` • AKSES PANTAS (${SH[shapeOf(l)]})` : ''}${l.featured ? ' • PILIHAN' : ''}${l.main ? ' • MAIN' : ''}</i></span></button>
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Naik">${icon('up')}</button>
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="1" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Turun">${icon('down')}</button>
     </div>`).join('')}</div>` : emptyBox('link', 'Tiada pautan', 'Tekan "Tambah Pautan Baru".')}
@@ -1287,7 +1303,11 @@ function showLinkEditor(id) {
     <div class="field"><span>Ikon</span><div class="pick">${PICK_ICONS.map((ic) => `<label><input type="radio" name="icon" value="${ic}" ${l.icon === ic ? 'checked' : ''} aria-label="${ic}"><span class="sw">${icon(ic)}</span></label>`).join('')}</div></div>
     <div class="field"><span>Warna</span><div class="pick">${COLORS.map((c) => `<label class="c-${c}"><input type="radio" name="color" value="${c}" ${l.color === c ? 'checked' : ''} aria-label="${c}"><span class="sw"><span class="dotc"></span></span></label>`).join('')}</div></div>
     <label class="check"><input type="checkbox" name="quickAccess" ${l.quickAccess ? 'checked' : ''}><div><b>Tunjuk di Akses Pantas</b><span>Kad besar di halaman Utama</span></div></label>
-    <label class="check"><input type="checkbox" name="featured" ${l.featured ? 'checked' : ''}><div><b>Featured</b><span>Kad lebar dengan label "Featured"</span></div></label>
+    <div class="field"><span>Bentuk kad di halaman Utama</span><div class="shape-pick">
+      ${[['square', 'Petak', 'Kotak, 2 sebaris'], ['wide', 'Lebar', 'Satu baris penuh'], ['auto', 'Auto', 'Petak; jadi lebar jika tinggal seorang']].map(([v, b, sub]) => `<label><input type="radio" name="shape" value="${v}" ${shapeOf(l) === v ? 'checked' : ''}>
+        <span class="shape-box"><span class="shape-ic ${v}"><i></i><i></i></span><b>${b}</b><small>${sub}</small></span></label>`).join('')}
+    </div></div>
+    <label class="check"><input type="checkbox" name="featured" ${l.featured ? 'checked' : ''}><div><b>Label "Pilihan"</b><span>Tambah tanda "Pilihan" (Featured) pada kad lebar</span></div></label>
     <label class="check"><input type="checkbox" name="main" ${l.main ? 'checked' : ''}><div><b>Label MAIN</b><span>Untuk laman utama sekolah</span></div></label>
     <div id="le-err" class="hidden"></div>
     <div style="display:flex;gap:10px;margin-top:8px">
@@ -1304,7 +1324,8 @@ function showLinkEditor(id) {
       title: String(f.get('title')).trim(), description: String(f.get('description')).trim(), url,
       category: String(f.get('category')).trim().toUpperCase() || 'SCHOOL', icon: f.get('icon') || 'globe', color: f.get('color') || 'blue',
       image: safeImg(f.get('image')),
-      quickAccess: f.has('quickAccess'), featured: f.has('featured'), main: f.has('main')
+      quickAccess: f.has('quickAccess'), featured: f.has('featured'), main: f.has('main'),
+      shape: ['square', 'wide', 'auto'].includes(f.get('shape')) ? f.get('shape') : 'auto'
     });
     if (existing) Object.assign(existing, l); else A.draft.links.push(l);
     markDirty();
