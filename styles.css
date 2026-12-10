@@ -726,3 +726,31 @@ html.lock, html.lock body { overflow: hidden; overscroll-behavior: none; }
 .mini-c.w { grid-column: 1 / -1; min-height: 34px; }
 .mini-c b { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mini-c i { font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; color: var(--c, var(--muted)); }
+
+/* Pop-up announcement after the splash screen */
+#pop { position: fixed; inset: 0; z-index: 96; display: flex; align-items: center; justify-content: center; overflow-y: auto;
+  padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);
+  background: rgba(8, 15, 40, .62); backdrop-filter: blur(6px); opacity: 0; transition: opacity .25s ease; }
+#pop.show { opacity: 1; }
+.pop-card { width: 100%; max-width: 420px; margin: auto; padding: 20px; border-radius: 24px; background: var(--surface); color: var(--text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35); transform: translateY(18px) scale(.97); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+#pop.show .pop-card { transform: none; }
+.pop-card h2 { margin: 2px 0 6px; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+.pop-card p { margin: 0 0 16px; color: var(--muted); line-height: 1.55; white-space: pre-line; font-size: 14.5px; max-height: 42vh; overflow-y: auto; }
+.pop-card .btn { margin-top: 4px; }
+.pop-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.pop-top .ann-tag { margin: 0; }
+.pop-top small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.pop-vid { position: relative; margin: 0 -6px 14px; border-radius: 16px; overflow: hidden; background: #000; }
+.pop-vid video { display: block; width: 100%; max-height: 58vh; object-fit: contain; background: #000; }
+.pop-vid .g-snd { bottom: auto; top: 12px; }
+
+/* Admin: announcement display picker + video upload */
+.shape-pick.two { grid-template-columns: 1fr 1fr; }
+.shape-pick input:disabled + .shape-box { opacity: .4; }
+.disp-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; margin-bottom: 2px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
+.disp-ic .ic { width: 21px; height: 21px; }
+.vid-up { display: flex; flex-direction: column; gap: 10px; }
+.vid-up video { width: 100%; max-height: 260px; border-radius: 14px; background: #000; }
+.vid-up .btn.busy { opacity: .7; pointer-events: none; }
