@@ -15,7 +15,7 @@
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
    Elemen ke-3 = HANYA perkara yang pengguna nampak/guna (tiada apa-apa tentang admin).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.1';
 const PREVIEW = !!window.OSC_PREVIEW;
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
    so every request is recorded in one place. Update this if the session changes. */
@@ -24,6 +24,15 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
+  ['2.1', '2026-12-10', [
+    { en: 'Important announcements now pop up when you open the app: read it, then tap OK', ms: 'Pengumuman penting kini terpapar sebaik app dibuka: baca, kemudian tekan OK', ar: 'تظهر الإعلانات المهمة الآن عند فتح التطبيق: اقرأها ثم اضغط حسنًا' },
+    { en: 'What is new in each update is shown as soon as the app opens', ms: 'Apa yang baru dalam setiap kemas kini dipaparkan sebaik app dibuka', ar: 'يُعرض ما الجديد في كل تحديث فور فتح التطبيق' },
+    { en: 'Announcements can now include a video', ms: 'Pengumuman kini boleh mengandungi video', ar: 'يمكن أن تتضمن الإعلانات الآن فيديو' }
+  ], [
+    'Panel Admin → Pengumuman: pilih cara paparan (Pop-up atau Loceng sahaja)',
+    'Panel Admin → Pengumuman: muat naik video (MP4, maks. 25 MB); pengumuman video hanya keluar sebagai pop-up',
+    'Tab Sejarah: muat naik video direkod sebagai tindakan Admin'
+  ]],
   ['2.0', '2026-12-08', [
     { en: 'Quick Access now follows your exact order (Arrange), including wide cards', ms: 'Akses Pantas kini ikut susunan anda sepenuhnya (Susun), termasuk kad lebar', ar: 'الوصول السريع يتبع ترتيبك تمامًا (ترتيب)، بما في ذلك البطاقات العريضة' },
     { en: 'Feels like a real app: no accidental zooming, and the Home page stays still', ms: 'Rasa macam app sebenar: tidak ter-zoom, dan halaman Utama kekal tetap', ar: 'إحساس تطبيق حقيقي: لا تكبير عرضي، والصفحة الرئيسية ثابتة' },
@@ -177,6 +186,7 @@ const STR = {
     deskStep1: 'Click the install icon in the address bar, or the browser menu.', deskStep2: 'Choose <b>"Install One Stop Center"</b>.',
     preparing: 'Preparing…', preparingSub: 'Chrome is getting the app ready. Tap the screen and wait a moment, the button will change to "Install App".',
     readySub: 'Ready! Tap the button above to install.', slowSub: 'Still not ready? Use the manual steps below.', notReady: 'Not ready yet. Please wait a few more seconds.',
+    popOk: 'OK', popNext: 'Next', annOne: 'Announcement',
     introVideo: 'Introduction video', introVideoSub: 'Meet One Stop Center (1 min)',
     introTitle: 'Meet One Stop Center 🎉', tapSound: 'Tap for sound', watchAgain: 'Watch again',
     copyLink: 'Copy link', linkCopied: 'Link copied. Paste it in Chrome or Safari.',
@@ -216,6 +226,7 @@ const STR = {
     deskStep1: 'Klik ikon pasang di bar alamat, atau menu browser.', deskStep2: 'Pilih <b>"Install One Stop Center"</b>.',
     preparing: 'Menyediakan…', preparingSub: 'Chrome sedang menyediakan app. Sentuh skrin dan tunggu sebentar, butang akan bertukar jadi "Pasang App".',
     readySub: 'Sedia! Tekan butang di atas untuk pasang.', slowSub: 'Masih belum sedia? Guna cara manual di bawah.', notReady: 'Belum sedia. Sila tunggu beberapa saat lagi.',
+    popOk: 'OK', popNext: 'Seterusnya', annOne: 'Pengumuman',
     introVideo: 'Video pengenalan', introVideoSub: 'Kenali One Stop Center (1 minit)',
     introTitle: 'Kenali One Stop Center 🎉', tapSound: 'Tekan untuk bunyi', watchAgain: 'Tonton semula',
     copyLink: 'Salin link', linkCopied: 'Link disalin. Paste di Chrome atau Safari.',
@@ -255,6 +266,7 @@ const STR = {
     deskStep1: 'انقر أيقونة التثبيت في شريط العنوان أو قائمة المتصفح.', deskStep2: 'اختر <b>"Install One Stop Center"</b>.',
     preparing: 'جارٍ التحضير…', preparingSub: 'يقوم Chrome بتجهيز التطبيق. المس الشاشة وانتظر قليلاً، وسيتحول الزر إلى "تثبيت التطبيق".',
     readySub: 'جاهز! اضغط الزر أعلاه للتثبيت.', slowSub: 'لم يجهز بعد؟ استخدم الخطوات اليدوية أدناه.', notReady: 'لم يجهز بعد. يرجى الانتظار بضع ثوانٍ.',
+    popOk: 'حسنًا', popNext: 'التالي', annOne: 'إعلان',
     introVideo: 'فيديو تعريفي', introVideoSub: 'تعرّف على One Stop Center (دقيقة واحدة)',
     introTitle: 'تعرّف على One Stop Center 🎉', tapSound: 'اضغط لتشغيل الصوت', watchAgain: 'شاهد مرة أخرى',
     copyLink: 'نسخ الرابط', linkCopied: 'تم نسخ الرابط. الصقه في Chrome أو Safari.',
@@ -392,8 +404,13 @@ function versionAnnouncement() {
   return { id: 'ver-' + v, system: true, date: d, title: `${t('verAnnTitle')} ${v} 🎉`,
     body: `${t('whatsNew')}:\n` + changeItems(items).map((x) => '• ' + x).join('\n') };
 }
+/* Admin chooses per announcement: 'popup' (shown after the splash screen, then kept in the bell)
+   or 'bell' (bell only). Announcements with a video are pop-up only. */
+const safeVideo = (v) => (/^media\/[\w.-]+\.(mp4|webm|mov)$/i.test(String(v || '')) ? String(v) : '');
+const isPopup = (a) => !!safeVideo(a.video) || a.display === 'popup';
+const KEY_POP = PREVIEW ? 'osc.pv.popSeen' : 'osc.popSeen';
 function allAnnouncements() {
-  const list = [versionAnnouncement(), ...S.data.announcements].filter(Boolean);
+  const list = [versionAnnouncement(), ...S.data.announcements.filter((a) => !safeVideo(a.video))].filter(Boolean);
   return list.map((a, i) => ({ a, i })).sort((x, y) => String(y.a.date || '').localeCompare(String(x.a.date || '')) || x.i - y.i).map((x) => x.a);
 }
 const seenList = () => (Array.isArray(S.seenAnn) ? S.seenAnn : S.seenAnn ? [S.seenAnn] : []);
@@ -650,6 +667,57 @@ function showAnnouncements() {
   save('osc.seenAnn', S.seenAnn);
   $('#hdr').innerHTML = headerHtml();
 }
+/* ---------------- Pop-up announcements ----------------
+   After the splash screen (and the install screen, if any): a new app version and every
+   pop-up announcement the user has not seen yet, one by one. The user reads it and taps OK. */
+function popupQueue() {
+  const seen = load(KEY_POP, []);
+  const q = [];
+  if (S.verChanged) { const v = versionAnnouncement(); if (v && !seen.includes(v.id)) q.push(v); }
+  for (const a of S.data.announcements) if (isPopup(a) && !seen.includes(a.id)) q.push(a);
+  return q;
+}
+function showPopups() {
+  if (!S.splashDone || !S.installChecked || $('#pop')) return;
+  if ($('#gate')) { clearTimeout(S.popTimer); S.popTimer = setTimeout(showPopups, 800); return; }
+  const q = popupQueue();
+  const a = q[0];
+  if (!a) { S.popTotal = 0; return; }
+  S.popTotal = Math.max(S.popTotal || 0, q.length);
+  const pos = S.popTotal - q.length + 1;
+  const vid = safeVideo(a.video);
+  const el = document.createElement('div');
+  el.id = 'pop';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', a.title);
+  el.innerHTML = `<div class="pop-card ${vid ? 'has-vid' : ''}">
+    <div class="pop-top"><span class="ann-tag">${icon(a.system ? 'rotate' : 'megaphone')} ${a.system ? t('appUpdate') : t('annOne')}</span>${S.popTotal > 1 ? `<small>${pos} / ${S.popTotal}</small>` : ''}</div>
+    ${vid ? `<div class="pop-vid"><video id="pop-video" src="${esc(vid)}" playsinline muted autoplay preload="auto" controls></video>
+      <button class="g-snd" id="pop-snd" data-act="pop-sound">🔊 ${t('tapSound')}</button></div>` : ''}
+    <h2>${esc(a.title)}</h2>${a.body ? `<p>${esc(a.body)}</p>` : ''}
+    <button class="btn block" data-act="pop-ok" data-id="${esc(a.id)}">${q.length > 1 ? `${t('popNext')} ${icon('right')}` : t('popOk')}</button>
+  </div>`;
+  document.body.appendChild(el);
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => el.classList.add('show'));
+}
+function popOk(id) {
+  const seen = load(KEY_POP, []);
+  if (!seen.includes(id)) save(KEY_POP, [...seen, id].slice(-200));
+  if (id.startsWith('ver-')) { S.verChanged = false; localStorage.removeItem('osc.verPending'); }
+  if (!seenList().includes(id)) { S.seenAnn = [...seenList(), id]; save('osc.seenAnn', S.seenAnn); }
+  const el = $('#pop');
+  if (!el) return;
+  $('#pop-video')?.pause();
+  el.classList.remove('show');
+  setTimeout(() => {
+    el.remove();
+    if (!$('#sheets').children.length) document.body.style.overflow = '';
+    $('#hdr').innerHTML = headerHtml();
+    showPopups();
+  }, 250);
+}
 function showHelp() {
   const sc = school();
   const contact = [
@@ -808,7 +876,7 @@ function closeGate(later = true) {
   if (!el) return;
   if (later) sessionStorage.setItem(KEY_LATER, '1');
   el.classList.remove('show');
-  setTimeout(() => { el.remove(); if (!$('#sheets').children.length) document.body.style.overflow = ''; }, 300);
+  setTimeout(() => { el.remove(); if (!$('#sheets').children.length) document.body.style.overflow = ''; showPopups(); }, 300);
 }
 async function gateInstall() {
   const evt = S.installEvt;
@@ -1130,6 +1198,7 @@ const HIST = { list: null, loading: false, err: '' };
 function commitWho(msg) {
   if (/^Kemas kini One Stop Center \(/.test(msg)) return ['Admin', 'Simpan Data'];
   if (/^Terbit /.test(msg)) return ['Admin', 'Terbit'];
+  if (/^Muat naik video/.test(msg)) return ['Admin', 'Video'];
   if (/^(Setup admin|Tukar password|Tukar token)/i.test(msg)) return ['Admin', 'Keselamatan'];
   return ['AI', 'Claude'];
 }
@@ -1176,11 +1245,12 @@ function adminLinks() {
 function adminAnn() {
   const a = A.draft.announcements;
   return `<button class="btn block" data-act="ann-edit" style="margin-bottom:14px">${icon('plus')} Tambah Pengumuman</button>
-    ${a.length ? a.map((x) => `<div class="ann"><b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(fmtDate(x.date))}</small>
+    ${a.length ? a.map((x) => `<div class="ann"><span class="ann-tag">${safeVideo(x.video) ? `${icon('video')} VIDEO • POP-UP SAHAJA` : x.display === 'popup' ? `${icon('megaphone')} POP-UP + LOCENG` : `${icon('bell')} LOCENG SAHAJA`}</span>
+      <b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(fmtDate(x.date))}</small>
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" data-act="ann-edit" data-id="${esc(x.id)}">${icon('edit')} Edit</button>
       <button class="btn ghost" style="color:#e11d48" data-act="ann-del" data-id="${esc(x.id)}">${icon('trash')} Padam</button></div></div>`).join('')
       : emptyBox('megaphone', 'Tiada pengumuman', '')}
-    <p class="foot-note">Pengumuman terbaru dipaparkan di atas. Pengguna akan nampak titik pada loceng 🔔.</p>`;
+    <p class="foot-note">Pengumuman terbaru dipaparkan di atas. <b>Pop-up</b>: keluar sekali selepas skrin pembuka, pengguna tekan OK, kemudian kekal dalam loceng 🔔. <b>Loceng sahaja</b>: hanya titik pada loceng. Pengumuman <b>video</b> hanya keluar sebagai pop-up.</p>`;
 }
 function adminSchool() {
   const sc = A.draft.school;
@@ -1336,16 +1406,38 @@ function showLinkEditor(id) {
 }
 function showAnnEditor(id) {
   const existing = id ? A.draft.announcements.find((a) => a.id === id) : null;
-  const a = existing ? clone(existing) : { id: uid(), title: '', body: '', date: today() };
+  const a = existing ? clone(existing) : { id: uid(), title: '', body: '', date: today(), display: 'popup' };
+  const vid = safeVideo(a.video);
+  const disp = vid || a.display === 'popup' ? 'popup' : 'bell';
   openSheet('anned', existing ? 'Edit Pengumuman' : 'Pengumuman Baru', `<form id="ann-form">
     <label class="field"><span>Tajuk *</span><input class="input" name="title" value="${esc(a.title)}" required maxlength="80"></label>
     <label class="field"><span>Isi</span><textarea class="input" name="body" maxlength="600">${esc(a.body)}</textarea></label>
+    <div class="field"><span>Cara paparan</span><div class="shape-pick two" id="ann-disp">
+      ${[['popup', 'megaphone', 'Pop-up', 'Keluar selepas skrin pembuka, pengguna tekan OK. Kemudian kekal dalam loceng'], ['bell', 'bell', 'Loceng sahaja', 'Tiada pop-up. Hanya masuk ke loceng 🔔']].map(([v, ic, b, sub]) => `<label><input type="radio" name="display" value="${v}" ${disp === v ? 'checked' : ''}>
+        <span class="shape-box"><span class="disp-ic">${icon(ic)}</span><b>${b}</b><small>${sub}</small></span></label>`).join('')}
+    </div></div>
+    <div class="field"><span>Video (pilihan)</span>
+      <div class="vid-up">
+        <video id="ann-vprev" class="${vid ? '' : 'hidden'}" ${vid ? `src="${esc(vid)}"` : ''} controls playsinline preload="metadata"></video>
+        <div class="logo-btns">
+          <label class="btn ghost" id="ann-vbtn">${icon('video')} ${vid ? 'Tukar video' : 'Muat naik video'}<input type="file" id="ann-vfile" accept="video/mp4,video/webm,video/quicktime" class="sr"></label>
+          <button type="button" class="btn ghost ${vid ? '' : 'hidden'}" id="ann-vdel" style="color:#e11d48">${icon('trash')} Buang video</button>
+        </div>
+      </div>
+      <input type="hidden" name="video" id="ann-video" value="${esc(vid)}">
+      <small id="ann-vnote">MP4 disyorkan, maksimum ${VIDEO_MAX_MB} MB. Pengumuman video hanya keluar sebagai pop-up (tidak masuk loceng).</small></div>
     <label class="field"><span>Tarikh</span><input class="input" type="date" name="date" value="${esc(a.date)}"></label>
-    <button class="btn block" type="submit">${icon('check')} ${existing ? 'Kemas kini' : 'Tambah'}</button></form>`, { full: true, back: true });
+    <div id="ann-err" class="hidden"></div>
+    <button class="btn block" type="submit" id="ann-save">${icon('check')} ${existing ? 'Kemas kini' : 'Tambah'}</button></form>`, { full: true, back: true });
+  bindAnnVideo();
   $('#ann-form').addEventListener('submit', (e) => {
     e.preventDefault();
+    if (S.vidUploading) return errBox('ann-err', 'Tunggu sehingga video selesai dimuat naik.');
     const f = new FormData(e.target);
-    Object.assign(a, { title: String(f.get('title')).trim(), body: String(f.get('body')).trim(), date: f.get('date') || today() });
+    const video = safeVideo(f.get('video'));
+    Object.assign(a, { title: String(f.get('title')).trim(), body: String(f.get('body')).trim(), date: f.get('date') || today(),
+      display: video || f.get('display') === 'popup' ? 'popup' : 'bell', video });
+    if (!video) delete a.video;
     if (existing) Object.assign(existing, a);
     else { a.id = uid(); A.draft.announcements.unshift(a); } // new id so users see the bell dot
     markDirty();
@@ -1354,6 +1446,49 @@ function showAnnEditor(id) {
   });
 }
 
+/* Announcement video: uploaded straight to the repo (media/), shown to users only after
+   the announcement is saved and published. */
+const VIDEO_MAX_MB = 25;
+function bindAnnVideo() {
+  const file = $('#ann-vfile'), prev = $('#ann-vprev'), hidden = $('#ann-video'), note = $('#ann-vnote'), del = $('#ann-vdel');
+  const lockDisp = () => {
+    const has = !!hidden.value;
+    document.querySelectorAll('#ann-disp input').forEach((r) => { r.disabled = has && r.value === 'bell'; if (has && r.value === 'popup') r.checked = true; });
+  };
+  lockDisp();
+  file.addEventListener('change', async () => {
+    const f = file.files[0];
+    file.value = '';
+    if (!f) return;
+    if (!/^video\//.test(f.type) && !/\.(mp4|webm|mov)$/i.test(f.name)) return errBox('ann-err', 'Fail ini bukan video. Pilih fail MP4.');
+    if (f.size > VIDEO_MAX_MB * 1024 * 1024) return errBox('ann-err', `Video terlalu besar (${(f.size / 1048576).toFixed(1)} MB). Maksimum ${VIDEO_MAX_MB} MB: kecilkan atau pendekkan video dahulu.`);
+    errBox('ann-err', '');
+    S.vidUploading = true;
+    const btn = $('#ann-vbtn'); btn.classList.add('busy');
+    note.textContent = `Sedang muat naik video (${(f.size / 1048576).toFixed(1)} MB)… Jangan tutup halaman ini.`;
+    try {
+      const ext = (f.name.match(/\.(mp4|webm|mov)$/i) || [])[1] || (f.type.includes('webm') ? 'webm' : f.type.includes('quicktime') ? 'mov' : 'mp4');
+      const path = `media/ann-${Date.now().toString(36)}.${ext.toLowerCase()}`;
+      const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+      const repo = S.config.repo;
+      await gh(A.token, `${repoPath(repo)}/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: 'Muat naik video pengumuman (dari OSC Admin)', content: b64, branch: repo.branch }) });
+      hidden.value = path;
+      prev.src = URL.createObjectURL(f);
+      prev.classList.remove('hidden'); del.classList.remove('hidden');
+      const txt = [...btn.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.trim()); if (txt) txt.nodeValue = ' Tukar video';
+      note.textContent = '✅ Video dimuat naik. Tekan Tambah / Kemas kini, kemudian Simpan Data. Pengumuman video hanya keluar sebagai pop-up.';
+      lockDisp();
+    } catch (err) {
+      errBox('ann-err', 'Video gagal dimuat naik: ' + (err.message || err));
+      note.textContent = `MP4 disyorkan, maksimum ${VIDEO_MAX_MB} MB.`;
+    } finally { S.vidUploading = false; btn.classList.remove('busy'); }
+  });
+  del.addEventListener('click', () => {
+    hidden.value = ''; prev.removeAttribute('src'); prev.load(); prev.classList.add('hidden'); del.classList.add('hidden');
+    note.textContent = `MP4 disyorkan, maksimum ${VIDEO_MAX_MB} MB. Pengumuman video hanya keluar sebagai pop-up (tidak masuk loceng).`;
+    lockDisp();
+  });
+}
 async function publish(btn) {
   if (!A.dirty) return toast('Tiada perubahan untuk disimpan.');
   await busy(btn, async () => {
@@ -1459,6 +1594,13 @@ const ACTIONS = {
     L.splice(i, 1); markDirty(); closeSheet('linked'); renderAdmin(); toast('Pautan dipadam (belum diterbit)');
   },
   'ann-edit': (el) => showAnnEditor(el.dataset.id),
+  'pop-ok': (el) => popOk(el.dataset.id),
+  'pop-sound': () => {
+    const v = $('#pop-video');
+    if (!v) return;
+    v.muted = false; v.currentTime = 0; v.play().catch(() => {});
+    $('#pop-snd').classList.add('hidden');
+  },
   'ann-del': (el) => {
     const a = A.draft.announcements, i = a.findIndex((x) => x.id === el.dataset.id);
     if (i < 0 || !confirm(`Padam pengumuman "${a[i].title}"?`)) return;
@@ -1562,15 +1704,21 @@ function previewBanner() {
   S.installEvt = window.__bip || null; // captured early in index.html
   const lastVer = load('osc.ver', null);
   if (!PREVIEW) {
-    if (lastVer && lastVer !== APP_VERSION) setTimeout(() => toast(`✨ ${t('updatedTo')} ${APP_VERSION}`, 3500), 3200);
+    if (lastVer && lastVer !== APP_VERSION) save('osc.verPending', true); // new version: pop up what's new
     save('osc.ver', APP_VERSION);
   }
+  S.verChanged = !PREVIEW && load('osc.verPending', false);
   let loaded = false;
-  runSplash(() => loaded, () => { animateView(); maybeShowInstall(); });
+  runSplash(() => loaded, () => {
+    S.splashDone = true;
+    animateView();
+    Promise.resolve(maybeShowInstall()).catch(() => {}).finally(() => { S.installChecked = true; showPopups(); });
+  });
   render();
   await loadData();
   loaded = true;
   render();
+  showPopups();
   loadConfig();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     // OSC Admin (served from the separate osc-admin repo) has its own small service worker,
