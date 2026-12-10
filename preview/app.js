@@ -15,7 +15,7 @@
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
    Elemen ke-3 = HANYA perkara yang pengguna nampak/guna (tiada apa-apa tentang admin).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
-const APP_VERSION = '2.1';
+const APP_VERSION = '2.2';
 const PREVIEW = !!window.OSC_PREVIEW;
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
    so every request is recorded in one place. Update this if the session changes. */
@@ -24,6 +24,12 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
+  ['2.2', '2026-12-10', [
+    { en: 'A warm welcome for new users: a short introduction video, then choose your language', ms: 'Sambutan untuk pengguna baru: video pengenalan ringkas, kemudian pilih bahasa', ar: 'ترحيب بالمستخدمين الجدد: فيديو تعريفي قصير ثم اختيار اللغة' }
+  ], [
+    'Panel Admin → Pengguna Baru: susun paparan untuk pengguna baru (Video, Pilih bahasa, Mesej); tambah, susun, edit, padam dan cuba',
+    'Pautan uji: tambah ?mula di hujung alamat untuk lihat paparan pengguna baru'
+  ]],
   ['2.1', '2026-12-10', [
     { en: 'Important announcements now pop up when you open the app: read it, then tap OK', ms: 'Pengumuman penting kini terpapar sebaik app dibuka: baca, kemudian tekan OK', ar: 'تظهر الإعلانات المهمة الآن عند فتح التطبيق: اقرأها ثم اضغط حسنًا' },
     { en: 'What is new in each update is shown as soon as the app opens', ms: 'Apa yang baru dalam setiap kemas kini dipaparkan sebaik app dibuka', ar: 'يُعرض ما الجديد في كل تحديث فور فتح التطبيق' },
@@ -186,7 +192,7 @@ const STR = {
     deskStep1: 'Click the install icon in the address bar, or the browser menu.', deskStep2: 'Choose <b>"Install One Stop Center"</b>.',
     preparing: 'Preparing…', preparingSub: 'Chrome is getting the app ready. Tap the screen and wait a moment, the button will change to "Install App".',
     readySub: 'Ready! Tap the button above to install.', slowSub: 'Still not ready? Use the manual steps below.', notReady: 'Not ready yet. Please wait a few more seconds.',
-    popOk: 'OK', popNext: 'Next', annOne: 'Announcement',
+    popOk: 'OK', popNext: 'Next', annOne: 'Announcement', skip: 'Skip', getStarted: 'Get started', chooseLang: 'Choose your language', chooseLangSub: 'You can change it later in Settings.',
     introVideo: 'Introduction video', introVideoSub: 'Meet One Stop Center (1 min)',
     introTitle: 'Meet One Stop Center 🎉', tapSound: 'Tap for sound', watchAgain: 'Watch again',
     copyLink: 'Copy link', linkCopied: 'Link copied. Paste it in Chrome or Safari.',
@@ -226,7 +232,7 @@ const STR = {
     deskStep1: 'Klik ikon pasang di bar alamat, atau menu browser.', deskStep2: 'Pilih <b>"Install One Stop Center"</b>.',
     preparing: 'Menyediakan…', preparingSub: 'Chrome sedang menyediakan app. Sentuh skrin dan tunggu sebentar, butang akan bertukar jadi "Pasang App".',
     readySub: 'Sedia! Tekan butang di atas untuk pasang.', slowSub: 'Masih belum sedia? Guna cara manual di bawah.', notReady: 'Belum sedia. Sila tunggu beberapa saat lagi.',
-    popOk: 'OK', popNext: 'Seterusnya', annOne: 'Pengumuman',
+    popOk: 'OK', popNext: 'Seterusnya', annOne: 'Pengumuman', skip: 'Langkau', getStarted: 'Mula', chooseLang: 'Pilih bahasa anda', chooseLangSub: 'Boleh ditukar kemudian di Tetapan.',
     introVideo: 'Video pengenalan', introVideoSub: 'Kenali One Stop Center (1 minit)',
     introTitle: 'Kenali One Stop Center 🎉', tapSound: 'Tekan untuk bunyi', watchAgain: 'Tonton semula',
     copyLink: 'Salin link', linkCopied: 'Link disalin. Paste di Chrome atau Safari.',
@@ -266,7 +272,7 @@ const STR = {
     deskStep1: 'انقر أيقونة التثبيت في شريط العنوان أو قائمة المتصفح.', deskStep2: 'اختر <b>"Install One Stop Center"</b>.',
     preparing: 'جارٍ التحضير…', preparingSub: 'يقوم Chrome بتجهيز التطبيق. المس الشاشة وانتظر قليلاً، وسيتحول الزر إلى "تثبيت التطبيق".',
     readySub: 'جاهز! اضغط الزر أعلاه للتثبيت.', slowSub: 'لم يجهز بعد؟ استخدم الخطوات اليدوية أدناه.', notReady: 'لم يجهز بعد. يرجى الانتظار بضع ثوانٍ.',
-    popOk: 'حسنًا', popNext: 'التالي', annOne: 'إعلان',
+    popOk: 'حسنًا', popNext: 'التالي', annOne: 'إعلان', skip: 'تخطي', getStarted: 'ابدأ', chooseLang: 'اختر لغتك', chooseLangSub: 'يمكنك تغييرها لاحقًا من الإعدادات.',
     introVideo: 'فيديو تعريفي', introVideoSub: 'تعرّف على One Stop Center (دقيقة واحدة)',
     introTitle: 'تعرّف على One Stop Center 🎉', tapSound: 'اضغط لتشغيل الصوت', watchAgain: 'شاهد مرة أخرى',
     copyLink: 'نسخ الرابط', linkCopied: 'تم نسخ الرابط. الصقه في Chrome أو Safari.',
@@ -374,10 +380,18 @@ function guessRepo() {
   const name = new URL(document.baseURI).pathname.split('/').filter(Boolean)[0] || ''; // OSC Admin: <base href="/OneStopCenter/">
   return { owner, name, branch: 'main' };
 }
+/* New users (first visit on a phone) go through these screens before the Home page.
+   The admin sets them in Panel Admin → Pengguna Baru. Types: video, language, message. */
+const DEFAULT_ONB = { enabled: true, steps: [
+  { id: 'onb-video', type: 'video', title: 'Kenali One Stop Center 🎉', body: '', video: 'assets/osc-intro.mp4' },
+  { id: 'onb-lang', type: 'language' }
+] };
+const ONB_TYPES = { video: ['video', 'Video'], language: ['globe', 'Pilih bahasa'], message: ['megaphone', 'Mesej'] };
 function normalize(d) {
   d = d || {};
   d.school = d.school || {};
   d.announcements = Array.isArray(d.announcements) ? d.announcements : [];
+  d.onboarding = d.onboarding && Array.isArray(d.onboarding.steps) ? d.onboarding : clone(DEFAULT_ONB);
   d.links = (Array.isArray(d.links) ? d.links : []).map((l) => Object.assign(
     { id: uid(), title: '', description: '', url: '', category: 'SCHOOL', icon: 'globe', image: '', color: 'blue', quickAccess: true, featured: false, main: false }, l));
   return d;
@@ -406,7 +420,7 @@ function versionAnnouncement() {
 }
 /* Admin chooses per announcement: 'popup' (shown after the splash screen, then kept in the bell)
    or 'bell' (bell only). Announcements with a video are pop-up only. */
-const safeVideo = (v) => (/^media\/[\w.-]+\.(mp4|webm|mov)$/i.test(String(v || '')) ? String(v) : '');
+const safeVideo = (v) => (/^(media\/[\w.-]+|assets\/osc-intro)\.(mp4|webm|mov)$/i.test(String(v || '')) ? String(v) : '');
 const isPopup = (a) => !!safeVideo(a.video) || a.display === 'popup';
 const KEY_POP = PREVIEW ? 'osc.pv.popSeen' : 'osc.popSeen';
 function allAnnouncements() {
@@ -718,6 +732,63 @@ function popOk(id) {
     showPopups();
   }, 250);
 }
+/* ---------------- New user screens (onboarding) ---------------- */
+const KEY_ONB = PREVIEW ? 'osc.pv.onboarded' : 'osc.onboarded';
+const onbSteps = (o) => (o && o.enabled !== false && Array.isArray(o.steps) ? o.steps : [])
+  .filter((st) => ONB_TYPES[st.type] && (st.type !== 'video' || safeVideo(st.video)));
+function needOnboarding() {
+  if (/[?&]mula\b/.test(location.search)) return true; // test link: ...?mula always shows it
+  if (load(KEY_ONB, false)) return false;
+  if (!PREVIEW && S.hadVersion) return false; // already used the app before this feature existed
+  return onbSteps(S.data.onboarding).length > 0;
+}
+function runOnboarding(cfg = S.data.onboarding) {
+  return new Promise((resolve) => {
+    const steps = onbSteps(cfg);
+    if (!steps.length || $('#onb')) return resolve();
+    const el = document.createElement('div');
+    el.id = 'onb';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    let i = 0;
+    const show = () => {
+      const st = steps[i], last = i === steps.length - 1;
+      const dots = steps.length > 1 ? `<div class="onb-dots">${steps.map((_, k) => `<i class="${k === i ? 'on' : k < i ? 'done' : ''}"></i>`).join('')}</div>` : '<div></div>';
+      const next = `<button class="g-btn" data-act="onb-next">${last ? t('getStarted') : t('popNext')} ${icon('right')}</button>`;
+      let body = '';
+      if (st.type === 'video') {
+        body = `${st.title ? `<h2>${esc(st.title)}</h2>` : ''}
+          <div class="g-vid"><video id="onb-video" src="${esc(safeVideo(st.video))}" ${st.video === 'assets/osc-intro.mp4' ? 'poster="assets/osc-intro.jpg"' : ''} playsinline muted autoplay preload="auto" data-act="onb-vtap"></video>
+            <button class="g-snd" id="onb-snd" data-act="onb-sound">🔊 ${t('tapSound')}</button></div>
+          ${st.body ? `<p class="g-sub">${esc(st.body)}</p>` : ''}`;
+        S.onbVideoShown = true;
+      } else if (st.type === 'language') {
+        body = `<div class="onb-ic">${icon('globe')}</div><h2>${t('chooseLang')}</h2><p class="g-sub">${t('chooseLangSub')}</p>
+          <div class="onb-langs">${Object.entries(LANGS).map(([k, name]) => `<button class="onb-lang ${S.prefs.lang === k ? 'on' : ''}" data-act="onb-lang" data-v="${k}" lang="${k}">
+            <span>${name}</span>${S.prefs.lang === k ? icon('check') : ''}</button>`).join('')}</div>`;
+      } else {
+        body = `<div class="onb-ic">${icon('megaphone')}</div><h2>${esc(st.title || '')}</h2>${st.body ? `<p class="onb-msg">${esc(st.body)}</p>` : ''}`;
+      }
+      el.innerHTML = `<div class="g-in onb-in"><div class="onb-top">${dots}<button class="onb-skip" data-act="onb-skip">${t('skip')}</button></div>
+        <div class="onb-body">${body}</div>${next}</div>`;
+      const v = $('#onb-video');
+      if (v) v.addEventListener('ended', () => { const b = $('#onb-snd'); if (b) { b.classList.remove('hidden'); b.textContent = '↻ ' + t('watchAgain'); } });
+    };
+    const finish = () => {
+      $('#onb-video')?.pause();
+      if (cfg === S.data.onboarding) save(KEY_ONB, true);
+      el.classList.remove('show');
+      setTimeout(() => { el.remove(); if (!$('#sheets').children.length) document.body.style.overflow = ''; resolve(); }, 300);
+    };
+    el._next = () => { $('#onb-video')?.pause(); if (++i >= steps.length) finish(); else show(); };
+    el._skip = finish;
+    el._show = show;
+    show();
+    document.body.appendChild(el);
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => el.classList.add('show'));
+  });
+}
 function showHelp() {
   const sc = school();
   const contact = [
@@ -843,6 +914,7 @@ function showInstallGate(mode = installMode(), introOnly = false) {
   document.body.appendChild(el);
   document.body.style.overflow = 'hidden';
   requestAnimationFrame(() => el.classList.add('show'));
+  if (!introOnly && S.onbVideoShown) return gateSteps(el); // the new-user screens already showed the video
   const v = $('#g-video');
   v.addEventListener('ended', () => { const b = $('#g-snd'); if (b) { b.classList.remove('hidden'); b.textContent = '↻ ' + t('watchAgain'); } });
 }
@@ -852,6 +924,9 @@ function gateNext() {
   if (!el) return;
   $('#g-video')?.pause();
   if (S.installEvt) return gateInstall();
+  gateSteps(el);
+}
+function gateSteps(el) {
   el.innerHTML = el._install;
   if (!S.installEvt && $('#g-install')) {
     // Chrome may take a while (it wants a tap and some time on the page). If it never comes, show the manual way.
@@ -1098,15 +1173,16 @@ function markDirty() { A.dirty = true; const d = $('#dirty'); if (d) d.classList
 function renderAdmin() {
   const body = sheetBody('admin');
   if (!body) return;
-  const tabs = [['links', 'link', 'Pautan'], ['ann', 'megaphone', 'Pengumuman'], ['school', 'home', 'Sekolah'], ['security', 'shield', 'Keselamatan']];
+  const tabs = [['links', 'link', 'Pautan'], ['ann', 'megaphone', 'Pengumuman'], ['onb', 'users', 'Pengguna Baru'], ['school', 'home', 'Sekolah'], ['security', 'shield', 'Keselamatan']];
   if (PREVIEW) { tabs.unshift(['release', 'upload', 'Versi App']); tabs.push(['history', 'clock', 'Sejarah']); }
-  const pane = { release: adminRelease, links: adminLinks, ann: adminAnn, school: adminSchool, security: adminSecurity, history: adminHistory }[A.tab]();
-  const cols = tabs.length > 5 ? Math.ceil(tabs.length / 2) : tabs.length;
+  const pane = { release: adminRelease, links: adminLinks, ann: adminAnn, onb: adminOnb, school: adminSchool, security: adminSecurity, history: adminHistory }[A.tab]();
+  const cols = tabs.length > 4 ? Math.ceil(tabs.length / 2) : tabs.length;
   body.innerHTML = `<div class="seg tabs" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${tabs.map(([id, ic, label]) => `<button class="${A.tab === id ? 'on' : ''}" data-act="admin-tab" data-tab="${id}">${icon(ic)}${label}</button>`).join('')}</div>
     <div id="dirty" class="dirty-bar ${A.dirty ? '' : 'hidden'}">${icon('info')} Ada perubahan belum disimpan. Tekan <b>Simpan Data</b>.</div>${pane}`;
   if (A.tab === 'security') bindSecurityForms();
   if (A.tab === 'release') loadReleaseInfo();
   if (A.tab === 'history') loadHistory();
+  if (A.tab === 'onb') $('#onb-enabled')?.addEventListener('change', (e) => { A.draft.onboarding.enabled = e.target.checked; markDirty(); });
   if (A.tab === 'school') {
     body.querySelectorAll('[data-school]').forEach((el) => el.addEventListener('input', () => { A.draft.school[el.dataset.school] = el.value; markDirty(); }));
   }
@@ -1251,6 +1327,58 @@ function adminAnn() {
       <button class="btn ghost" style="color:#e11d48" data-act="ann-del" data-id="${esc(x.id)}">${icon('trash')} Padam</button></div></div>`).join('')
       : emptyBox('megaphone', 'Tiada pengumuman', '')}
     <p class="foot-note">Pengumuman terbaru dipaparkan di atas. <b>Pop-up</b>: keluar sekali selepas skrin pembuka, pengguna tekan OK, kemudian kekal dalam loceng 🔔. <b>Loceng sahaja</b>: hanya titik pada loceng. Pengumuman <b>video</b> hanya keluar sebagai pop-up.</p>`;
+}
+function adminOnb() {
+  const o = A.draft.onboarding, L = o.steps;
+  const sub = (st) => st.type === 'language' ? 'English • Bahasa Melayu • العربية'
+    : st.type === 'video' ? (safeVideo(st.video) ? (st.title || (st.video === 'assets/osc-intro.mp4' ? 'Video pengenalan One Stop Center' : 'Video')) : '⚠ Belum ada video') : (st.title || '⚠ Tiada tajuk');
+  return `<label class="check"><input type="checkbox" id="onb-enabled" ${o.enabled !== false ? 'checked' : ''}><div><b>Paparan pengguna baru</b><span>Keluar sekali sahaja, kali pertama telefon itu membuka app, sebelum halaman Utama</span></div></label>
+    ${L.length ? `<div class="list">${L.map((st, i) => `<div class="row c-blue">
+      <button class="row-main" data-act="onb-edit" data-i="${i}"><span class="qicon">${icon(ONB_TYPES[st.type][0])}</span>
+        <span class="row-txt"><b>Paparan ${i + 1}: ${ONB_TYPES[st.type][1]}</b><span>${esc(sub(st))}</span></span></button>
+      <button class="icon-btn" data-act="onb-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Naik">${icon('up')}</button>
+      <button class="icon-btn" data-act="onb-move" data-i="${i}" data-dir="1" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Turun">${icon('down')}</button>
+    </div>`).join('')}</div>` : emptyBox('users', 'Tiada paparan', 'Tambah paparan di bawah.')}
+    <div class="grp-label">Tambah paparan</div>
+    <div class="shape-pick">${Object.entries(ONB_TYPES).map(([k, [ic, label]]) => `<button type="button" class="shape-box" data-act="onb-add" data-type="${k}"><span class="disp-ic">${icon(ic)}</span><b>${label}</b><small>${{ video: 'Muat naik video', language: '3 bahasa', message: 'Tajuk & teks' }[k]}</small></button>`).join('')}</div>
+    <button class="btn ghost block" data-act="onb-try" style="margin-top:14px">${icon('smartphone')} Cuba paparan pengguna baru</button>
+    <p class="foot-note">Susunan di sini = turutan paparan. Tekan paparan untuk edit atau padam. Tekan <b>Simpan Data</b>, kemudian <b>Terbitkan ke umum</b>. Untuk uji di telefon, buka app dengan <b>?mula</b> di hujung alamat.</p>`;
+}
+function showOnbEditor(i) {
+  const L = A.draft.onboarding.steps, st = L[i];
+  if (!st) return;
+  const vid = safeVideo(st.video);
+  const del = `<button type="button" class="btn danger" data-act="onb-del" data-i="${i}">${icon('trash')}</button>`;
+  openSheet('onbed', `Paparan ${i + 1}: ${ONB_TYPES[st.type][1]}`, st.type === 'language'
+    ? `<div class="note">Pengguna memilih bahasa app: English, Bahasa Melayu atau العربية. Bahasa yang dipilih terus digunakan di halaman Utama. Tiada tetapan lain untuk paparan ini.</div>
+       <div style="display:flex;gap:10px;margin-top:14px">${del}<button type="button" class="btn block" data-act="close-sheet-onbed">${icon('check')} OK</button></div>`
+    : `<form id="onb-form">
+    <label class="field"><span>Tajuk${st.type === 'message' ? ' *' : ''}</span><input class="input" name="title" value="${esc(st.title || '')}" ${st.type === 'message' ? 'required' : ''} maxlength="80"></label>
+    <label class="field"><span>Teks</span><textarea class="input" name="body" maxlength="600">${esc(st.body || '')}</textarea></label>
+    ${st.type === 'video' ? `<div class="field"><span>Video *</span>
+      <div class="vid-up">
+        <video id="onbv-vprev" class="${vid ? '' : 'hidden'}" ${vid ? `src="${esc(vid)}"` : ''} controls playsinline preload="metadata"></video>
+        <div class="logo-btns">
+          <label class="btn ghost" id="onbv-vbtn">${icon('video')} ${vid ? 'Tukar video' : 'Muat naik video'}<input type="file" id="onbv-vfile" accept="video/mp4,video/webm,video/quicktime" class="sr"></label>
+          <button type="button" class="btn ghost ${vid ? '' : 'hidden'}" id="onbv-vdel" style="color:#e11d48">${icon('trash')} Buang video</button>
+        </div>
+      </div>
+      <input type="hidden" name="video" id="onbv-video" value="${esc(vid)}">
+      <small id="onbv-vnote">MP4 disyorkan (potret sesuai untuk telefon), maksimum ${VIDEO_MAX_MB} MB.</small></div>` : ''}
+    <div id="onbv-err" class="hidden"></div>
+    <div style="display:flex;gap:10px;margin-top:8px">${del}<button class="btn block" type="submit">${icon('check')} Kemas kini</button></div></form>`, { full: true, back: true });
+  if (st.type === 'language') return;
+  if (st.type === 'video') bindVideoField('onbv');
+  $('#onb-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (S.vidUploading) return errBox('onbv-err', 'Tunggu sehingga video selesai dimuat naik.');
+    const f = new FormData(e.target);
+    if (st.type === 'video' && !safeVideo(f.get('video'))) return errBox('onbv-err', 'Sila muat naik video dahulu.');
+    Object.assign(st, { title: String(f.get('title') || '').trim(), body: String(f.get('body') || '').trim() });
+    if (st.type === 'video') st.video = safeVideo(f.get('video'));
+    markDirty(); closeSheet('onbed'); renderAdmin();
+    toast('Paparan dikemas kini (belum diterbit)');
+  });
 }
 function adminSchool() {
   const sc = A.draft.school;
@@ -1450,43 +1578,50 @@ function showAnnEditor(id) {
    the announcement is saved and published. */
 const VIDEO_MAX_MB = 25;
 function bindAnnVideo() {
-  const file = $('#ann-vfile'), prev = $('#ann-vprev'), hidden = $('#ann-video'), note = $('#ann-vnote'), del = $('#ann-vdel');
+  const hidden = $('#ann-video');
   const lockDisp = () => {
     const has = !!hidden.value;
     document.querySelectorAll('#ann-disp input').forEach((r) => { r.disabled = has && r.value === 'bell'; if (has && r.value === 'popup') r.checked = true; });
   };
   lockDisp();
+  bindVideoField('ann', lockDisp, ' Pengumuman video hanya keluar sebagai pop-up (tidak masuk loceng).');
+}
+/* A video field: <pfx>-vfile, -vprev, -video (hidden path), -vnote, -vdel, -vbtn, -err. */
+function bindVideoField(pfx, onChange = () => {}, extra = '') {
+  const g = (k) => $(`#${pfx}-${k}`);
+  const file = g('vfile'), prev = g('vprev'), hidden = g('video'), note = g('vnote'), del = g('vdel');
+  const errId = `${pfx}-err`;
   file.addEventListener('change', async () => {
     const f = file.files[0];
     file.value = '';
     if (!f) return;
-    if (!/^video\//.test(f.type) && !/\.(mp4|webm|mov)$/i.test(f.name)) return errBox('ann-err', 'Fail ini bukan video. Pilih fail MP4.');
-    if (f.size > VIDEO_MAX_MB * 1024 * 1024) return errBox('ann-err', `Video terlalu besar (${(f.size / 1048576).toFixed(1)} MB). Maksimum ${VIDEO_MAX_MB} MB: kecilkan atau pendekkan video dahulu.`);
-    errBox('ann-err', '');
+    if (!/^video\//.test(f.type) && !/\.(mp4|webm|mov)$/i.test(f.name)) return errBox(errId, 'Fail ini bukan video. Pilih fail MP4.');
+    if (f.size > VIDEO_MAX_MB * 1024 * 1024) return errBox(errId, `Video terlalu besar (${(f.size / 1048576).toFixed(1)} MB). Maksimum ${VIDEO_MAX_MB} MB: kecilkan atau pendekkan video dahulu.`);
+    errBox(errId, '');
     S.vidUploading = true;
-    const btn = $('#ann-vbtn'); btn.classList.add('busy');
+    const btn = g('vbtn'); btn.classList.add('busy');
     note.textContent = `Sedang muat naik video (${(f.size / 1048576).toFixed(1)} MB)… Jangan tutup halaman ini.`;
     try {
       const ext = (f.name.match(/\.(mp4|webm|mov)$/i) || [])[1] || (f.type.includes('webm') ? 'webm' : f.type.includes('quicktime') ? 'mov' : 'mp4');
-      const path = `media/ann-${Date.now().toString(36)}.${ext.toLowerCase()}`;
+      const path = `media/${pfx === 'ann' ? 'ann' : 'onb'}-${Date.now().toString(36)}.${ext.toLowerCase()}`;
       const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
       const repo = S.config.repo;
-      await gh(A.token, `${repoPath(repo)}/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: 'Muat naik video pengumuman (dari OSC Admin)', content: b64, branch: repo.branch }) });
+      await gh(A.token, `${repoPath(repo)}/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: `Muat naik video ${pfx === 'ann' ? 'pengumuman' : 'pengguna baru'} (dari OSC Admin)`, content: b64, branch: repo.branch }) });
       hidden.value = path;
       prev.src = URL.createObjectURL(f);
       prev.classList.remove('hidden'); del.classList.remove('hidden');
       const txt = [...btn.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.trim()); if (txt) txt.nodeValue = ' Tukar video';
-      note.textContent = '✅ Video dimuat naik. Tekan Tambah / Kemas kini, kemudian Simpan Data. Pengumuman video hanya keluar sebagai pop-up.';
-      lockDisp();
+      note.textContent = '✅ Video dimuat naik. Tekan Tambah / Kemas kini, kemudian Simpan Data.' + extra;
+      onChange();
     } catch (err) {
-      errBox('ann-err', 'Video gagal dimuat naik: ' + (err.message || err));
+      errBox(errId, 'Video gagal dimuat naik: ' + (err.message || err));
       note.textContent = `MP4 disyorkan, maksimum ${VIDEO_MAX_MB} MB.`;
     } finally { S.vidUploading = false; btn.classList.remove('busy'); }
   });
   del.addEventListener('click', () => {
     hidden.value = ''; prev.removeAttribute('src'); prev.load(); prev.classList.add('hidden'); del.classList.add('hidden');
-    note.textContent = `MP4 disyorkan, maksimum ${VIDEO_MAX_MB} MB. Pengumuman video hanya keluar sebagai pop-up (tidak masuk loceng).`;
-    lockDisp();
+    note.textContent = `MP4 disyorkan, maksimum ${VIDEO_MAX_MB} MB.` + extra;
+    onChange();
   });
 }
 async function publish(btn) {
@@ -1595,6 +1730,41 @@ const ACTIONS = {
   },
   'ann-edit': (el) => showAnnEditor(el.dataset.id),
   'pop-ok': (el) => popOk(el.dataset.id),
+  'onb-next': () => $('#onb')?._next(),
+  'onb-skip': () => $('#onb')?._skip(),
+  'onb-lang': (el) => { S.prefs.lang = el.dataset.v; applyPrefs(); render(); $('#onb')?._show(); },
+  'onb-sound': () => {
+    const v = $('#onb-video');
+    if (!v) return;
+    v.muted = false; v.currentTime = 0; v.play().catch(() => {});
+    $('#onb-snd').classList.add('hidden');
+  },
+  'onb-vtap': () => {
+    const v = $('#onb-video');
+    if (!v) return;
+    if (v.muted) return ACTIONS['onb-sound']();
+    if (v.paused) v.play().catch(() => {}); else v.pause();
+  },
+  'onb-edit': (el) => showOnbEditor(Number(el.dataset.i)),
+  'onb-add': (el) => {
+    const steps = A.draft.onboarding.steps, type = el.dataset.type;
+    if (type === 'language' && steps.some((st) => st.type === 'language')) return toast('Paparan pilih bahasa sudah ada.');
+    steps.push(type === 'language' ? { id: uid(), type } : { id: uid(), type, title: '', body: '', ...(type === 'video' ? { video: '' } : {}) });
+    markDirty(); renderAdmin();
+    if (type !== 'language') showOnbEditor(steps.length - 1);
+  },
+  'onb-move': (el) => {
+    const L = A.draft.onboarding.steps, i = Number(el.dataset.i), j = i + Number(el.dataset.dir);
+    if (j < 0 || j >= L.length) return;
+    [L[i], L[j]] = [L[j], L[i]]; markDirty(); renderAdmin();
+  },
+  'onb-try': () => { if (!onbSteps(A.draft.onboarding).length) return toast('Tiada paparan untuk dicuba.'); runOnboarding(A.draft.onboarding); },
+  'onb-del': (el) => {
+    const L = A.draft.onboarding.steps, i = Number(el.dataset.i);
+    if (!L[i] || !confirm(`Padam paparan ${i + 1} (${ONB_TYPES[L[i].type][1]})?`)) return;
+    L.splice(i, 1); markDirty(); closeSheet('onbed'); renderAdmin();
+  },
+  'close-sheet-onbed': () => closeSheet('onbed'),
   'pop-sound': () => {
     const v = $('#pop-video');
     if (!v) return;
@@ -1708,15 +1878,22 @@ function previewBanner() {
     save('osc.ver', APP_VERSION);
   }
   S.verChanged = !PREVIEW && load('osc.verPending', false);
-  let loaded = false;
+  S.hadVersion = !!lastVer;
+  let loaded = false, dataDone;
+  const dataReady = new Promise((r) => { dataDone = r; });
   runSplash(() => loaded, () => {
     S.splashDone = true;
     animateView();
-    Promise.resolve(maybeShowInstall()).catch(() => {}).finally(() => { S.installChecked = true; showPopups(); });
+    (async () => {
+      if (!load(KEY_ONB, false)) await Promise.race([dataReady, new Promise((r) => setTimeout(r, 6000))]); // new user: wait for the admin's screens
+      if (needOnboarding()) await runOnboarding();
+      await maybeShowInstall();
+    })().catch(() => {}).finally(() => { S.installChecked = true; showPopups(); });
   });
   render();
   await loadData();
   loaded = true;
+  dataDone();
   render();
   showPopups();
   loadConfig();
