@@ -38,7 +38,8 @@
       "color": "blue",
       "quickAccess": true,
       "featured": false,
-      "main": true
+      "main": true,
+      "hidden": true
     },
     {
       "id": "one-booking",
