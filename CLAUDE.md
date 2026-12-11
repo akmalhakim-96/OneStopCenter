@@ -25,6 +25,9 @@ Pemilik: admin Sekolah Tinta. **Balas dalam Bahasa Melayu, ringkas dan mudah.**
    jika belum wujud, salin dari `data/links.json` dahulu). `links.json` hanya berubah bila admin tekan
    **Terbitkan ke umum**, yang menyalin draf → `links.json` (dan fail app jika versi berbeza) dalam satu commit.
    Perubahan kandungan tidak menaikkan versi app.
+   **Pengecualian (atas permintaan admin):** butang 👁 sembunyi / tunjuk pautan dalam OSC Admin menukar
+   bendera `hidden` pautan itu sahaja, terus dalam `links.json` dan `draft.json` (tanpa Terbitkan). Pautan baru
+   dan semua perubahan lain tetap melalui draf + Terbitkan ke umum.
 4. Jangan letak token/password dalam kod atau commit.
 
 ## Versi

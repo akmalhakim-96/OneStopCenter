@@ -25,7 +25,8 @@ const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
   ['2.3', '2026-12-11', [], [
-    'Panel Admin → Pautan: butang 👁 untuk sembunyikan atau tunjuk semula pautan (juga dalam borang edit). Pautan tersembunyi tidak dipaparkan kepada cikgu di mana-mana'
+    'Panel Admin → Pautan: butang 👁 untuk sembunyikan atau tunjuk semula pautan. Berlaku terus kepada cikgu (~1 minit) tanpa Terbitkan ke umum; pautan baru masih perlu diterbitkan',
+    'Tab Sejarah: sembunyi / tunjuk pautan direkod sebagai tindakan Admin'
   ]],
   ['2.2', '2026-12-10', [
     { en: 'One box, many links: e.g. tap Sport Day to see Registration, Schedule and more', ms: 'Satu kotak, banyak pautan: contoh tekan Sport Day untuk lihat Pendaftaran, Jadual dan lain-lain', ar: 'صندوق واحد وروابط متعددة: مثلًا اضغط يوم الرياضة لترى التسجيل والجدول وغيرها' },
@@ -1298,6 +1299,7 @@ function commitWho(msg) {
   if (/^Kemas kini One Stop Center \(/.test(msg)) return ['Admin', 'Simpan Data'];
   if (/^Terbit /.test(msg)) return ['Admin', 'Terbit'];
   if (/^Muat naik video/.test(msg)) return ['Admin', 'Video'];
+  if (/^(Sembunyi|Tunjuk) pautan/.test(msg)) return ['Admin', 'Sembunyi / Tunjuk'];
   if (/^(Setup admin|Tukar password|Tukar token)/i.test(msg)) return ['Admin', 'Keselamatan'];
   return ['AI', 'Claude'];
 }
@@ -1340,7 +1342,7 @@ function adminLinks() {
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Naik">${icon('up')}</button>
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="1" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Turun">${icon('down')}</button>
     </div>`).join('')}</div>` : emptyBox('link', 'Tiada pautan', 'Tekan "Tambah Pautan Baru".')}
-    <p class="foot-note">Susunan di sini = susunan asal untuk semua pengguna. Tekan pautan untuk edit atau padam. Tekan 👁 untuk sembunyikan atau tunjuk semula pautan.</p>`;
+    <p class="foot-note">Susunan di sini = susunan asal untuk semua pengguna. Tekan pautan untuk edit atau padam. Tekan 👁 untuk sembunyikan atau tunjuk semula pautan: ia berlaku <b>terus</b> kepada cikgu (dalam ~1 minit) tanpa perlu Terbitkan.</p>`;
 }
 function adminAnn() {
   const a = A.draft.announcements;
@@ -1534,7 +1536,6 @@ function showLinkEditor(id) {
     </div></div>
     <label class="check"><input type="checkbox" name="featured" ${l.featured ? 'checked' : ''}><div><b>Label "Pilihan"</b><span>Tambah tanda "Pilihan" (Featured) pada kad lebar</span></div></label>
     <label class="check"><input type="checkbox" name="main" ${l.main ? 'checked' : ''}><div><b>Label MAIN</b><span>Untuk laman utama sekolah</span></div></label>
-    <label class="check"><input type="checkbox" name="hidden" ${l.hidden ? 'checked' : ''}><div><b>Sembunyikan pautan ini</b><span>Cikgu tidak nampak pautan ini. Boleh ditunjuk semula bila-bila masa</span></div></label>
     <div id="le-err" class="hidden"></div>
     <div style="display:flex;gap:10px;margin-top:8px">
       ${existing ? `<button type="button" class="btn danger" data-act="link-del" data-id="${esc(l.id)}">${icon('trash')}</button>` : ''}
@@ -1557,7 +1558,7 @@ function showLinkEditor(id) {
       title: String(f.get('title')).trim(), description: String(f.get('description')).trim(), url,
       category: String(f.get('category')).trim().toUpperCase() || 'SCHOOL', icon: f.get('icon') || 'globe', color: f.get('color') || 'blue',
       image: safeImg(f.get('image')),
-      quickAccess: f.has('quickAccess'), featured: f.has('featured'), main: f.has('main'), hidden: f.has('hidden'),
+      quickAccess: f.has('quickAccess'), featured: f.has('featured'), main: f.has('main'),
       shape: ['square', 'wide', 'auto'].includes(f.get('shape')) ? f.get('shape') : 'auto'
     });
     if (existing) { Object.assign(existing, l); if (!l.items) delete existing.items; } else A.draft.links.push(l);
@@ -1691,6 +1692,39 @@ function bindVideoField(pfx, onChange = () => {}, extra = '') {
     onChange();
   });
 }
+/* Hide / show a link: takes effect for teachers straight away (no "Terbitkan ke umum" needed).
+   Only the hidden flag of that one link is changed, in the live data and in the draft. A link that
+   was never published is only changed in the draft (it appears when it is published). */
+async function setLinkHidden(btn, i) {
+  const l = A.draft.links[i];
+  if (!l || btn.disabled) return;
+  const hide = !l.hidden;
+  btn.disabled = true; btn.classList.add('spin');
+  try {
+    const repo = S.config.repo, msg = `${hide ? 'Sembunyi' : 'Tunjuk'} pautan "${l.title}" (terus, dari OSC Admin)`;
+    let live = false;
+    for (const path of [...new Set([DATA_PATH, EDIT_PATH])]) {
+      const f = await ghGetFile(A.token, repo, path);
+      if (!f) continue;
+      const d = JSON.parse(f.text);
+      const x = (d.links || []).find((y) => y.id === l.id);
+      if (!x) continue;
+      if (hide) x.hidden = true; else delete x.hidden;
+      const sha = await ghPutFile(A.token, repo, path, JSON.stringify(d, null, 2) + '\n', f.sha, msg);
+      if (path === EDIT_PATH) A.sha = sha;
+      if (path === DATA_PATH) live = true;
+    }
+    if (hide) l.hidden = true; else delete l.hidden;
+    const u = S.data.links.find((y) => y.id === l.id);
+    if (u) { if (hide) u.hidden = true; else delete u.hidden; save('osc.cache', S.data); render(); }
+    if (!live && EDIT_PATH !== DATA_PATH) markDirty(); // not published yet: kept in the draft
+    renderAdmin();
+    toast(live ? `${hide ? '🙈' : '👁'} "${l.title}" ${hide ? 'disembunyikan' : 'ditunjuk semula'}. Cikgu akan nampak perubahan dalam ~1 minit.`
+      : `"${l.title}" belum diterbitkan: ${hide ? 'ia akan kekal tersembunyi' : 'ia akan dipaparkan'} bila anda Terbitkan ke umum.`, 4500);
+  } catch (err) {
+    toast(err.message || String(err), 5000);
+  } finally { if (btn.isConnected) { btn.disabled = false; btn.classList.remove('spin'); } }
+}
 async function publish(btn) {
   if (!A.dirty) return toast('Tiada perubahan untuk disimpan.');
   await busy(btn, async () => {
@@ -1791,13 +1825,7 @@ const ACTIONS = {
     [L[i], L[j]] = [L[j], L[i]];
     markDirty(); renderAdmin();
   },
-  'link-hide': (el) => {
-    const l = A.draft.links[Number(el.dataset.i)];
-    if (!l) return;
-    l.hidden = !l.hidden;
-    markDirty(); renderAdmin();
-    toast(l.hidden ? `"${l.title}" disembunyikan (belum diterbit)` : `"${l.title}" ditunjuk semula (belum diterbit)`);
-  },
+  'link-hide': (el) => setLinkHidden(el, Number(el.dataset.i)),
   'link-del': (el) => {
     const L = A.draft.links, i = L.findIndex((l) => l.id === el.dataset.id);
     if (i < 0 || !confirm(`Padam "${L[i].title}"?`)) return;
