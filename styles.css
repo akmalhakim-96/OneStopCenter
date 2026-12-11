@@ -784,3 +784,21 @@ html.lock, html.lock body { overflow: hidden; overscroll-behavior: none; }
 .onb-lang .ic { width: 20px; height: 20px; }
 .onb-msg { margin: 6px 0 0; line-height: 1.6; color: #dbe6ff; white-space: pre-line; font-size: 15px; }
 .shape-pick button.shape-box { width: 100%; font: inherit; color: inherit; cursor: pointer; }
+
+/* One box, many links */
+.grp-n { display: inline-flex; align-items: center; gap: 4px; width: fit-content; margin-top: 6px; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 800;
+  color: var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 12%, var(--surface)); white-space: nowrap; }
+.grp-n .ic { width: 12px; height: 12px; }
+.feat-body h3 .grp-n { margin: 0 0 0 6px; vertical-align: middle; }
+.row-txt .grp-n { margin-top: 4px; }
+.grid.d2 .grp-n, .grid.d3 .grp-n { font-size: 9.5px; padding: 2px 6px; }
+.grp-desc { margin: 0 0 14px; color: var(--muted); line-height: 1.5; }
+.li-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.li-row { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--border); }
+.li-n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; background: var(--accent); }
+.li-f { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.li-f .input { padding: 10px 12px; font-size: 14.5px; }
+.li-b { display: flex; flex-direction: column; gap: 2px; }
+.li-b .icon-btn { width: 32px; height: 28px; }
+.li-list.single .li-row { padding: 0; border: 0; background: none; }
+.li-list.single .li-n, .li-list.single .li-t, .li-list.single .li-b { display: none; }

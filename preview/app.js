@@ -25,9 +25,11 @@ const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
   ['2.2', '2026-12-10', [
+    { en: 'One box, many links: e.g. tap Sport Day to see Registration, Schedule and more', ms: 'Satu kotak, banyak pautan: contoh tekan Sport Day untuk lihat Pendaftaran, Jadual dan lain-lain', ar: 'صندوق واحد وروابط متعددة: مثلًا اضغط يوم الرياضة لترى التسجيل والجدول وغيرها' },
     { en: 'Cleaner cards and lists: category labels removed', ms: 'Kad dan senarai lebih kemas: label kategori dibuang', ar: 'بطاقات وقوائم أنظف: أُزيلت تسميات الفئات' },
     { en: 'A warm welcome for new users: a short introduction video, then choose your language', ms: 'Sambutan untuk pengguna baru: video pengenalan ringkas, kemudian pilih bahasa', ar: 'ترحيب بالمستخدمين الجدد: فيديو تعريفي قصير ثم اختيار اللغة' }
   ], [
+    'Panel Admin → Pautan: satu kotak boleh ada banyak pautan (Tambah pautan); jika satu sahaja, kotak terus membuka pautan itu',
     'Panel Admin: butang Keluar ditukar jadi Tutup (password kekal diingati di telefon ini); Log keluar kini di tab Keselamatan',
     'One Stop Center hanya untuk guru: medan Kategori disembunyikan dalam borang pautan (data asal disimpan)',
     'Panel Admin → Pengguna Baru: susun paparan untuk pengguna baru (Video, Pilih bahasa, Mesej); tambah, susun, edit, padam dan cuba',
@@ -195,7 +197,7 @@ const STR = {
     deskStep1: 'Click the install icon in the address bar, or the browser menu.', deskStep2: 'Choose <b>"Install One Stop Center"</b>.',
     preparing: 'Preparing…', preparingSub: 'Chrome is getting the app ready. Tap the screen and wait a moment, the button will change to "Install App".',
     readySub: 'Ready! Tap the button above to install.', slowSub: 'Still not ready? Use the manual steps below.', notReady: 'Not ready yet. Please wait a few more seconds.',
-    popOk: 'OK', popNext: 'Next', annOne: 'Announcement', skip: 'Skip', getStarted: 'Get started', chooseLang: 'Choose your language', chooseLangSub: 'You can change it later in Settings.',
+    nLinks: '{n} links', popOk: 'OK', popNext: 'Next', annOne: 'Announcement', skip: 'Skip', getStarted: 'Get started', chooseLang: 'Choose your language', chooseLangSub: 'You can change it later in Settings.',
     introVideo: 'Introduction video', introVideoSub: 'Meet One Stop Center (1 min)',
     introTitle: 'Meet One Stop Center 🎉', tapSound: 'Tap for sound', watchAgain: 'Watch again',
     copyLink: 'Copy link', linkCopied: 'Link copied. Paste it in Chrome or Safari.',
@@ -235,7 +237,7 @@ const STR = {
     deskStep1: 'Klik ikon pasang di bar alamat, atau menu browser.', deskStep2: 'Pilih <b>"Install One Stop Center"</b>.',
     preparing: 'Menyediakan…', preparingSub: 'Chrome sedang menyediakan app. Sentuh skrin dan tunggu sebentar, butang akan bertukar jadi "Pasang App".',
     readySub: 'Sedia! Tekan butang di atas untuk pasang.', slowSub: 'Masih belum sedia? Guna cara manual di bawah.', notReady: 'Belum sedia. Sila tunggu beberapa saat lagi.',
-    popOk: 'OK', popNext: 'Seterusnya', annOne: 'Pengumuman', skip: 'Langkau', getStarted: 'Mula', chooseLang: 'Pilih bahasa anda', chooseLangSub: 'Boleh ditukar kemudian di Tetapan.',
+    nLinks: '{n} pautan', popOk: 'OK', popNext: 'Seterusnya', annOne: 'Pengumuman', skip: 'Langkau', getStarted: 'Mula', chooseLang: 'Pilih bahasa anda', chooseLangSub: 'Boleh ditukar kemudian di Tetapan.',
     introVideo: 'Video pengenalan', introVideoSub: 'Kenali One Stop Center (1 minit)',
     introTitle: 'Kenali One Stop Center 🎉', tapSound: 'Tekan untuk bunyi', watchAgain: 'Tonton semula',
     copyLink: 'Salin link', linkCopied: 'Link disalin. Paste di Chrome atau Safari.',
@@ -275,7 +277,7 @@ const STR = {
     deskStep1: 'انقر أيقونة التثبيت في شريط العنوان أو قائمة المتصفح.', deskStep2: 'اختر <b>"Install One Stop Center"</b>.',
     preparing: 'جارٍ التحضير…', preparingSub: 'يقوم Chrome بتجهيز التطبيق. المس الشاشة وانتظر قليلاً، وسيتحول الزر إلى "تثبيت التطبيق".',
     readySub: 'جاهز! اضغط الزر أعلاه للتثبيت.', slowSub: 'لم يجهز بعد؟ استخدم الخطوات اليدوية أدناه.', notReady: 'لم يجهز بعد. يرجى الانتظار بضع ثوانٍ.',
-    popOk: 'حسنًا', popNext: 'التالي', annOne: 'إعلان', skip: 'تخطي', getStarted: 'ابدأ', chooseLang: 'اختر لغتك', chooseLangSub: 'يمكنك تغييرها لاحقًا من الإعدادات.',
+    nLinks: '{n} روابط', popOk: 'حسنًا', popNext: 'التالي', annOne: 'إعلان', skip: 'تخطي', getStarted: 'ابدأ', chooseLang: 'اختر لغتك', chooseLangSub: 'يمكنك تغييرها لاحقًا من الإعدادات.',
     introVideo: 'فيديو تعريفي', introVideoSub: 'تعرّف على One Stop Center (دقيقة واحدة)',
     introTitle: 'تعرّف على One Stop Center 🎉', tapSound: 'اضغط لتشغيل الصوت', watchAgain: 'شاهد مرة أخرى',
     copyLink: 'نسخ الرابط', linkCopied: 'تم نسخ الرابط. الصقه في Chrome أو Safari.',
@@ -409,7 +411,7 @@ function quickLinks() {
 function matches(l, q) {
   q = q.trim().toLowerCase();
   if (!q) return true;
-  return [l.title, l.description, l.category, l.url].some((v) => String(v || '').toLowerCase().includes(q));
+  return [l.title, l.description, l.category, l.url, ...linkItems(l).map((it) => it.title)].some((v) => String(v || '').toLowerCase().includes(q));
 }
 const categories = () => [...new Set(S.data.links.map((l) => l.category).filter(Boolean))];
 /* A changelog item is plain text (Malay) or { en, ms, ar } for the user's language. */
@@ -434,7 +436,20 @@ const seenList = () => (Array.isArray(S.seenAnn) ? S.seenAnn : S.seenAnn ? [S.se
 const hasNewAnn = () => S.prefs.badge && allAnnouncements().some((a) => !seenList().includes(a.id));
 
 /* ---------------- Link markup ---------------- */
+/* A box can hold several links (e.g. Sport Day: Pendaftaran, Jadual, ...). One link = opens straight away;
+   two or more = tapping the box shows the list of titles. */
+const linkItems = (l) => (Array.isArray(l.items) ? l.items.filter((it) => safeUrl(it.url)) : []);
+const isGroup = (l) => linkItems(l).length >= 2;
+const grpBadge = (l) => (isGroup(l) ? `<span class="grp-n">${icon('link')} ${t('nLinks').replace('{n}', linkItems(l).length)}</span>` : '');
+function showGroup(id) {
+  const l = linkById(id);
+  if (!l) return;
+  openSheet('grp', l.title, `${l.description ? `<p class="grp-desc">${esc(l.description)}</p>` : ''}
+    <div class="card">${linkItems(l).map((it) => `<a class="item c-${esc(l.color)}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener">
+      <span class="item-ic">${icon('link')}</span><span class="item-txt"><b>${esc(it.title || it.url)}</b></span>${icon('right')}</a>`).join('')}</div>`);
+}
 function linkAttrs(l) {
+  if (isGroup(l)) return `href="#" data-act="group" data-id="${esc(l.id)}"`;
   const u = safeUrl(l.url);
   return u ? `href="${esc(u)}" target="_blank" rel="noopener"` : `href="#" data-act="nolink"`;
 }
@@ -442,20 +457,20 @@ function bigCard(l) {
   return `<a class="qcard c-${esc(l.color)} ${l.main ? 'has-main' : ''}" ${linkAttrs(l)}>
     ${l.main ? `<span class="main-badge">${icon('home')}MAIN</span>` : ''}
     <div class="qcard-top"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span><span class="qgo">${icon('right')}</span></div>
-    <h3>${esc(l.title)}</h3><p>${esc(l.description)}</p></a>`;
+    <h3>${esc(l.title)}</h3><p>${esc(l.description)}</p>${grpBadge(l)}</a>`;
 }
 function featCard(l, tag = true) {
   return `<a class="feat c-${esc(l.color)}" ${linkAttrs(l)}>
     ${l.main ? `<span class="main-badge">${icon('home')}MAIN</span>` : ''}
     <span class="feat-icon${iconCls(l)}">${linkIcon(l)}</span>
-    <span class="feat-body"><h3>${esc(l.title)}${tag ? ` <span class="tag">${t('featured')}</span>` : ''}</h3><p>${esc(l.description)}</p></span>
+    <span class="feat-body"><h3>${esc(l.title)}${tag ? ` <span class="tag">${t('featured')}</span>` : ''}${grpBadge(l)}</h3><p>${esc(l.description)}</p></span>
     <span class="qgo">${icon('right')}</span></a>`;
 }
 function rowItem(l) {
   const fav = S.favs.includes(l.id);
   return `<div class="row c-${esc(l.color)}">
     <a class="row-main" ${linkAttrs(l)}><span class="qicon${iconCls(l)}">${linkIcon(l)}</span>
-      <span class="row-txt"><b>${esc(l.title)}</b><span>${esc(l.description)}</span></span></a>
+      <span class="row-txt"><b>${esc(l.title)}</b><span>${esc(l.description)}</span>${grpBadge(l)}</span></a>
     <button class="icon-btn ${fav ? 'on' : ''}" data-act="fav" data-id="${esc(l.id)}" aria-label="${t('favorites')}" aria-pressed="${fav}">${icon('star', fav ? 'fill' : '')}</button>
   </div>`;
 }
@@ -1312,7 +1327,7 @@ function adminLinks() {
     ${miniLayout(L)}
     ${L.length ? `<div class="list">${L.map((l, i) => `<div class="row c-${esc(l.color)}">
       <button class="row-main" data-act="link-edit" data-id="${esc(l.id)}"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span>
-        <span class="row-txt"><b>${esc(l.title || '(tiada nama)')}</b><span>${esc(l.url || '⚠ Tiada URL')}</span>
+        <span class="row-txt"><b>${esc(l.title || '(tiada nama)')}</b><span>${isGroup(l) ? `${linkItems(l).length} pautan: ${esc(linkItems(l).map((it) => it.title).join(', '))}` : esc(l.url || '⚠ Tiada URL')}</span>
         <i>${[l.quickAccess ? `AKSES PANTAS (${SH[shapeOf(l)]})` : 'LAMAN SAHAJA', l.featured && 'PILIHAN', l.main && 'MAIN'].filter(Boolean).join(' • ')}</i></span></button>
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Naik">${icon('up')}</button>
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="1" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Turun">${icon('down')}</button>
@@ -1487,8 +1502,10 @@ function showLinkEditor(id) {
   openSheet('linked', existing ? 'Edit Pautan' : 'Pautan Baru', `<form id="link-form">
     <label class="field"><span>Nama *</span><input class="input" name="title" value="${esc(l.title)}" required maxlength="60" placeholder="cth. Website Sekolah Tinta"></label>
     <label class="field"><span>Penerangan ringkas</span><textarea class="input" name="description" rows="2" style="min-height:0" maxlength="120" placeholder="cth. Tempahan bilik & makmal">${esc(l.description)}</textarea></label>
-    <label class="field"><span>URL (alamat pautan) *</span><input class="input" name="url" type="url" inputmode="url" value="${esc(l.url)}" required placeholder="https://…">
-      <small>Mesti bermula dengan https:// (atau mailto: / tel:)</small></label>
+    <div class="field"><span>Pautan dalam kotak ini *</span>
+      <div class="li-list" id="li-list">${(linkItems(l).length ? l.items : [{ title: '', url: l.url || 'https://' }]).map(liRow).join('')}</div>
+      <button type="button" class="btn ghost block" id="li-add">${icon('plus')} Tambah pautan</button>
+      <small>Satu pautan: kotak terus membuka pautan itu. Dua atau lebih: kotak memaparkan senarai tajuk (contoh Sport Day: Pendaftaran, Jadual acara…). URL mesti bermula dengan https://</small></div>
     <input type="hidden" name="category" value="${esc(l.category || 'SCHOOL')}"><!-- categories hidden: One Stop Center is for teachers only -->
     <div class="field"><span>Logo sendiri (pilihan)</span>
       <div class="logo-up">
@@ -1515,11 +1532,18 @@ function showLinkEditor(id) {
       <button class="btn block" type="submit">${icon('check')} ${existing ? 'Kemas kini' : 'Tambah'}</button></div>
     <p class="foot-note">${PREVIEW ? 'Perubahan disimpan dalam OSC Admin dahulu (<b>Simpan Data</b>), dan hanya keluar kepada umum selepas <b>Terbitkan ke umum</b>.' : 'Perubahan hanya diterbitkan selepas anda tekan <b>Simpan Data</b>.'}</p></form>`, { full: true, back: true });
   bindLogoUpload(l);
+  bindLinkRows();
   $('#link-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
-    const url = String(f.get('url') || '').trim();
-    if (!safeUrl(url) || /^https?:\/\/$/i.test(url)) return errBox('le-err', 'URL tidak sah. Contoh: https://www.sekolahtinta.edu.my');
+    const rows = [...document.querySelectorAll('#li-list .li-row')].map((r) => ({ title: r.querySelector('.li-t').value.trim(), url: r.querySelector('.li-u').value.trim() }))
+      .filter((r) => r.url && !/^https?:\/\/$/i.test(r.url));
+    if (!rows.length) return errBox('le-err', 'Masukkan sekurang-kurangnya satu URL. Contoh: https://www.sekolahtinta.edu.my');
+    const bad = rows.find((r) => !safeUrl(r.url));
+    if (bad) return errBox('le-err', `URL tidak sah: ${bad.url}. URL mesti bermula dengan https://`);
+    if (rows.length > 1 && rows.some((r) => !r.title)) return errBox('le-err', 'Setiap pautan perlu tajuk (contoh: Pendaftaran) bila ada lebih dari satu pautan.');
+    const url = rows.length === 1 ? rows[0].url : '';
+    if (rows.length > 1) l.items = rows.map((r) => ({ id: uid(), ...r })); else delete l.items;
     Object.assign(l, {
       title: String(f.get('title')).trim(), description: String(f.get('description')).trim(), url,
       category: String(f.get('category')).trim().toUpperCase() || 'SCHOOL', icon: f.get('icon') || 'globe', color: f.get('color') || 'blue',
@@ -1527,11 +1551,43 @@ function showLinkEditor(id) {
       quickAccess: f.has('quickAccess'), featured: f.has('featured'), main: f.has('main'),
       shape: ['square', 'wide', 'auto'].includes(f.get('shape')) ? f.get('shape') : 'auto'
     });
-    if (existing) Object.assign(existing, l); else A.draft.links.push(l);
+    if (existing) { Object.assign(existing, l); if (!l.items) delete existing.items; } else A.draft.links.push(l);
     markDirty();
     closeSheet('linked');
     renderAdmin();
     toast(existing ? 'Pautan dikemas kini (belum diterbit)' : 'Pautan ditambah (belum diterbit)');
+  });
+}
+/* Link editor: the list of links inside one box. */
+function liRow(it = { title: '', url: 'https://' }) {
+  return `<div class="li-row"><span class="li-n"></span><div class="li-f">
+      <input class="input li-t" value="${esc(it.title || '')}" maxlength="60" placeholder="Tajuk (cth. Pendaftaran)">
+      <input class="input li-u" type="url" inputmode="url" value="${esc(it.url || '')}" placeholder="https://…"></div>
+    <div class="li-b"><button type="button" class="icon-btn" data-li="up" aria-label="Naik">${icon('up')}</button>
+      <button type="button" class="icon-btn" data-li="down" aria-label="Turun">${icon('down')}</button>
+      <button type="button" class="icon-btn" data-li="del" aria-label="Buang" style="color:#e11d48">${icon('trash')}</button></div></div>`;
+}
+function bindLinkRows() {
+  const list = $('#li-list');
+  const refresh = () => {
+    const rows = [...list.children];
+    list.classList.toggle('single', rows.length === 1);
+    rows.forEach((r, i) => { r.querySelector('.li-n').textContent = i + 1; });
+  };
+  refresh();
+  $('#li-add').addEventListener('click', () => {
+    list.insertAdjacentHTML('beforeend', liRow());
+    refresh();
+    list.lastElementChild.querySelector('.li-t').focus();
+  });
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-li]');
+    if (!b) return;
+    const row = b.closest('.li-row');
+    if (b.dataset.li === 'up' && row.previousElementSibling) list.insertBefore(row, row.previousElementSibling);
+    if (b.dataset.li === 'down' && row.nextElementSibling) list.insertBefore(row.nextElementSibling, row);
+    if (b.dataset.li === 'del') { if (list.children.length > 1) row.remove(); else { row.querySelector('.li-u').value = 'https://'; row.querySelector('.li-t').value = ''; } }
+    refresh();
   });
 }
 function showAnnEditor(id) {
@@ -1664,6 +1720,7 @@ const ACTIONS = {
   tab: (el) => setTab(el.dataset.tab),
   'go-websites': () => { S.wQuery = S.query; setTab('websites'); },
   nolink: () => toast(t('noLink')),
+  group: (el) => showGroup(el.dataset.id),
   fav: (el) => {
     const id = el.dataset.id, i = S.favs.indexOf(id);
     if (i >= 0) S.favs.splice(i, 1); else S.favs.push(id);
