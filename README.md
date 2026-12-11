@@ -85,6 +85,7 @@ jadi semua permintaan direkod di satu tempat. **Sejarah:** Panel Admin → tab *
 
 | Versi | Tarikh | Perubahan |
 |---|---|---|
+| 2.3 | 2026-12-11 | Admin boleh sembunyikan / tunjuk semula pautan |
 | 2.2 | 2026-12-10 | Paparan pengguna baru (video pengenalan, pilih bahasa), boleh diubah dalam Panel Admin → Pengguna Baru |
 | 2.1 | 2026-12-10 | Pengumuman pop-up selepas skrin pembuka (termasuk apa yang baru), pengumuman video; admin pilih Pop-up atau Loceng sahaja |
 | 2.0 | 2026-12-08 | Video pengenalan One Stop Center (potret): keluar sebelum pasang app, dan dalam Tetapan |
