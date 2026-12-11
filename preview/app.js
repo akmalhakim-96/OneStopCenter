@@ -25,8 +25,10 @@ const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
   ['2.2', '2026-12-10', [
+    { en: 'Cleaner cards and lists: category labels removed', ms: 'Kad dan senarai lebih kemas: label kategori dibuang', ar: 'بطاقات وقوائم أنظف: أُزيلت تسميات الفئات' },
     { en: 'A warm welcome for new users: a short introduction video, then choose your language', ms: 'Sambutan untuk pengguna baru: video pengenalan ringkas, kemudian pilih bahasa', ar: 'ترحيب بالمستخدمين الجدد: فيديو تعريفي قصير ثم اختيار اللغة' }
   ], [
+    'One Stop Center hanya untuk guru: medan Kategori disembunyikan dalam borang pautan (data asal disimpan)',
     'Panel Admin → Pengguna Baru: susun paparan untuk pengguna baru (Video, Pilih bahasa, Mesej); tambah, susun, edit, padam dan cuba',
     'Pautan uji: tambah ?mula di hujung alamat untuk lihat paparan pengguna baru'
   ]],
@@ -439,7 +441,7 @@ function bigCard(l) {
   return `<a class="qcard c-${esc(l.color)} ${l.main ? 'has-main' : ''}" ${linkAttrs(l)}>
     ${l.main ? `<span class="main-badge">${icon('home')}MAIN</span>` : ''}
     <div class="qcard-top"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span><span class="qgo">${icon('right')}</span></div>
-    <h3>${esc(l.title)}</h3><p>${esc(l.description)}</p><span class="qcat">${esc(l.category)}</span></a>`;
+    <h3>${esc(l.title)}</h3><p>${esc(l.description)}</p></a>`;
 }
 function featCard(l, tag = true) {
   return `<a class="feat c-${esc(l.color)}" ${linkAttrs(l)}>
@@ -452,7 +454,7 @@ function rowItem(l) {
   const fav = S.favs.includes(l.id);
   return `<div class="row c-${esc(l.color)}">
     <a class="row-main" ${linkAttrs(l)}><span class="qicon${iconCls(l)}">${linkIcon(l)}</span>
-      <span class="row-txt"><b>${esc(l.title)}</b><span>${esc(l.description)}</span><i>${esc(l.category)}</i></span></a>
+      <span class="row-txt"><b>${esc(l.title)}</b><span>${esc(l.description)}</span></span></a>
     <button class="icon-btn ${fav ? 'on' : ''}" data-act="fav" data-id="${esc(l.id)}" aria-label="${t('favorites')}" aria-pressed="${fav}">${icon('star', fav ? 'fill' : '')}</button>
   </div>`;
 }
@@ -494,7 +496,7 @@ function homeBody() {
   if (!q.length) return head + emptyBox('link', t('noResults'), '');
   if (S.arranging) {
     return head + `<div class="list">${q.map((l, i) => `<div class="row c-${esc(l.color)}">
-      <span class="row-main"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span><span class="row-txt"><b>${esc(l.title)}</b><span>${esc(l.category)}</span></span></span>
+      <span class="row-main"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span><span class="row-txt"><b>${esc(l.title)}</b><span>${esc(l.description)}</span></span></span>
       <button class="icon-btn" data-act="qmove" data-id="${esc(l.id)}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Up">${icon('up')}</button>
       <button class="icon-btn" data-act="qmove" data-id="${esc(l.id)}" data-dir="1" ${i === q.length - 1 ? 'disabled' : ''} aria-label="Down">${icon('down')}</button>
     </div>`).join('')}</div>`;
@@ -546,15 +548,13 @@ function fitHome() {
 }
 
 function viewWebsites() {
-  const cats = categories();
   return `<div class="page"><h1 class="page-title">${t('websites')}</h1><p class="page-sub">${t('allWebsites')}</p>
     <label class="search flat">${icon('search')}<span class="sr">${t('searchPh')}</span>
       <input id="q-web" type="search" placeholder="${t('searchPh')}" value="${esc(S.wQuery)}" autocomplete="off"></label>
-    <div class="chips">${['ALL', ...cats].map((c) => `<button class="chip ${S.cat === c ? 'on' : ''}" data-act="cat" data-cat="${esc(c)}">${c === 'ALL' ? t('all') : esc(c)}</button>`).join('')}</div>
     <div id="web-body">${webBody()}</div></div>`;
 }
 function webBody() {
-  const res = S.data.links.filter((l) => (S.cat === 'ALL' || l.category === S.cat) && matches(l, S.wQuery));
+  const res = S.data.links.filter((l) => matches(l, S.wQuery)); // teachers only: no category filter
   return res.length ? `<div class="list">${res.map(rowItem).join('')}</div>` : emptyBox('search', t('noResults'), t('noResultsSub'));
 }
 
@@ -1312,7 +1312,7 @@ function adminLinks() {
     ${L.length ? `<div class="list">${L.map((l, i) => `<div class="row c-${esc(l.color)}">
       <button class="row-main" data-act="link-edit" data-id="${esc(l.id)}"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span>
         <span class="row-txt"><b>${esc(l.title || '(tiada nama)')}</b><span>${esc(l.url || '⚠ Tiada URL')}</span>
-        <i>${esc(l.category)}${l.quickAccess ? ` • AKSES PANTAS (${SH[shapeOf(l)]})` : ''}${l.featured ? ' • PILIHAN' : ''}${l.main ? ' • MAIN' : ''}</i></span></button>
+        <i>${[l.quickAccess ? `AKSES PANTAS (${SH[shapeOf(l)]})` : 'LAMAN SAHAJA', l.featured && 'PILIHAN', l.main && 'MAIN'].filter(Boolean).join(' • ')}</i></span></button>
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Naik">${icon('up')}</button>
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="1" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Turun">${icon('down')}</button>
     </div>`).join('')}</div>` : emptyBox('link', 'Tiada pautan', 'Tekan "Tambah Pautan Baru".')}
@@ -1480,14 +1480,12 @@ function bindLogoUpload(l) {
 function showLinkEditor(id) {
   const existing = id ? A.draft.links.find((l) => l.id === id) : null;
   const l = existing ? clone(existing) : { id: uid(), title: '', description: '', url: 'https://', category: 'SCHOOL', icon: 'globe', color: 'blue', quickAccess: true, featured: false, main: false };
-  const cats = [...new Set([...DEFAULT_CATS, ...A.draft.links.map((x) => x.category)])].filter(Boolean);
   openSheet('linked', existing ? 'Edit Pautan' : 'Pautan Baru', `<form id="link-form">
     <label class="field"><span>Nama *</span><input class="input" name="title" value="${esc(l.title)}" required maxlength="60" placeholder="cth. Website Sekolah Tinta"></label>
     <label class="field"><span>Penerangan ringkas</span><textarea class="input" name="description" rows="2" style="min-height:0" maxlength="120" placeholder="cth. Tempahan bilik & makmal">${esc(l.description)}</textarea></label>
     <label class="field"><span>URL (alamat pautan) *</span><input class="input" name="url" type="url" inputmode="url" value="${esc(l.url)}" required placeholder="https://…">
       <small>Mesti bermula dengan https:// (atau mailto: / tel:)</small></label>
-    <label class="field"><span>Kategori</span><input class="input" name="category" list="cat-list" value="${esc(l.category)}" required maxlength="20" style="text-transform:uppercase">
-      <datalist id="cat-list">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist><small>Pilih dari senarai atau taip kategori baru.</small></label>
+    <input type="hidden" name="category" value="${esc(l.category || 'SCHOOL')}"><!-- categories hidden: One Stop Center is for teachers only -->
     <div class="field"><span>Logo sendiri (pilihan)</span>
       <div class="logo-up">
         <span class="logo-prev qicon c-${esc(l.color)}${iconCls(l)}" id="logo-prev">${linkIcon(l)}</span>
