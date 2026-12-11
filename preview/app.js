@@ -28,6 +28,7 @@ const CHANGELOG = [
     { en: 'Cleaner cards and lists: category labels removed', ms: 'Kad dan senarai lebih kemas: label kategori dibuang', ar: 'بطاقات وقوائم أنظف: أُزيلت تسميات الفئات' },
     { en: 'A warm welcome for new users: a short introduction video, then choose your language', ms: 'Sambutan untuk pengguna baru: video pengenalan ringkas, kemudian pilih bahasa', ar: 'ترحيب بالمستخدمين الجدد: فيديو تعريفي قصير ثم اختيار اللغة' }
   ], [
+    'Panel Admin: butang Keluar ditukar jadi Tutup (password kekal diingati di telefon ini); Log keluar kini di tab Keselamatan',
     'One Stop Center hanya untuk guru: medan Kategori disembunyikan dalam borang pautan (data asal disimpan)',
     'Panel Admin → Pengguna Baru: susun paparan untuk pengguna baru (Video, Pilih bahasa, Mesej); tambah, susun, edit, padam dan cuba',
     'Pautan uji: tambah ?mula di hujung alamat untuk lihat paparan pengguna baru'
@@ -1164,7 +1165,7 @@ function showSetup(again = false) {
 function openAdminPanel() {
   openSheet('admin', 'Panel Admin', '', {
     full: true,
-    foot: `<button class="btn ghost" data-act="admin-logout">${icon('logout')} Keluar</button>
+    foot: `<button class="btn ghost" data-act="admin-close">${icon('x')} Tutup</button>
            <button class="btn green block" id="publish-btn" data-act="publish">${icon('upload')} Simpan Data</button>`
   });
   renderAdmin();
@@ -1391,7 +1392,8 @@ function adminSchool() {
 function adminSecurity() {
   const r = S.config.repo;
   const hist = `https://github.com/${encodeURIComponent(r.owner)}/${encodeURIComponent(r.name)}/commits/${encodeURIComponent(r.branch)}/${DATA_PATH}`;
-  return `<div class="note">Disambung ke repo <code>${esc(r.owner)}/${esc(r.name)}</code> (branch <code>${esc(r.branch)}</code>).<br>
+  return `${PREVIEW ? `<div class="note">🔓 Telefon ini sudah diingati: Panel Admin terus dibuka tanpa password. Password hanya diminta sekali pada telefon baru.</div>` : ''}
+    <div class="note">Disambung ke repo <code>${esc(r.owner)}/${esc(r.name)}</code> (branch <code>${esc(r.branch)}</code>).<br>
       <a href="${hist}" target="_blank" rel="noopener">Lihat sejarah perubahan</a>. Setiap simpanan direkod & boleh dikembalikan.</div>
     <form id="pw-form" class="card" style="padding:18px;margin-bottom:16px"><b style="display:block;margin-bottom:12px">Tukar password admin</b>
       <label class="field"><span>Password baru</span><input class="input" id="np1" type="password" minlength="8" autocomplete="new-password" required></label>
@@ -1400,7 +1402,9 @@ function adminSecurity() {
     <form id="tk-form" class="card" style="padding:18px"><b style="display:block;margin-bottom:6px">Tukar token GitHub</b>
       <p style="margin:0 0 12px;color:var(--muted);font-size:14px">Guna ini bila token lama hampir luput. Password kekal sama.</p>
       <label class="field"><span>Token baru</span><input class="input" id="nt" type="password" placeholder="github_pat_…" autocomplete="off" required></label>
-      <div id="tk-err" class="hidden"></div><button class="btn block" type="submit">${icon('rotate')} Tukar Token</button></form>`;
+      <div id="tk-err" class="hidden"></div><button class="btn block" type="submit">${icon('rotate')} Tukar Token</button></form>
+    <button class="btn ghost block" data-act="admin-logout" style="margin-top:16px;color:#e11d48">${icon('logout')} Log keluar dari telefon ini</button>
+    <p class="foot-note">Log keluar hanya jika telefon ini bukan milik anda. Selepas itu password perlu dimasukkan semula.</p>`;
 }
 async function saveVault(token, password, msg) {
   const cfg = { repo: S.config.repo, vault: await sealToken(token, password), updated: new Date().toISOString() };
@@ -1648,7 +1652,7 @@ async function publish(btn) {
 }
 function adminLogout() {
   if (A.dirty && !confirm('Ada perubahan belum disimpan. Keluar juga?')) return;
-  if (PREVIEW && localStorage.getItem(KEY_PW) && !confirm('Keluar? Password perlu dimasukkan semula selepas ini.')) return;
+  if (PREVIEW && localStorage.getItem(KEY_PW) && !confirm('Log keluar dari telefon ini? Password perlu dimasukkan semula selepas ini.')) return;
   localStorage.removeItem(KEY_PW);
   Object.assign(A, { token: null, password: null, draft: null, sha: null, dirty: false, tab: PREVIEW ? 'release' : 'links' });
   closeSheet('admin');
@@ -1779,7 +1783,11 @@ const ACTIONS = {
   'open-release': () => { A.tab = 'release'; showAdmin(); },
   'history-refresh': () => loadHistory(true),
   'ask-ai': () => window.open(AI_URL, '_blank', 'noopener'),
-  'admin-logout': adminLogout
+  'admin-logout': adminLogout,
+  'admin-close': () => {
+    if (A.dirty && !confirm('Ada perubahan belum disimpan. Tutup juga? (Perubahan masih ada bila Panel Admin dibuka semula)')) return;
+    closeSheet('admin');
+  }
 };
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
