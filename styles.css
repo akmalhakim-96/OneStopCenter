@@ -802,3 +802,9 @@ html.lock, html.lock body { overflow: hidden; overscroll-behavior: none; }
 .li-b .icon-btn { width: 32px; height: 28px; }
 .li-list.single .li-row { padding: 0; border: 0; background: none; }
 .li-list.single .li-n, .li-list.single .li-t, .li-list.single .li-b { display: none; }
+
+/* Admin: hidden links */
+.row.off { opacity: .55; border-style: dashed; }
+.row.off .qicon { filter: grayscale(1); }
+.icon-btn.eye.on { color: #e11d48; opacity: 1; }
+.icon-btn.spin .ic { animation: spin 1s linear infinite; }
