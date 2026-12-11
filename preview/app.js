@@ -15,7 +15,7 @@
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
    Elemen ke-3 = HANYA perkara yang pengguna nampak/guna (tiada apa-apa tentang admin).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.3';
 const PREVIEW = !!window.OSC_PREVIEW;
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
    so every request is recorded in one place. Update this if the session changes. */
@@ -24,6 +24,9 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
+  ['2.3', '2026-12-11', [], [
+    'Panel Admin → Pautan: butang 👁 untuk sembunyikan atau tunjuk semula pautan (juga dalam borang edit). Pautan tersembunyi tidak dipaparkan kepada cikgu di mana-mana'
+  ]],
   ['2.2', '2026-12-10', [
     { en: 'One box, many links: e.g. tap Sport Day to see Registration, Schedule and more', ms: 'Satu kotak, banyak pautan: contoh tekan Sport Day untuk lihat Pendaftaran, Jadual dan lain-lain', ar: 'صندوق واحد وروابط متعددة: مثلًا اضغط يوم الرياضة لترى التسجيل والجدول وغيرها' },
     { en: 'Cleaner cards and lists: category labels removed', ms: 'Kad dan senarai lebih kemas: label kategori dibuang', ar: 'بطاقات وقوائم أنظف: أُزيلت تسميات الفئات' },
@@ -81,6 +84,8 @@ const CHANGELOG = [
 
 /* ---------------- Icons (Lucide-style, 24x24 strokes) ---------------- */
 const ICONS = {
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.5 0-10-7-10-7a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/>',
   globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -401,9 +406,11 @@ function normalize(d) {
     { id: uid(), title: '', description: '', url: '', category: 'SCHOOL', icon: 'globe', image: '', color: 'blue', quickAccess: true, featured: false, main: false }, l));
   return d;
 }
-const linkById = (id) => S.data.links.find((l) => l.id === id);
+/* Links the admin has hidden are not shown to teachers anywhere (Home, Laman, Favourites, search). */
+const visLinks = () => S.data.links.filter((l) => !l.hidden);
+const linkById = (id) => visLinks().find((l) => l.id === id);
 function quickLinks() {
-  const q = S.data.links.filter((l) => l.quickAccess);
+  const q = visLinks().filter((l) => l.quickAccess);
   if (!S.order) return q;
   const pos = (l) => { const i = S.order.indexOf(l.id); return i < 0 ? 1000 + q.indexOf(l) : i; };
   return [...q].sort((a, b) => pos(a) - pos(b));
@@ -413,7 +420,7 @@ function matches(l, q) {
   if (!q) return true;
   return [l.title, l.description, l.category, l.url, ...linkItems(l).map((it) => it.title)].some((v) => String(v || '').toLowerCase().includes(q));
 }
-const categories = () => [...new Set(S.data.links.map((l) => l.category).filter(Boolean))];
+const categories = () => [...new Set(visLinks().map((l) => l.category).filter(Boolean))];
 /* A changelog item is plain text (Malay) or { en, ms, ar } for the user's language. */
 const changeItems = (c) => (Array.isArray(c) ? c : [c]).map((x) => (x && typeof x === 'object' ? x[S.prefs.lang] || x.en || x.ms : x));
 /* The newest version is announced automatically, together with what's new. */
@@ -501,14 +508,14 @@ function viewHome() {
 }
 function homeBody() {
   if (S.query.trim()) {
-    const res = S.data.links.filter((l) => matches(l, S.query));
+    const res = visLinks().filter((l) => matches(l, S.query));
     return `<div class="sec-head"><h2>${t('results')} (${res.length})</h2></div>` +
       (res.length ? `<div class="list">${res.map(rowItem).join('')}</div>` : emptyBox('search', t('noResults'), t('noResultsSub')));
   }
   const q = quickLinks();
   const head = `<div class="sec-head"><h2>${t('quick')}</h2><div class="sec-tools">
       ${q.length > 1 ? `<button class="lnk arr" data-act="arrange">${S.arranging ? t('done') : t('arrange')}</button>` : ''}
-      <button class="lnk" data-act="go-websites">${t('viewAll')} (${S.data.links.length}) ${icon('arrow')}</button></div></div>`;
+      <button class="lnk" data-act="go-websites">${t('viewAll')} (${visLinks().length}) ${icon('arrow')}</button></div></div>`;
   if (!q.length) return head + emptyBox('link', t('noResults'), '');
   if (S.arranging) {
     return head + `<div class="list">${q.map((l, i) => `<div class="row c-${esc(l.color)}">
@@ -539,7 +546,7 @@ function gridHtml(q, cols, sq = bigCard, wd = (l) => featCard(l, !!l.featured)) 
 }
 /* Small map of the Home page for the admin: shows which links are square and which are wide. */
 function miniLayout(links) {
-  const q = links.filter((l) => l.quickAccess);
+  const q = links.filter((l) => l.quickAccess && !l.hidden);
   if (!q.length) return '';
   const box = (l, w) => `<span class="mini-c c-${esc(l.color)} ${w ? 'w' : ''}"><b>${esc(l.title || '?')}</b><i>${w ? 'LEBAR' : 'PETAK'}</i></span>`;
   return `<div class="mini-wrap"><b class="mini-h">${icon('smartphone')} Rupa Akses Pantas di halaman Utama</b>
@@ -570,7 +577,7 @@ function viewWebsites() {
     <div id="web-body">${webBody()}</div></div>`;
 }
 function webBody() {
-  const res = S.data.links.filter((l) => matches(l, S.wQuery)); // teachers only: no category filter
+  const res = visLinks().filter((l) => matches(l, S.wQuery)); // teachers only: no category filter
   return res.length ? `<div class="list">${res.map(rowItem).join('')}</div>` : emptyBox('search', t('noResults'), t('noResultsSub'));
 }
 
@@ -1325,14 +1332,15 @@ function adminLinks() {
   const SH = { square: 'PETAK', wide: 'LEBAR', auto: 'AUTO' };
   return `<button class="btn block" data-act="link-edit" style="margin-bottom:14px">${icon('plus')} Tambah Pautan Baru</button>
     ${miniLayout(L)}
-    ${L.length ? `<div class="list">${L.map((l, i) => `<div class="row c-${esc(l.color)}">
+    ${L.length ? `<div class="list">${L.map((l, i) => `<div class="row c-${esc(l.color)} ${l.hidden ? 'off' : ''}">
       <button class="row-main" data-act="link-edit" data-id="${esc(l.id)}"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span>
         <span class="row-txt"><b>${esc(l.title || '(tiada nama)')}</b><span>${isGroup(l) ? `${linkItems(l).length} pautan: ${esc(linkItems(l).map((it) => it.title).join(', '))}` : esc(l.url || '⚠ Tiada URL')}</span>
-        <i>${[l.quickAccess ? `AKSES PANTAS (${SH[shapeOf(l)]})` : 'LAMAN SAHAJA', l.featured && 'PILIHAN', l.main && 'MAIN'].filter(Boolean).join(' • ')}</i></span></button>
+        <i>${[l.hidden && '🙈 DISEMBUNYIKAN', l.quickAccess ? `AKSES PANTAS (${SH[shapeOf(l)]})` : 'LAMAN SAHAJA', l.featured && 'PILIHAN', l.main && 'MAIN'].filter(Boolean).join(' • ')}</i></span></button>
+      <button class="icon-btn eye ${l.hidden ? 'on' : ''}" data-act="link-hide" data-i="${i}" aria-label="${l.hidden ? 'Tunjuk' : 'Sembunyi'}" title="${l.hidden ? 'Tunjuk semula' : 'Sembunyikan'}">${icon(l.hidden ? 'eyeoff' : 'eye')}</button>
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Naik">${icon('up')}</button>
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="1" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Turun">${icon('down')}</button>
     </div>`).join('')}</div>` : emptyBox('link', 'Tiada pautan', 'Tekan "Tambah Pautan Baru".')}
-    <p class="foot-note">Susunan di sini = susunan asal untuk semua pengguna. Tekan pautan untuk edit atau padam.</p>`;
+    <p class="foot-note">Susunan di sini = susunan asal untuk semua pengguna. Tekan pautan untuk edit atau padam. Tekan 👁 untuk sembunyikan atau tunjuk semula pautan.</p>`;
 }
 function adminAnn() {
   const a = A.draft.announcements;
@@ -1526,6 +1534,7 @@ function showLinkEditor(id) {
     </div></div>
     <label class="check"><input type="checkbox" name="featured" ${l.featured ? 'checked' : ''}><div><b>Label "Pilihan"</b><span>Tambah tanda "Pilihan" (Featured) pada kad lebar</span></div></label>
     <label class="check"><input type="checkbox" name="main" ${l.main ? 'checked' : ''}><div><b>Label MAIN</b><span>Untuk laman utama sekolah</span></div></label>
+    <label class="check"><input type="checkbox" name="hidden" ${l.hidden ? 'checked' : ''}><div><b>Sembunyikan pautan ini</b><span>Cikgu tidak nampak pautan ini. Boleh ditunjuk semula bila-bila masa</span></div></label>
     <div id="le-err" class="hidden"></div>
     <div style="display:flex;gap:10px;margin-top:8px">
       ${existing ? `<button type="button" class="btn danger" data-act="link-del" data-id="${esc(l.id)}">${icon('trash')}</button>` : ''}
@@ -1548,7 +1557,7 @@ function showLinkEditor(id) {
       title: String(f.get('title')).trim(), description: String(f.get('description')).trim(), url,
       category: String(f.get('category')).trim().toUpperCase() || 'SCHOOL', icon: f.get('icon') || 'globe', color: f.get('color') || 'blue',
       image: safeImg(f.get('image')),
-      quickAccess: f.has('quickAccess'), featured: f.has('featured'), main: f.has('main'),
+      quickAccess: f.has('quickAccess'), featured: f.has('featured'), main: f.has('main'), hidden: f.has('hidden'),
       shape: ['square', 'wide', 'auto'].includes(f.get('shape')) ? f.get('shape') : 'auto'
     });
     if (existing) { Object.assign(existing, l); if (!l.items) delete existing.items; } else A.draft.links.push(l);
@@ -1781,6 +1790,13 @@ const ACTIONS = {
     if (j < 0 || j >= L.length) return;
     [L[i], L[j]] = [L[j], L[i]];
     markDirty(); renderAdmin();
+  },
+  'link-hide': (el) => {
+    const l = A.draft.links[Number(el.dataset.i)];
+    if (!l) return;
+    l.hidden = !l.hidden;
+    markDirty(); renderAdmin();
+    toast(l.hidden ? `"${l.title}" disembunyikan (belum diterbit)` : `"${l.title}" ditunjuk semula (belum diterbit)`);
   },
   'link-del': (el) => {
     const L = A.draft.links, i = L.findIndex((l) => l.id === el.dataset.id);
