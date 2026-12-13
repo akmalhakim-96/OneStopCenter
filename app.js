@@ -15,7 +15,7 @@
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
    Elemen ke-3 = HANYA perkara yang pengguna nampak/guna (tiada apa-apa tentang admin).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
-const APP_VERSION = '2.3';
+const APP_VERSION = '2.4';
 const PREVIEW = !!window.OSC_PREVIEW;
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
    so every request is recorded in one place. Update this if the session changes. */
@@ -24,9 +24,10 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
-  ['2.3', '2026-12-13', [
+  ['2.4', '2026-12-13', [
     { en: 'New introduction video: see how one box can hold many links (e.g. Sport Day)', ms: 'Video pengenalan baharu: lihat satu kotak boleh ada banyak pautan (contoh Sport Day)', ar: 'فيديو تعريفي جديد: مربع واحد يمكن أن يحتوي على روابط متعددة (مثل يوم الرياضة)' }
-  ], [
+  ], []],
+  ['2.3', '2026-12-11', [], [
     'Panel Admin → Pautan: butang 👁 untuk sembunyikan atau tunjuk semula pautan. Berlaku terus kepada cikgu (~1 minit) tanpa Terbitkan ke umum; pautan baru masih perlu diterbitkan',
     'Tab Sejarah: sembunyi / tunjuk pautan direkod sebagai tindakan Admin'
   ]],
