@@ -24,7 +24,9 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
-  ['2.3', '2026-12-11', [], [
+  ['2.3', '2026-12-13', [
+    { en: 'New introduction video: see how one box can hold many links (e.g. Sport Day)', ms: 'Video pengenalan baharu: lihat satu kotak boleh ada banyak pautan (contoh Sport Day)', ar: 'فيديو تعريفي جديد: مربع واحد يمكن أن يحتوي على روابط متعددة (مثل يوم الرياضة)' }
+  ], [
     'Panel Admin → Pautan: butang 👁 untuk sembunyikan atau tunjuk semula pautan. Berlaku terus kepada cikgu (~1 minit) tanpa Terbitkan ke umum; pautan baru masih perlu diterbitkan',
     'Tab Sejarah: sembunyi / tunjuk pautan direkod sebagai tindakan Admin'
   ]],
@@ -394,7 +396,7 @@ function guessRepo() {
 /* New users (first visit on a phone) go through these screens before the Home page.
    The admin sets them in Panel Admin → Pengguna Baru. Types: video, language, message. */
 const DEFAULT_ONB = { enabled: true, steps: [
-  { id: 'onb-video', type: 'video', title: 'Kenali One Stop Center 🎉', body: '', video: 'assets/osc-intro.mp4' },
+  { id: 'onb-video', type: 'video', title: 'Kenali One Stop Center 🎉', body: '', video: 'assets/osc-intro-v2.mp4' },
   { id: 'onb-lang', type: 'language' }
 ] };
 const ONB_TYPES = { video: ['video', 'Video'], language: ['globe', 'Pilih bahasa'], message: ['megaphone', 'Mesej'] };
@@ -433,7 +435,10 @@ function versionAnnouncement() {
 }
 /* Admin chooses per announcement: 'popup' (shown after the splash screen, then kept in the bell)
    or 'bell' (bell only). Announcements with a video are pop-up only. */
-const safeVideo = (v) => (/^(media\/[\w.-]+|assets\/osc-intro)\.(mp4|webm|mov)$/i.test(String(v || '')) ? String(v) : '');
+// Intro video: the old file name (saved in admin data before v2.3) is mapped to the newer video
+const INTRO = 'assets/osc-intro-v2.mp4', INTRO_JPG = 'assets/osc-intro-v2.jpg';
+const isIntro = (v) => /^assets\/osc-intro(-v2)?\.mp4$/.test(String(v || ''));
+const safeVideo = (v) => (isIntro(v) ? INTRO : /^media\/[\w.-]+\.(mp4|webm|mov)$/i.test(String(v || '')) ? String(v) : '');
 const isPopup = (a) => !!safeVideo(a.video) || a.display === 'popup';
 const KEY_POP = PREVIEW ? 'osc.pv.popSeen' : 'osc.popSeen';
 function allAnnouncements() {
@@ -782,7 +787,7 @@ function runOnboarding(cfg = S.data.onboarding) {
       let body = '';
       if (st.type === 'video') {
         body = `${st.title ? `<h2>${esc(st.title)}</h2>` : ''}
-          <div class="g-vid"><video id="onb-video" src="${esc(safeVideo(st.video))}" ${st.video === 'assets/osc-intro.mp4' ? 'poster="assets/osc-intro.jpg"' : ''} playsinline muted autoplay preload="auto" data-act="onb-vtap"></video>
+          <div class="g-vid"><video id="onb-video" src="${esc(safeVideo(st.video))}" ${isIntro(st.video) ? `poster="${INTRO_JPG}"` : ''} playsinline muted autoplay preload="auto" data-act="onb-vtap"></video>
             <button class="g-snd" id="onb-snd" data-act="onb-sound">🔊 ${t('tapSound')}</button></div>
           ${st.body ? `<p class="g-sub">${esc(st.body)}</p>` : ''}`;
         S.onbVideoShown = true;
@@ -925,7 +930,7 @@ function showInstallGate(mode = installMode(), introOnly = false) {
   const videoHTML = `<div class="g-in g-intro">
     <h2>${t('introTitle')}</h2>
     <div class="g-vid">
-      <video id="g-video" src="assets/osc-intro.mp4" poster="assets/osc-intro.jpg" playsinline muted ${saveData ? 'preload="none"' : 'autoplay preload="auto"'} data-act="gate-video"></video>
+      <video id="g-video" src="${INTRO}" poster="${INTRO_JPG}" playsinline muted ${saveData ? 'preload="none"' : 'autoplay preload="auto"'} data-act="gate-video"></video>
       <button class="g-snd" id="g-snd" data-act="gate-sound">🔊 ${t('tapSound')}</button>
     </div>
     ${introOnly
@@ -1357,7 +1362,7 @@ function adminAnn() {
 function adminOnb() {
   const o = A.draft.onboarding, L = o.steps;
   const sub = (st) => st.type === 'language' ? 'English • Bahasa Melayu • العربية'
-    : st.type === 'video' ? (safeVideo(st.video) ? (st.title || (st.video === 'assets/osc-intro.mp4' ? 'Video pengenalan One Stop Center' : 'Video')) : '⚠ Belum ada video') : (st.title || '⚠ Tiada tajuk');
+    : st.type === 'video' ? (safeVideo(st.video) ? (st.title || (isIntro(st.video) ? 'Video pengenalan One Stop Center' : 'Video')) : '⚠ Belum ada video') : (st.title || '⚠ Tiada tajuk');
   return `<label class="check"><input type="checkbox" id="onb-enabled" ${o.enabled !== false ? 'checked' : ''}><div><b>Paparan pengguna baru</b><span>Keluar sekali sahaja, kali pertama telefon itu membuka app, sebelum halaman Utama</span></div></label>
     ${L.length ? `<div class="list">${L.map((st, i) => `<div class="row c-blue">
       <button class="row-main" data-act="onb-edit" data-i="${i}"><span class="qicon">${icon(ONB_TYPES[st.type][0])}</span>
