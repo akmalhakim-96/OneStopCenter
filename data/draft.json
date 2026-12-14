@@ -95,6 +95,21 @@
       "shape": "square"
     },
     {
+      "id": "b29b0ai",
+      "title": "SPORTS 2027",
+      "description": "​Portal rasmi Sports Day 2027 — pendaftaran, jadual acara & keputusan.",
+      "url": "https://sport.sekolahtinta.my/pilih",
+      "category": "SCHOOL",
+      "icon": "trophy",
+      "color": "gold",
+      "quickAccess": true,
+      "featured": true,
+      "main": false,
+      "image": "",
+      "shape": "square",
+      "hidden": true
+    },
+    {
       "id": "pengakap",
       "title": "Pengakap",
       "description": "Website Pengakap Sekolah Tinta",
@@ -107,5 +122,21 @@
       "featured": true,
       "main": false
     }
-  ]
+  ],
+  "onboarding": {
+    "enabled": true,
+    "steps": [
+      {
+        "id": "onb-video",
+        "type": "video",
+        "title": "Kenali One Stop Center 🎉",
+        "body": "",
+        "video": "assets/osc-intro-v2.mp4"
+      },
+      {
+        "id": "onb-lang",
+        "type": "language"
+      }
+    ]
+  }
 }
