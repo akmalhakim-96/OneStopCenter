@@ -106,8 +106,7 @@
       "featured": true,
       "main": false,
       "image": "",
-      "shape": "square",
-      "hidden": true
+      "shape": "square"
     },
     {
       "id": "pengakap",
