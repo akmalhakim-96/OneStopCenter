@@ -98,7 +98,7 @@
       "id": "b29b0ai",
       "title": "SPORTS 2027",
       "description": "​Portal rasmi Sports Day 2027 — pendaftaran, jadual acara & keputusan.",
-      "url": "https://sport.sekolahtinta.my/pilih",
+      "url": "",
       "category": "SCHOOL",
       "icon": "trophy",
       "color": "gold",
@@ -106,7 +106,19 @@
       "featured": true,
       "main": false,
       "image": "",
-      "shape": "square"
+      "shape": "square",
+      "items": [
+        {
+          "id": "kwgbysa",
+          "title": "RASMI",
+          "url": "https://sport.sekolahtinta.my"
+        },
+        {
+          "id": "bzmxyrh",
+          "title": "GURU RUMAH SUKAN",
+          "url": "https://sport.sekolahtinta.my/guru"
+        }
+      ]
     },
     {
       "id": "pengakap",
