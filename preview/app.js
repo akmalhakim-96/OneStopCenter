@@ -24,9 +24,13 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
-  ['2.4', '2026-12-13', [
-    { en: 'New introduction video: see how one box can hold many links (e.g. Sport Day)', ms: 'Video pengenalan baharu: lihat satu kotak boleh ada banyak pautan (contoh Sport Day)', ar: 'فيديو تعريفي جديد: مربع واحد يمكن أن يحتوي على روابط متعددة (مثل يوم الرياضة)' }
-  ], []],
+  ['2.4', '2026-12-24', [
+    { en: 'New introduction video: see how one box can hold many links (e.g. Sport Day)', ms: 'Video pengenalan baharu: lihat satu kotak boleh ada banyak pautan (contoh Sport Day)', ar: 'فيديو تعريفي جديد: مربع واحد يمكن أن يحتوي على روابط متعددة (مثل يوم الرياضة)' },
+    { en: 'The Websites page now separates Main links and Other links (documents, forms and more)', ms: 'Halaman Laman kini diasingkan: Pautan Utama dan Pautan Lain (dokumen, borang dan lain-lain)', ar: 'صفحة المواقع مقسمة الآن: الروابط الرئيسية وروابط أخرى (مستندات ونماذج وغيرها)' },
+    { en: 'Smoother animations, page transitions and cleaner lettering', ms: 'Animasi dan peralihan halaman lebih lancar, tulisan lebih kemas', ar: 'حركات وانتقالات أكثر سلاسة وخطوط أوضح' }
+  ], [
+    'Tambah dokumen / pautan biasa: biarkan "Pautan Utama" tidak ditanda, ia hanya muncul dalam tab Laman'
+  ]],
   ['2.3', '2026-12-11', [], [
     'Panel Admin → Pautan: butang 👁 untuk sembunyikan atau tunjuk semula pautan. Berlaku terus kepada cikgu (~1 minit) tanpa Terbitkan ke umum; pautan baru masih perlu diterbitkan',
     'Tab Sejarah: sembunyi / tunjuk pautan direkod sebagai tindakan Admin'
@@ -175,7 +179,7 @@ const iconCls = (l) => (safeImg(l.image) ? ' has-img' : '');
 const STR = {
   en: {
     home: 'Home', websites: 'Websites', favorites: 'Favorites', settings: 'Settings',
-    searchPh: 'Search school websites, forms, portals…', quick: 'Quick Access', viewAll: 'View All', featured: 'Featured',
+    searchPh: 'Search school websites, forms, portals…', mainLinks: 'Main links', otherLinks: 'Other links', quick: 'Quick Access', viewAll: 'View All', featured: 'Featured',
     arrange: 'Arrange', done: 'Done', results: 'Results', noResults: 'No results', noResultsSub: 'Try another keyword.',
     allWebsites: 'All school websites, forms & portals', all: 'All',
     favEmpty: 'No favorites yet', favEmptySub: 'Tap the ☆ star on any website to save it here.', favSub: 'Your saved websites',
@@ -215,7 +219,7 @@ const STR = {
   },
   ms: {
     home: 'Utama', websites: 'Laman', favorites: 'Kegemaran', settings: 'Tetapan',
-    searchPh: 'Cari laman web sekolah, borang, portal…', quick: 'Akses Pantas', viewAll: 'Lihat Semua', featured: 'Pilihan',
+    searchPh: 'Cari laman web sekolah, borang, portal…', mainLinks: 'Pautan Utama', otherLinks: 'Pautan Lain', quick: 'Akses Pantas', viewAll: 'Lihat Semua', featured: 'Pilihan',
     arrange: 'Susun', done: 'Siap', results: 'Hasil carian', noResults: 'Tiada hasil', noResultsSub: 'Cuba kata kunci lain.',
     allWebsites: 'Semua laman web, borang & portal sekolah', all: 'Semua',
     favEmpty: 'Belum ada kegemaran', favEmptySub: 'Tekan bintang ☆ pada mana-mana laman untuk simpan di sini.', favSub: 'Laman yang anda simpan',
@@ -255,7 +259,7 @@ const STR = {
   },
   ar: {
     home: 'الرئيسية', websites: 'المواقع', favorites: 'المفضلة', settings: 'الإعدادات',
-    searchPh: 'ابحث في مواقع المدرسة والنماذج والبوابات…', quick: 'وصول سريع', viewAll: 'عرض الكل', featured: 'مميز',
+    searchPh: 'ابحث في مواقع المدرسة والنماذج والبوابات…', mainLinks: 'الروابط الرئيسية', otherLinks: 'روابط أخرى', quick: 'وصول سريع', viewAll: 'عرض الكل', featured: 'مميز',
     arrange: 'ترتيب', done: 'تم', results: 'النتائج', noResults: 'لا توجد نتائج', noResultsSub: 'جرّب كلمة بحث أخرى.',
     allWebsites: 'جميع مواقع المدرسة والنماذج والبوابات', all: 'الكل',
     favEmpty: 'لا توجد مفضلة بعد', favEmptySub: 'اضغط على النجمة ☆ في أي موقع لحفظه هنا.', favSub: 'المواقع التي حفظتها',
@@ -585,7 +589,11 @@ function viewWebsites() {
 }
 function webBody() {
   const res = visLinks().filter((l) => matches(l, S.wQuery)); // teachers only: no category filter
-  return res.length ? `<div class="list">${res.map(rowItem).join('')}</div>` : emptyBox('search', t('noResults'), t('noResultsSub'));
+  if (!res.length) return emptyBox('search', t('noResults'), t('noResultsSub'));
+  // Two sections: the links shown on Home (official systems) first, then the other links (documents etc.)
+  return [['mainLinks', res.filter((l) => l.quickAccess)], ['otherLinks', res.filter((l) => !l.quickAccess)]]
+    .filter(([, list]) => list.length)
+    .map(([key, list]) => `<div class="web-sec"><div class="sec-head"><h2>${t(key)} (${list.length})</h2></div><div class="list">${list.map(rowItem).join('')}</div></div>`).join('');
 }
 
 function viewFavorites() {
@@ -652,18 +660,23 @@ document.addEventListener('pointerdown', (e) => {
   el.appendChild(rip);
   setTimeout(() => rip.remove(), 700);
 }, { passive: true });
+const TAB_ORDER = ['home', 'websites', 'favorites', 'settings'];
 function setTab(tab) {
+  const dir = TAB_ORDER.indexOf(tab) < TAB_ORDER.indexOf(S.tab) ? 'back' : 'fwd', moved = tab !== S.tab;
   S.tab = tab;
   S.arranging = false;
-  render();
-  animateView();
-  window.scrollTo(0, 0);
+  const show = () => { render(); animateView(); window.scrollTo(0, 0); };
+  // Pages slide in the direction of the tab (phones without View Transitions just fade in)
+  if (moved && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.dataset.dir = dir;
+    document.startViewTransition(show);
+  } else show();
   history.replaceState(null, '', location.pathname + (tab === 'home' ? '' : '#' + tab));
 }
 
 /* ---------------- Sheets (pop-up panels) ---------------- */
 function openSheet(id, title, body, { full = false, foot = '', back = false } = {}) {
-  closeSheet(id);
+  closeSheet(id, true);
   const wrap = document.createElement('div');
   wrap.className = 'sheet-wrap';
   wrap.dataset.sheet = id;
@@ -676,10 +689,19 @@ function openSheet(id, title, body, { full = false, foot = '', back = false } = 
   document.body.style.overflow = 'hidden';
   return wrap;
 }
-function closeSheet(id) {
-  const el = id ? $(`[data-sheet="${id}"]`) : $('#sheets').lastElementChild;
-  if (el) el.remove();
-  if (!$('#sheets').children.length) document.body.style.overflow = '';
+function closeSheet(id, instant = false) {
+  const el = id ? $(`[data-sheet="${id}"]`) : [...document.querySelectorAll('#sheets [data-sheet]')].pop();
+  if (el) {
+    if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) el.remove();
+    else { // slide down and fade out; drop ids first so a newly opened sheet is never confused with this one
+      el.removeAttribute('data-sheet');
+      el.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+      el.querySelectorAll('video').forEach((v) => v.pause());
+      el.classList.add('closing');
+      setTimeout(() => { el.remove(); if (!$('#sheets').children.length) document.body.style.overflow = ''; }, 260);
+    }
+  }
+  if (!$('#sheets [data-sheet]')) document.body.style.overflow = '';
 }
 const sheetBody = (id) => $(`[data-sheet="${id}"] .sheet-body`);
 
@@ -1343,7 +1365,7 @@ function adminLinks() {
     ${L.length ? `<div class="list">${L.map((l, i) => `<div class="row c-${esc(l.color)} ${l.hidden ? 'off' : ''}">
       <button class="row-main" data-act="link-edit" data-id="${esc(l.id)}"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span>
         <span class="row-txt"><b>${esc(l.title || '(tiada nama)')}</b><span>${isGroup(l) ? `${linkItems(l).length} pautan: ${esc(linkItems(l).map((it) => it.title).join(', '))}` : esc(l.url || '⚠ Tiada URL')}</span>
-        <i>${[l.hidden && '🙈 DISEMBUNYIKAN', l.quickAccess ? `AKSES PANTAS (${SH[shapeOf(l)]})` : 'LAMAN SAHAJA', l.featured && 'PILIHAN', l.main && 'MAIN'].filter(Boolean).join(' • ')}</i></span></button>
+        <i>${[l.hidden && '🙈 DISEMBUNYIKAN', l.quickAccess ? `PAUTAN UTAMA (${SH[shapeOf(l)]})` : 'PAUTAN LAIN', l.featured && 'PILIHAN', l.main && 'MAIN'].filter(Boolean).join(' • ')}</i></span></button>
       <button class="icon-btn eye ${l.hidden ? 'on' : ''}" data-act="link-hide" data-i="${i}" aria-label="${l.hidden ? 'Tunjuk' : 'Sembunyi'}" title="${l.hidden ? 'Tunjuk semula' : 'Sembunyikan'}">${icon(l.hidden ? 'eyeoff' : 'eye')}</button>
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Naik">${icon('up')}</button>
       <button class="icon-btn" data-act="link-move" data-i="${i}" data-dir="1" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Turun">${icon('down')}</button>
@@ -1514,7 +1536,7 @@ function bindLogoUpload(l) {
 /* --- Link editor --- */
 function showLinkEditor(id) {
   const existing = id ? A.draft.links.find((l) => l.id === id) : null;
-  const l = existing ? clone(existing) : { id: uid(), title: '', description: '', url: 'https://', category: 'SCHOOL', icon: 'globe', color: 'blue', quickAccess: true, featured: false, main: false };
+  const l = existing ? clone(existing) : { id: uid(), title: '', description: '', url: 'https://', category: 'SCHOOL', icon: 'globe', color: 'blue', quickAccess: false, featured: false, main: false };
   openSheet('linked', existing ? 'Edit Pautan' : 'Pautan Baru', `<form id="link-form">
     <label class="field"><span>Nama *</span><input class="input" name="title" value="${esc(l.title)}" required maxlength="60" placeholder="cth. Website Sekolah Tinta"></label>
     <label class="field"><span>Penerangan ringkas</span><textarea class="input" name="description" rows="2" style="min-height:0" maxlength="120" placeholder="cth. Tempahan bilik & makmal">${esc(l.description)}</textarea></label>
@@ -1535,7 +1557,7 @@ function showLinkEditor(id) {
       <small>PNG/JPG. Logo akan dikecilkan secara automatik. Jika tiada logo, ikon di bawah digunakan.</small></div>
     <div class="field"><span>Ikon</span><div class="pick">${PICK_ICONS.map((ic) => `<label><input type="radio" name="icon" value="${ic}" ${l.icon === ic ? 'checked' : ''} aria-label="${ic}"><span class="sw">${icon(ic)}</span></label>`).join('')}</div></div>
     <div class="field"><span>Warna</span><div class="pick">${COLORS.map((c) => `<label class="c-${c}"><input type="radio" name="color" value="${c}" ${l.color === c ? 'checked' : ''} aria-label="${c}"><span class="sw"><span class="dotc"></span></span></label>`).join('')}</div></div>
-    <label class="check"><input type="checkbox" name="quickAccess" ${l.quickAccess ? 'checked' : ''}><div><b>Tunjuk di Akses Pantas</b><span>Kad besar di halaman Utama</span></div></label>
+    <label class="check"><input type="checkbox" name="quickAccess" ${l.quickAccess ? 'checked' : ''}><div><b>Pautan Utama</b><span>Papar di halaman Utama. Jika tidak ditanda, ia masuk Pautan Lain di tab Laman sahaja</span></div></label>
     <div class="field"><span>Bentuk kad di halaman Utama</span><div class="shape-pick">
       ${[['square', 'Petak', 'Kotak, 2 sebaris'], ['wide', 'Lebar', 'Satu baris penuh'], ['auto', 'Auto', 'Petak; jadi lebar jika tinggal seorang']].map(([v, b, sub]) => `<label><input type="radio" name="shape" value="${v}" ${shapeOf(l) === v ? 'checked' : ''}>
         <span class="shape-box"><span class="shape-ic ${v}"><i></i><i></i></span><b>${b}</b><small>${sub}</small></span></label>`).join('')}
@@ -1912,8 +1934,8 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'q-web') { S.wQuery = e.target.value; $('#web-body').innerHTML = webBody(); }
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && $('#sheets').children.length) {
-    const top = $('#sheets').lastElementChild;
+  if (e.key === 'Escape' && $('#sheets [data-sheet]')) {
+    const top = [...document.querySelectorAll('#sheets [data-sheet]')].pop();
     if (top.dataset.sheet === 'admin' && !PREVIEW) adminLogout(); else closeSheet(top.dataset.sheet);
   }
 });
