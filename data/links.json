@@ -119,7 +119,8 @@
           "title": "GURU RUMAH SUKAN",
           "url": "https://sport.sekolahtinta.my/guru"
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "pengakap",
