@@ -808,3 +808,39 @@ html.lock, html.lock body { overflow: hidden; overscroll-behavior: none; }
 .row.off .qicon { filter: grayscale(1); }
 .icon-btn.eye.on { color: #e11d48; opacity: 1; }
 .icon-btn.spin .ic { animation: spin 1s linear infinite; }
+.web-sec { margin-bottom: 18px; }
+
+/* ============ Polish: lettering, page slides, sheet exit, nav highlight ============ */
+html { text-rendering: optimizeLegibility; }
+body { font-feature-settings: "kern", "cv11"; letter-spacing: -.005em; }
+html[lang="ar"] body { letter-spacing: 0; }
+.page-title, .sheet-head h3, .row-txt b, .item-txt b, .hero-text { text-wrap: balance; }
+.page-sub, .row-txt span, .item-txt span, .note { text-wrap: pretty; }
+.page-title { letter-spacing: -.035em; line-height: 1.15;
+  background: linear-gradient(100deg, var(--text) 35%, var(--accent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+html[lang="ar"] .page-title { letter-spacing: 0; line-height: 1.4; }
+.row-txt b, .item-txt b, .sheet-head h3 { letter-spacing: -.015em; }
+
+/* Tab change: the old page slides away, the new one slides in (header and tab bar stay still) */
+#view { view-transition-name: page; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+::view-transition-old(page) { animation: vt-out .22s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(page) { animation: vt-in .42s cubic-bezier(.22, 1, .36, 1) both; }
+html[data-dir="back"] { --dir: -1; }
+html[dir="rtl"][data-dir="fwd"] { --dir: -1; }
+html[dir="rtl"][data-dir="back"] { --dir: 1; }
+@keyframes vt-out { to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -32px)); } }
+@keyframes vt-in { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 48px)); } }
+
+/* Sheets slide back down when closed */
+.sheet-wrap.closing { animation: m-out .26s ease forwards; pointer-events: none; }
+.sheet-wrap.closing .sheet { animation: m-down .26s cubic-bezier(.4, 0, 1, 1) forwards; }
+@keyframes m-out { to { opacity: 0; } }
+@keyframes m-down { to { transform: translateY(100%); } }
+
+/* Soft highlight behind the active tab icon */
+.nav-btn .ic { position: relative; z-index: 1; }
+.nav-btn.on::before { content: ""; position: absolute; top: 0; left: 50%; width: 52px; height: 28px; margin-left: -26px; border-radius: 99px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent); animation: m-pill .45s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes m-pill { from { opacity: 0; transform: scaleX(.35); } }
+@media (prefers-reduced-motion: reduce) { .sheet-wrap.closing { display: none; } }
