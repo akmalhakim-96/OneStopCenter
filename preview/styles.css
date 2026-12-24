@@ -844,3 +844,29 @@ html[dir="rtl"][data-dir="back"] { --dir: 1; }
   background: color-mix(in srgb, var(--accent) 14%, transparent); animation: m-pill .45s cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes m-pill { from { opacity: 0; transform: scaleX(.35); } }
 @media (prefers-reduced-motion: reduce) { .sheet-wrap.closing { display: none; } }
+
+/* Folder of main links on the Websites page: tap the arrow to unfold / fold away */
+.folder { margin-bottom: 16px; }
+.folder-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 18px; text-align: start;
+  background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--accent) 30%, var(--border)); box-shadow: var(--shadow);
+  transition: transform .2s, background-color .3s; }
+.folder-head:active { transform: scale(.975); }
+.folder-ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); }
+.folder-txt { flex: 1; min-width: 0; }
+.folder-txt b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.015em; }
+.folder-txt span { display: block; font-size: 12px; color: var(--muted); }
+.folder-arrow { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--accent); background: var(--surface-2);
+  transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+.folder.open .folder-arrow { transform: rotate(180deg); }
+.folder-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.22, 1, .36, 1); }
+.folder.open .folder-body { grid-template-rows: 1fr; }
+.folder-clip { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility .45s; }
+.folder.open .folder-clip { visibility: visible; }
+.folder-body .list { padding-top: 10px; }
+.folder-body .row { opacity: 0; transform: translateY(-14px); transition: opacity .25s ease, transform .4s cubic-bezier(.22, 1, .36, 1); }
+.folder.open .folder-body .row { opacity: 1; transform: none; }
+.folder.open .folder-body .row:nth-child(2) { transition-delay: .04s; } .folder.open .folder-body .row:nth-child(3) { transition-delay: .08s; }
+.folder.open .folder-body .row:nth-child(4) { transition-delay: .12s; } .folder.open .folder-body .row:nth-child(5) { transition-delay: .16s; }
+.folder.open .folder-body .row:nth-child(n+6) { transition-delay: .2s; }
+/* the folder rows have their own motion, not the page-enter one */
+#view.enter .folder-body .list > * { animation: none; }
