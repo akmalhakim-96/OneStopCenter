@@ -8,9 +8,9 @@
     "v": 1,
     "kdf": "PBKDF2-SHA256",
     "iter": 310000,
-    "salt": "yiwEAjbRnRdJh5Hj+4rWUA==",
-    "iv": "jIZhBVQB+g00vR4O",
-    "data": "9NgHYdPMEnZutTEjP4dezt2psn3WETCoi3/+9MomLhfB6ey0uQS+fPsPDQg0kw0YDbv5mXOFvCIIMOhd54HtcRxGySxvViBpfyBTxale2IcUjq1PngWAYxGiUIelXq7D8F2a89tNY3FdWuJDaA=="
+    "salt": "U97983tPoErCDUWdF1Pkiw==",
+    "iv": "u3WxbZrQNRby5rD8",
+    "data": "EDmIlaIvgcJB5hm718sqBRKRreIX5fuupjzMkQBNa8RKkfxlpNDO/dZs2CHrxAhBlFoWTFejNkRZObT9O6u/MwfECjo59BrMXHLCuPRIse2B1NK30UkQQeVbzGZMFCTkk8qa6cJytBmMQlMMQw=="
   },
-  "updated": "2026-12-06T11:12:47.678Z"
+  "updated": "2026-12-24T06:47:59.935Z"
 }
