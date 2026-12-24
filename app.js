@@ -25,7 +25,7 @@ const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
   ['2.5', '2026-12-24', [
-    { en: 'The Websites page now separates Main links and Other links (documents, forms and more)', ms: 'Halaman Laman kini diasingkan: Pautan Utama dan Pautan Lain (dokumen, borang dan lain-lain)', ar: 'صفحة المواقع مقسمة الآن: الروابط الرئيسية وروابط أخرى (مستندات ونماذج وغيرها)' },
+    { en: 'Websites page: Main links now sit in one folder (tap the arrow to open), other links are listed below', ms: 'Halaman Laman: Pautan Utama kini dalam satu folder (tekan anak panah untuk buka), pautan lain disenaraikan di bawahnya', ar: 'صفحة المواقع: الروابط الرئيسية الآن في مجلد واحد (اضغط السهم لفتحه) والروابط الأخرى أسفله' },
     { en: 'Smoother animations, page transitions and cleaner lettering', ms: 'Animasi dan peralihan halaman lebih lancar, tulisan lebih kemas', ar: 'حركات وانتقالات أكثر سلاسة وخطوط أوضح' }
   ], [
     'Tambah dokumen / pautan biasa: biarkan "Pautan Utama" tidak ditanda, ia hanya muncul dalam tab Laman'
@@ -351,7 +351,7 @@ function toast(msg, ms = 2600) {
 /* ---------------- State ---------------- */
 const S = {
   data: { school: {}, announcements: [], links: [] },
-  tab: 'home', query: '', wQuery: '', cat: 'ALL', arranging: false,
+  tab: 'home', query: '', wQuery: '', cat: 'ALL', arranging: false, mainOpen: false,
   prefs: Object.assign({ theme: 'light', accent: 'blue', lang: 'en', badge: true }, load('osc.prefs', {})),
   favs: load('osc.favs', []),
   order: load('osc.order', null),
@@ -592,10 +592,19 @@ function viewWebsites() {
 function webBody() {
   const res = visLinks().filter((l) => matches(l, S.wQuery)); // teachers only: no category filter
   if (!res.length) return emptyBox('search', t('noResults'), t('noResultsSub'));
-  // Two sections: the links shown on Home (official systems) first, then the other links (documents etc.)
-  return [['mainLinks', res.filter((l) => l.quickAccess)], ['otherLinks', res.filter((l) => !l.quickAccess)]]
-    .filter(([, list]) => list.length)
-    .map(([key, list]) => `<div class="web-sec"><div class="sec-head"><h2>${t(key)} (${list.length})</h2></div><div class="list">${list.map(rowItem).join('')}</div></div>`).join('');
+  // Main links sit in one folder (closed until tapped) so they don't bury the other links
+  const main = res.filter((l) => l.quickAccess), other = res.filter((l) => !l.quickAccess);
+  const open = S.mainOpen || !!S.wQuery.trim(); // searching always shows the matches
+  return (main.length ? `<div class="folder ${open ? 'open' : ''}">
+      <button class="folder-head" data-act="main-folder" aria-expanded="${open}"><span class="folder-ic">${icon('folder')}</span>
+        <span class="folder-txt"><b>${t('mainLinks')}</b><span>${t('nLinks').replace('{n}', main.length)}</span></span>
+        <span class="folder-arrow">${icon('down')}</span></button>
+      <div class="folder-body"><div class="folder-clip"><div class="list">${main.map(rowItem).join('')}</div></div></div></div>` : '')
+    + (other.length ? `<div class="sec-head"><h2>${t('otherLinks')} (${other.length})</h2></div><div class="list">${other.map(freeItem).join('')}</div>` : '');
+}
+// A free link: title, with the address underneath when there is no description
+function freeItem(l) {
+  return rowItem(l.description || isGroup(l) ? l : { ...l, description: String(l.url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') });
 }
 
 function viewFavorites() {
@@ -1792,6 +1801,12 @@ function adminLogout() {
 const ACTIONS = {
   tab: (el) => setTab(el.dataset.tab),
   'go-websites': () => { S.wQuery = S.query; setTab('websites'); },
+  'main-folder': (el) => { // toggle without re-rendering so the open / close animation plays
+    if (S.wQuery.trim()) return;
+    S.mainOpen = !S.mainOpen;
+    el.setAttribute('aria-expanded', S.mainOpen);
+    el.parentElement.classList.toggle('open', S.mainOpen);
+  },
   nolink: () => toast(t('noLink')),
   group: (el) => showGroup(el.dataset.id),
   fav: (el) => {
