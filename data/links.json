@@ -97,7 +97,7 @@
     },
     {
       "id": "b29b0ai",
-      "title": "SPORTS 2027",
+      "title": "Sports 2027",
       "description": "​Portal rasmi Sports Day 2027 — pendaftaran, jadual acara & keputusan.",
       "url": "",
       "category": "SCHOOL",
@@ -110,13 +110,13 @@
       "shape": "square",
       "items": [
         {
-          "id": "122uvbc",
+          "id": "2vcsuni",
           "title": "RASMI",
           "url": "https://sport.sekolahtinta.my"
         },
         {
-          "id": "21q3lo3",
-          "title": "GURU RUMAH SUKAN",
+          "id": "1u7jd15",
+          "title": "Ketua rumah sukan",
           "url": "https://sport.sekolahtinta.my/guru"
         }
       ]
