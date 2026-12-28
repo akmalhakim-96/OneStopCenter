@@ -85,6 +85,7 @@ jadi semua permintaan direkod di satu tempat. **Sejarah:** Panel Admin → tab *
 
 | Versi | Tarikh | Perubahan |
 |---|---|---|
+| 2.6 | 2026-12-28 | Tarik skrin ke bawah untuk refresh |
 | 2.5 | 2026-12-24 | Laman diasingkan (Pautan Utama / Lain); animasi, transisi dan tulisan lebih kemas |
 | 2.4 | 2026-12-13 | Video pengenalan baharu: satu kotak, banyak pautan (Sport Day) |
 | 2.3 | 2026-12-11 | Admin boleh sembunyikan / tunjuk semula pautan |

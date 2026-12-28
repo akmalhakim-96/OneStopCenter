@@ -15,7 +15,7 @@
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
    Elemen ke-3 = HANYA perkara yang pengguna nampak/guna (tiada apa-apa tentang admin).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
-const APP_VERSION = '2.5';
+const APP_VERSION = '2.6';
 const PREVIEW = !!window.OSC_PREVIEW;
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
    so every request is recorded in one place. Update this if the session changes. */
@@ -24,6 +24,9 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
+  ['2.6', '2026-12-28', [
+    { en: 'Pull down from the top of the screen to refresh and get the latest links', ms: 'Tarik skrin ke bawah dari atas untuk refresh dan dapatkan pautan terkini', ar: 'اسحب الشاشة إلى الأسفل من الأعلى للتحديث والحصول على أحدث الروابط' }
+  ], []],
   ['2.5', '2026-12-24', [
     { en: 'Websites page: Main links now sit in one folder (tap the arrow to open), other links are listed below', ms: 'Halaman Laman: Pautan Utama kini dalam satu folder (tekan anak panah untuk buka), pautan lain disenaraikan di bawahnya', ar: 'صفحة المواقع: الروابط الرئيسية الآن في مجلد واحد (اضغط السهم لفتحه) والروابط الأخرى أسفله' },
     { en: 'Smoother animations, page transitions and cleaner lettering', ms: 'Animasi dan peralihan halaman lebih lancar, tulisan lebih kemas', ar: 'حركات وانتقالات أكثر سلاسة وخطوط أوضح' }
@@ -660,6 +663,42 @@ function animateView() {
   clearTimeout(enterTimer);
   enterTimer = setTimeout(() => ['#view', '#hdr'].forEach((s) => $(s).classList.remove('enter')), 1400);
 }
+/* Pull down from the top to refresh: reloads the app, so new links and a new version both arrive.
+   Built by hand because the Home page is locked and has no native pull-to-refresh. */
+(() => {
+  const NEED = 80; // px the indicator must travel before letting go refreshes
+  let start = null, dist = 0, el = null;
+  const blocked = () => S.arranging || window.scrollY > 0 || $('#sheets [data-sheet]') || $('#splash') || $('#pop') || $('#onb') || $('#gate');
+  const reset = () => {
+    start = null; dist = 0;
+    if (!el || el.classList.contains('spin')) return;
+    const gone = el; el = null;
+    gone.classList.add('back'); setTimeout(() => gone.remove(), 250);
+  };
+  addEventListener('touchstart', (e) => {
+    start = e.touches.length === 1 && !blocked() ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (!start) return;
+    const dx = e.touches[0].clientX - start.x, dy = e.touches[0].clientY - start.y;
+    if (e.touches.length > 1 || blocked() || (!el && Math.abs(dx) > Math.abs(dy))) return reset();
+    dist = Math.max(0, Math.min(120, (dy - 12) * .5));
+    if (!dist && !el) return;
+    if (!el) { el = document.createElement('div'); el.id = 'ptr'; el.innerHTML = icon('rotate'); document.body.appendChild(el); }
+    el.style.transform = `translateY(${dist}px)`;
+    el.style.opacity = Math.min(1, dist / 40);
+    el.firstElementChild.style.transform = `rotate(${dist * 3}deg)`;
+    el.classList.toggle('ready', dist >= NEED);
+  }, { passive: true });
+  addEventListener('touchend', () => {
+    if (!el || dist < NEED) return reset();
+    start = null;
+    el.classList.add('spin');
+    el.firstElementChild.style.transform = '';
+    setTimeout(() => location.reload(), 350);
+  });
+  addEventListener('touchcancel', reset);
+})();
 /* Motion: ripple from the finger on buttons and cards. */
 document.addEventListener('pointerdown', (e) => {
   const el = e.target.closest('.btn, .qcard, .feat, .row-main, .item, .chip, .seg button, .lang-opt');
