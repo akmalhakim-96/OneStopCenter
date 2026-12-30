@@ -174,6 +174,20 @@
         }
       ],
       "shape": "auto"
+    },
+    {
+      "id": "i838xe7",
+      "title": "INDUCTION DAY 2027",
+      "description": "31 DECEMBER 2026",
+      "url": "https://onestopcenter.sekolahtinta.my/media/induction-day-2027-task-force-261230-122-my9q9nd8.pdf",
+      "category": "SCHOOL",
+      "icon": "clipboard",
+      "color": "violet",
+      "quickAccess": false,
+      "featured": false,
+      "main": false,
+      "image": "",
+      "shape": "auto"
     }
   ],
   "onboarding": {
