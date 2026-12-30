@@ -15,7 +15,7 @@
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
    Elemen ke-3 = HANYA perkara yang pengguna nampak/guna (tiada apa-apa tentang admin).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
-const APP_VERSION = '2.6';
+const APP_VERSION = '2.7';
 const PREVIEW = !!window.OSC_PREVIEW;
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
    so every request is recorded in one place. Update this if the session changes. */
@@ -24,6 +24,9 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
+  ['2.7', '2026-12-30', [], [
+    'Panel Admin → Pautan: butang "Muat naik dokumen PDF" (maksimum 20 MB). Dokumen keluar kepada cikgu selepas Terbitkan ke umum'
+  ]],
   ['2.6', '2026-12-28', [
     { en: 'Pull down from the top of the screen to refresh and get the latest links', ms: 'Tarik skrin ke bawah dari atas untuk refresh dan dapatkan pautan terkini', ar: 'اسحب الشاشة إلى الأسفل من الأعلى للتحديث والحصول على أحدث الروابط' }
   ], []],
@@ -1377,6 +1380,7 @@ function commitWho(msg) {
   if (/^Kemas kini One Stop Center \(/.test(msg)) return ['Admin', 'Simpan Data'];
   if (/^Terbit /.test(msg)) return ['Admin', 'Terbit'];
   if (/^Muat naik video/.test(msg)) return ['Admin', 'Video'];
+  if (/^Muat naik dokumen/.test(msg)) return ['Admin', 'Dokumen'];
   if (/^(Sembunyi|Tunjuk) pautan/.test(msg)) return ['Admin', 'Sembunyi / Tunjuk'];
   if (/^(Setup admin|Tukar password|Tukar token)/i.test(msg)) return ['Admin', 'Keselamatan'];
   return ['AI', 'Claude'];
@@ -1593,6 +1597,8 @@ function showLinkEditor(id) {
     <div class="field"><span>Pautan dalam kotak ini *</span>
       <div class="li-list" id="li-list">${(linkItems(l).length ? l.items : [{ title: '', url: l.url || 'https://' }]).map(liRow).join('')}</div>
       <button type="button" class="btn ghost block" id="li-add">${icon('plus')} Tambah pautan</button>
+      <label class="btn ghost block" id="pdf-btn">${icon('upload')} Muat naik dokumen PDF<input type="file" id="pdf-file" accept="application/pdf,.pdf" class="sr"></label>
+      <small id="pdf-note">PDF sahaja, maksimum ${PDF_MAX_MB} MB. <b>Sesiapa yang ada alamatnya boleh membuka fail ini</b>: jangan muat naik maklumat peribadi (cth. No. KP, telefon atau alamat murid).</small>
       <small>Satu pautan: kotak terus membuka pautan itu. Dua atau lebih: kotak memaparkan senarai tajuk (contoh Sport Day: Pendaftaran, Jadual acara…). URL mesti bermula dengan https://</small></div>
     <input type="hidden" name="category" value="${esc(l.category || 'SCHOOL')}"><!-- categories hidden: One Stop Center is for teachers only -->
     <div class="field"><span>Logo sendiri (pilihan)</span>
@@ -1621,9 +1627,11 @@ function showLinkEditor(id) {
     <p class="foot-note">${PREVIEW ? 'Perubahan disimpan dalam OSC Admin dahulu (<b>Simpan Data</b>), dan hanya keluar kepada umum selepas <b>Terbitkan ke umum</b>.' : 'Perubahan hanya diterbitkan selepas anda tekan <b>Simpan Data</b>.'}</p></form>`, { full: true, back: true });
   bindLogoUpload(l);
   bindLinkRows();
+  bindPdfUpload(!existing);
   $('#link-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
+    if (S.pdfUploading) return errBox('le-err', 'Tunggu sehingga dokumen selesai dimuat naik.');
     const rows = [...document.querySelectorAll('#li-list .li-row')].map((r) => ({ title: r.querySelector('.li-t').value.trim(), url: r.querySelector('.li-u').value.trim() }))
       .filter((r) => r.url && !/^https?:\/\/$/i.test(r.url));
     if (!rows.length) return errBox('le-err', 'Masukkan sekurang-kurangnya satu URL. Contoh: https://www.sekolahtinta.edu.my');
@@ -1644,6 +1652,42 @@ function showLinkEditor(id) {
     closeSheet('linked');
     renderAdmin();
     toast(existing ? 'Pautan dikemas kini (belum diterbit)' : 'Pautan ditambah (belum diterbit)');
+  });
+}
+/* Link editor: upload a PDF into the repo (media/) and put its address into the link rows. */
+const PDF_MAX_MB = 20;
+function bindPdfUpload(isNew) {
+  const file = $('#pdf-file'), btn = $('#pdf-btn'), note = $('#pdf-note'), help = note.innerHTML;
+  file.addEventListener('change', async () => {
+    const f = file.files[0];
+    file.value = '';
+    if (!f || S.pdfUploading) return;
+    if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) return errBox('le-err', 'Fail ini bukan PDF. Pilih fail PDF.');
+    if (f.size > PDF_MAX_MB * 1024 * 1024) return errBox('le-err', `Dokumen terlalu besar (${(f.size / 1048576).toFixed(1)} MB). Maksimum ${PDF_MAX_MB} MB.`);
+    errBox('le-err', '');
+    S.pdfUploading = true;
+    btn.classList.add('busy');
+    note.textContent = `Sedang muat naik dokumen (${(f.size / 1048576).toFixed(1)} MB)… Jangan tutup halaman ini.`;
+    try {
+      const name = f.name.replace(/\.pdf$/i, '').trim();
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'dokumen';
+      const path = `media/${slug}-${Date.now().toString(36)}.pdf`;
+      const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+      const repo = S.config.repo;
+      await gh(A.token, `${repoPath(repo)}/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: 'Muat naik dokumen PDF (dari OSC Admin)', content: b64, branch: repo.branch }) });
+      const form = $('#link-form'), list = $('#li-list');
+      if (!form || !list) return;
+      let row = [...list.children].find((r) => /^(https?:\/\/)?$/i.test(r.querySelector('.li-u').value.trim()));
+      if (!row) { $('#li-add').click(); row = list.lastElementChild; }
+      row.querySelector('.li-u').value = new URL(path, document.baseURI).href;
+      if (!row.querySelector('.li-t').value) row.querySelector('.li-t').value = name.slice(0, 60);
+      if (!form.elements.title.value) form.elements.title.value = name.slice(0, 60);
+      if (isNew && form.querySelector('[name="icon"][value="file"]')) form.querySelector('[name="icon"][value="file"]').checked = true;
+      note.innerHTML = '✅ Dokumen dimuat naik. Tekan <b>Tambah / Kemas kini</b>, <b>Simpan Data</b>, kemudian <b>Terbitkan ke umum</b>.';
+    } catch (err) {
+      errBox('le-err', 'Dokumen gagal dimuat naik: ' + (err.message || err));
+      note.innerHTML = help;
+    } finally { S.pdfUploading = false; btn.classList.remove('busy'); }
   });
 }
 /* Link editor: the list of links inside one box. */
