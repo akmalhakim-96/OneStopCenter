@@ -85,6 +85,7 @@ jadi semua permintaan direkod di satu tempat. **Sejarah:** Panel Admin → tab *
 
 | Versi | Tarikh | Perubahan |
 |---|---|---|
+| 2.8 | 2026-12-30 | Notifikasi telefon bila ada pautan atau pengumuman baharu |
 | 2.7 | 2026-12-30 | Admin boleh muat naik dokumen PDF |
 | 2.6 | 2026-12-28 | Tarik skrin ke bawah untuk refresh |
 | 2.5 | 2026-12-24 | Laman diasingkan (Pautan Utama / Lain); animasi, transisi dan tulisan lebih kemas |

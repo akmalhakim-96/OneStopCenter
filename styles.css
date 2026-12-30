@@ -881,3 +881,7 @@ html, body { overscroll-behavior-y: contain; }
 #ptr.back { transition: transform .25s ease, opacity .25s ease; transform: none !important; opacity: 0 !important; }
 #pdf-btn { margin-top: 8px; cursor: pointer; }
 #pdf-btn.busy { pointer-events: none; opacity: .6; }
+.push-ask { text-align: center; }
+.push-ask > .ic { width: 52px; height: 52px; color: var(--accent); margin: 4px auto 8px; }
+.push-ask p { color: var(--muted); margin: 0 0 16px; }
+.push-ask .btn + .btn { margin-top: 8px; }
