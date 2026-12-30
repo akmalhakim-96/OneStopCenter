@@ -150,8 +150,8 @@
     },
     {
       "id": "s6utrk0",
-      "title": "ACADEMIC YEAR",
-      "description": "2027",
+      "title": "ACADEMIC CALENDAR",
+      "description": "Academic year calendar 2027",
       "url": "",
       "category": "SCHOOL",
       "icon": "file",
@@ -161,12 +161,12 @@
       "main": false,
       "items": [
         {
-          "id": "pdor2gy",
+          "id": "wshcp3e",
           "title": "TINTA_Academic Calendar_2027_261230_122907",
           "url": "https://onestopcenter.sekolahtinta.my/media/tinta-academic-calendar-2027-261230-1229-my9mzyc6.pdf"
         },
         {
-          "id": "75k1v9t",
+          "id": "ip1mi0d",
           "title": "LITTLE TINKERS_Academic Calendar_2027_261230_122854",
           "url": "https://onestopcenter.sekolahtinta.my/media/little-tinkers-academic-calendar-2027-26-my9n09yf.pdf"
         }
