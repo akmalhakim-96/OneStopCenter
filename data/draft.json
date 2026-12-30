@@ -8,7 +8,8 @@
     "phone": "0355679408",
     "email": "enquiry@sekolahtinta.edu.my",
     "address": "No. 1, Jalan Kajibumi U1/70, Temasya Niaga, Glenmarie, 40150 Shah Alam, Selangor, Malaysia.",
-    "officeHours": "Isnin – Jumaat, 7:30 pagi – 4:30 petang"
+    "officeHours": "Isnin – Jumaat, 7:30 pagi – 4:30 petang",
+    "notifUrl": "https://script.google.com/macros/s/AKfycbx2Og9abCYtFXz9INLLPJJ60nC6LxmUGdffIPhbTRPNwPL6Ny5QtPS0JOW_1BYSGmoV6A/exec"
   },
   "announcements": [
     {
