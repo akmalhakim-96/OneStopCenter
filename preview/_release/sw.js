@@ -1,6 +1,6 @@
 // Service worker: app works offline and opens instantly.
 // Bump VERSION whenever app files change so phones fetch the new version.
-const VERSION = 'osc-2.7'; // keep in step with APP_VERSION in app.js
+const VERSION = 'osc-2.8'; // keep in step with APP_VERSION in app.js
 const SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'assets/logo.png', 'assets/favicon.png', 'assets/icon-192.png', 'assets/icon-512.png'
@@ -43,4 +43,25 @@ self.addEventListener('fetch', (e) => {
   }
   // Images etc: cache first.
   e.respondWith(caches.match(req).then((r) => r || fetch(req)));
+});
+
+// Phone notifications: the push carries no text, so ask our Apps Script what to show.
+self.addEventListener('push', (e) => {
+  e.waitUntil((async () => {
+    let n = {};
+    try {
+      const data = await (await fetch('data/links.json?push=' + Date.now(), { cache: 'no-store' })).json();
+      const url = String((data.school || {}).notifUrl || '');
+      if (/^https:\/\/script\.google\.com\//.test(url)) n = await (await fetch(url + '?action=notis', { cache: 'no-store' })).json();
+    } catch { /* offline: show the general message */ }
+    await self.registration.showNotification(n.tajuk || 'One Stop Center', {
+      body: n.isi || 'Ada kemas kini baharu. Tekan untuk buka.', icon: 'assets/icon-192.png', badge: 'assets/favicon.png', tag: 'osc', renotify: true });
+  })());
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+    const c = cs.find((x) => x.url.startsWith(self.registration.scope));
+    return c ? c.focus().then((w) => w && w.navigate && w.navigate(self.registration.scope).catch(() => {})) : self.clients.openWindow(self.registration.scope);
+  }));
 });
