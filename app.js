@@ -15,7 +15,7 @@
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
    Elemen ke-3 = HANYA perkara yang pengguna nampak/guna (tiada apa-apa tentang admin).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
-const APP_VERSION = '2.7';
+const APP_VERSION = '2.8';
 const PREVIEW = !!window.OSC_PREVIEW;
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
    so every request is recorded in one place. Update this if the session changes. */
@@ -24,6 +24,11 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
+  ['2.8', '2026-12-30', [
+    { en: 'Phone notifications: get alerted when there is a new link or announcement (Settings → Notifications)', ms: 'Notifikasi telefon: dapat makluman bila ada pautan atau pengumuman baharu (Tetapan → Notifikasi)', ar: 'إشعارات الهاتف: تنبيه عند وجود رابط أو إعلان جديد (الإعدادات ← الإشعارات)' }
+  ], [
+    'Aktifkan dahulu: pasang skrip apps-script/Notifikasi.gs, tampal URL Web app di tab Sekolah, Simpan Data, Terbitkan ke umum'
+  ]],
   ['2.7', '2026-12-30', [], [
     'Panel Admin → Pautan: butang "Muat naik dokumen PDF" (maksimum 20 MB). Dokumen keluar kepada cikgu selepas Terbitkan ke umum'
   ]],
@@ -199,7 +204,7 @@ const STR = {
     install: 'Install App', installSub: 'Add to your phone Home Screen',
     admin: 'Admin Access', adminSub: 'Management login for school administrators',
     theme: 'Theme', light: 'Light', dark: 'Dark', system: 'Auto', accent: 'Accent color',
-    showBadge: 'Show announcement badge', showBadgeSub: 'Show a dot on the bell when there is a new announcement',
+    pushTitle: 'Phone notifications', pushSub: 'Be alerted when there is a new link or announcement', pushAsk: 'Turn on notifications?', pushOn: 'Allow notifications', pushLater: 'Not now', pushOk: 'Notifications are on', pushBlocked: 'Notifications are blocked. Allow them in your phone settings.', showBadge: 'Show announcement badge', showBadgeSub: 'Show a dot on the bell when there is a new announcement',
     announcements: 'Announcements', noAnn: 'No announcements yet.',
     resetDone: 'Quick Access order restored', noLink: 'This link has not been set by the admin yet.',
     favAdded: 'Added to favorites', favRemoved: 'Removed from favorites',
@@ -239,7 +244,7 @@ const STR = {
     install: 'Pasang App', installSub: 'Tambah ke Skrin Utama telefon',
     admin: 'Akses Admin', adminSub: 'Log masuk pengurusan untuk pentadbir sekolah',
     theme: 'Tema', light: 'Cerah', dark: 'Gelap', system: 'Auto', accent: 'Warna tema',
-    showBadge: 'Tunjuk tanda pengumuman', showBadgeSub: 'Tunjuk titik pada loceng bila ada pengumuman baru',
+    pushTitle: 'Notifikasi telefon', pushSub: 'Dapat makluman bila ada pautan atau pengumuman baharu', pushAsk: 'Pasang notifikasi?', pushOn: 'Benarkan notifikasi', pushLater: 'Bukan sekarang', pushOk: 'Notifikasi sudah dipasang', pushBlocked: 'Notifikasi disekat. Benarkan dalam tetapan telefon.', showBadge: 'Tunjuk tanda pengumuman', showBadgeSub: 'Tunjuk titik pada loceng bila ada pengumuman baru',
     announcements: 'Pengumuman', noAnn: 'Tiada pengumuman buat masa ini.',
     resetDone: 'Susunan Akses Pantas dikembalikan', noLink: 'Pautan ini belum ditetapkan oleh admin.',
     favAdded: 'Ditambah ke kegemaran', favRemoved: 'Dibuang dari kegemaran',
@@ -279,7 +284,7 @@ const STR = {
     install: 'تثبيت التطبيق', installSub: 'أضِفه إلى الشاشة الرئيسية لهاتفك',
     admin: 'دخول المسؤول', adminSub: 'تسجيل دخول الإدارة لمسؤولي المدرسة',
     theme: 'السمة', light: 'فاتح', dark: 'داكن', system: 'تلقائي', accent: 'لون السمة',
-    showBadge: 'إظهار علامة الإعلانات', showBadgeSub: 'إظهار نقطة على الجرس عند وجود إعلان جديد',
+    pushTitle: 'إشعارات الهاتف', pushSub: 'تنبيه عند وجود رابط أو إعلان جديد', pushAsk: 'تفعيل الإشعارات؟', pushOn: 'السماح بالإشعارات', pushLater: 'ليس الآن', pushOk: 'تم تفعيل الإشعارات', pushBlocked: 'الإشعارات محظورة. اسمح بها من إعدادات الهاتف.', showBadge: 'إظهار علامة الإعلانات', showBadgeSub: 'إظهار نقطة على الجرس عند وجود إعلان جديد',
     announcements: 'الإعلانات', noAnn: 'لا توجد إعلانات حالياً.',
     resetDone: 'تمت استعادة ترتيب الوصول السريع', noLink: 'لم يقم المسؤول بتعيين هذا الرابط بعد.',
     favAdded: 'أُضيف إلى المفضلة', favRemoved: 'أُزيل من المفضلة',
@@ -766,10 +771,59 @@ function showAppearance() {
   openSheet('appearance', t('appearance'), body());
   showAppearance.refresh = () => { const b = sheetBody('appearance'); if (b) b.innerHTML = body(); };
 }
+/* ---------------- Phone notifications (Web Push) ----------------
+   Sent by our own Google Apps Script (apps-script/Notifikasi.gs). Its address is set by the admin
+   in the Sekolah tab, so nothing here is shown until it exists. */
+const KEY_PUSH = 'osc.push', KEY_PUSH_ASKED = 'osc.pushAsked';
+const pushUrl = () => {
+  const u = String(school().notifUrl || '').trim();
+  return /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u) ? u : '';
+};
+const pushReady = () => !PREVIEW && !!pushUrl() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const pushIsOn = () => load(KEY_PUSH, false) && 'Notification' in window && Notification.permission === 'granted';
+const b64uBytes = (s) => Uint8Array.from(atob((s + '==='.slice((s.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+async function pushEnable() {
+  const ask = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission(); // must follow a tap
+  if (ask !== 'granted') { toast(t('pushBlocked'), 4500); return false; }
+  try {
+    const { kunci } = await (await fetch(pushUrl(), { cache: 'no-store' })).json();
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(kunci) });
+    const res = await (await fetch(pushUrl(), { method: 'POST', body: JSON.stringify({ action: 'langgan', endpoint: sub.endpoint }) })).json();
+    if (!res.ok) throw new Error('langgan');
+    save(KEY_PUSH, true); toast(t('pushOk'));
+    return true;
+  } catch { toast(t('noLink'), 4000); return false; }
+}
+async function pushDisable() {
+  save(KEY_PUSH, false);
+  save(KEY_PUSH_ASKED, 'off'); // switched off on purpose: don't pop up again
+  try {
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if (!sub) return;
+    await fetch(pushUrl(), { method: 'POST', body: JSON.stringify({ action: 'henti', endpoint: sub.endpoint }) });
+    await sub.unsubscribe();
+  } catch { /* offline: the server drops dead subscriptions by itself */ }
+}
+/* Pop up once per app version (installed app, not switched on yet), so nobody has to dig into Settings. */
+function askPush() {
+  if (!pushReady() || !isStandalone() || Notification.permission === 'denied' || pushIsOn() || [APP_VERSION, 'off'].includes(load(KEY_PUSH_ASKED, ''))) return;
+  if ($('#pop') || $('#onb') || $('#gate') || $('#splash') || $('#sheets [data-sheet]')) return;
+  save(KEY_PUSH_ASKED, APP_VERSION);
+  openSheet('pushask', t('pushAsk'), `<div class="push-ask">${icon('bell')}<p>${t('pushSub')}</p>
+    <button class="btn block" data-act="push-on">${t('pushOn')}</button>
+    <button class="btn ghost block" data-act="close-sheet" data-id="pushask">${t('pushLater')}</button></div>`);
+}
 function showNotif() {
-  openSheet('notif', t('notifications'), `<label class="check"><input type="checkbox" id="pref-badge" ${S.prefs.badge ? 'checked' : ''}>
+  openSheet('notif', t('notifications'), `${pushReady() ? `<label class="check"><input type="checkbox" id="pref-push" ${pushIsOn() ? 'checked' : ''}>
+      <div><b>${t('pushTitle')}</b><span>${t('pushSub')}</span></div></label>` : ''}
+    <label class="check"><input type="checkbox" id="pref-badge" ${S.prefs.badge ? 'checked' : ''}>
     <div><b>${t('showBadge')}</b><span>${t('showBadgeSub')}</span></div></label>`);
   $('#pref-badge').addEventListener('change', (e) => { S.prefs.badge = e.target.checked; applyPrefs(); render(); });
+  $('#pref-push')?.addEventListener('change', async (e) => {
+    const box = e.target;
+    if (box.checked) box.checked = await pushEnable(); else await pushDisable();
+  });
 }
 function showLang() {
   openSheet('lang', t('language'), `<div class="lang-list">${Object.entries(LANGS).map(([k, name]) =>
@@ -1493,6 +1547,8 @@ function adminSchool() {
   const f = (k, label, ph = '', type = 'text') => `<label class="field"><span>${label}</span><input class="input" type="${type}" data-school="${k}" value="${esc(sc[k] || '')}" placeholder="${esc(ph)}"></label>`;
   return `${f('appName', 'Nama app', 'One Stop Center')}${f('name', 'Nama sekolah', 'Sekolah Tinta')}${f('tagline', 'Tagline', 'Learn • Grow • Make a Difference')}
     ${f('motto', 'Moto (skrin pembuka)', 'Small Steps, Big Future')}${f('values', 'Nilai (skrin pembuka)', 'ILMU • ADAB • MASA DEPAN')}
+    <div class="grp-label">Notifikasi telefon</div>
+    ${f('notifUrl', 'URL notifikasi (Web app Apps Script, berakhir /exec)', 'https://script.google.com/macros/s/…/exec', 'url')}
     <div class="grp-label">Hubungi pejabat (Bantuan & Sokongan)</div>
     ${f('phone', 'No. telefon', '03-1234 5678', 'tel')}${f('email', 'Email', 'pejabat@sekolah.edu.my', 'email')}${f('address', 'Alamat')}${f('officeHours', 'Waktu pejabat')}`;
 }
@@ -1912,6 +1968,7 @@ const ACTIONS = {
   announcements: showAnnouncements,
   appearance: showAppearance,
   notif: showNotif,
+  'push-on': async () => { await pushEnable(); closeSheet('pushask'); },
   lang: showLang,
   'reset-order': () => { S.order = null; localStorage.removeItem('osc.order'); toast(t('resetDone')); },
   install: showInstall,
@@ -2132,6 +2189,12 @@ function previewBanner() {
   render();
   showPopups();
   loadConfig();
+  // after the splash, any new-user screens and pop-ups are gone
+  let quiet = 0; // wait until the screen stays clear (several pop-ups can follow each other)
+  const askTimer = setInterval(() => {
+    quiet = S.installChecked && !$('#splash') && !$('#pop') && !$('#onb') && !$('#gate') && !$('#sheets [data-sheet]') ? quiet + 1 : 0;
+    if (quiet >= 2) { clearInterval(askTimer); askPush(); }
+  }, 700);
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     // OSC Admin (served from the separate osc-admin repo) has its own small service worker,
     // which Chrome needs to offer "Install app". Its path is set in the admin index.html.
