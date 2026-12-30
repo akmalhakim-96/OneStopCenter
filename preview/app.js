@@ -797,6 +797,7 @@ async function pushEnable() {
 }
 async function pushDisable() {
   save(KEY_PUSH, false);
+  save(KEY_PUSH_ASKED, 'off'); // switched off on purpose: don't pop up again
   try {
     const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
     if (!sub) return;
@@ -804,11 +805,11 @@ async function pushDisable() {
     await sub.unsubscribe();
   } catch { /* offline: the server drops dead subscriptions by itself */ }
 }
-/* Ask once, after the app has been installed and opened again. */
+/* Pop up once per app version (installed app, not switched on yet), so nobody has to dig into Settings. */
 function askPush() {
-  if (!pushReady() || !isStandalone() || Notification.permission === 'denied' || pushIsOn() || load(KEY_PUSH_ASKED, false)) return;
+  if (!pushReady() || !isStandalone() || Notification.permission === 'denied' || pushIsOn() || [APP_VERSION, 'off'].includes(load(KEY_PUSH_ASKED, ''))) return;
   if ($('#pop') || $('#onb') || $('#gate') || $('#splash') || $('#sheets [data-sheet]')) return;
-  save(KEY_PUSH_ASKED, true);
+  save(KEY_PUSH_ASKED, APP_VERSION);
   openSheet('pushask', t('pushAsk'), `<div class="push-ask">${icon('bell')}<p>${t('pushSub')}</p>
     <button class="btn block" data-act="push-on">${t('pushOn')}</button>
     <button class="btn ghost block" data-act="close-sheet" data-id="pushask">${t('pushLater')}</button></div>`);
@@ -2189,7 +2190,11 @@ function previewBanner() {
   showPopups();
   loadConfig();
   // after the splash, any new-user screens and pop-ups are gone
-  const askTimer = setInterval(() => { if (S.installChecked && !$('#splash') && !$('#pop')) { clearInterval(askTimer); setTimeout(askPush, 700); } }, 800);
+  let quiet = 0; // wait until the screen stays clear (several pop-ups can follow each other)
+  const askTimer = setInterval(() => {
+    quiet = S.installChecked && !$('#splash') && !$('#pop') && !$('#onb') && !$('#gate') && !$('#sheets [data-sheet]') ? quiet + 1 : 0;
+    if (quiet >= 2) { clearInterval(askTimer); askPush(); }
+  }, 700);
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     // OSC Admin (served from the separate osc-admin repo) has its own small service worker,
     // which Chrome needs to offer "Install app". Its path is set in the admin index.html.
