@@ -879,3 +879,5 @@ html, body { overscroll-behavior-y: contain; }
 #ptr.ready, #ptr.spin { color: var(--accent); }
 #ptr.spin .ic { animation: spin .8s linear infinite; }
 #ptr.back { transition: transform .25s ease, opacity .25s ease; transform: none !important; opacity: 0 !important; }
+#pdf-btn { margin-top: 8px; cursor: pointer; }
+#pdf-btn.busy { pointer-events: none; opacity: .6; }
