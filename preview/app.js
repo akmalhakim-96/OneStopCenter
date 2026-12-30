@@ -15,7 +15,7 @@
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
    Elemen ke-3 = HANYA perkara yang pengguna nampak/guna (tiada apa-apa tentang admin).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
-const APP_VERSION = '2.8';
+const APP_VERSION = '2.9';
 const PREVIEW = !!window.OSC_PREVIEW;
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
    so every request is recorded in one place. Update this if the session changes. */
@@ -24,6 +24,9 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
+  ['2.9', '2026-12-30', [], [
+    'Selepas Terbitkan ke umum, ayat WhatsApp disiapkan (pautan / dokumen / pengumuman baharu). Butang juga ada di tab Pautan'
+  ]],
   ['2.8', '2026-12-30', [
     { en: 'Phone notifications: get alerted when there is a new link or announcement (Settings → Notifications)', ms: 'Notifikasi telefon: dapat makluman bila ada pautan atau pengumuman baharu (Tetapan → Notifikasi)', ar: 'إشعارات الهاتف: تنبيه عند وجود رابط أو إعلان جديد (الإعدادات ← الإشعارات)' }
   ], [
@@ -1412,6 +1415,9 @@ async function publishRelease(btn) {
         return { path: dest, mode: '100644', type: 'blob', sha };
       }) : [];
       const draftSha = blob(DRAFT_PATH);
+      // what is new for teachers, for the ready-made WhatsApp message
+      const readData = async (sha) => (sha ? JSON.parse(b64ToText((await gh(tok, `${base}/git/blobs/${sha}`)).content)) : {});
+      const fresh = draftSha && draftSha !== blob(DATA_PATH) ? newThings(await readData(blob(DATA_PATH)), await readData(draftSha)) : [];
       if (draftSha && draftSha !== blob(DATA_PATH)) entries.push({ path: DATA_PATH, mode: '100644', type: 'blob', sha: draftSha });
       if (!entries.length) throw new Error('Tiada perubahan untuk diterbitkan.');
       const newTree = await gh(tok, `${base}/git/trees`, { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree: entries }) });
@@ -1422,10 +1428,44 @@ async function publishRelease(btn) {
       REL.done = true; REL.official = APP_VERSION; REL.dataPending = false;
       renderAdmin();
       toast('✅ Diterbitkan! Pengguna akan nampak dalam ~1 minit.', 5000);
+      save(KEY_WA, waMessage(fresh));
+      showWa();
     } catch (err) {
       errBox('rel-err', err.message || String(err));
     }
   });
+}
+
+/* --- WhatsApp: a ready-made message about what is new, to send to the teachers' group --- */
+const KEY_WA = 'osc.pv.wa';
+const PUBLIC_URL = 'https://onestopcenter.sekolahtinta.my/';
+function newThings(before, after) {
+  const old = new Map((before.links || []).map((l) => [l.id, l]));
+  const kind = (u) => (/\.pdf($|\?)/i.test(String(u || '')) ? '📄 Dokumen baharu' : '🔗 Pautan baharu');
+  const out = [];
+  (after.links || []).filter((l) => !l.hidden).forEach((l) => {
+    const was = old.get(l.id);
+    if (!was) return out.push(`${kind(l.url)}: *${l.title}*`);
+    // something added inside an existing box (e.g. a new document in Sports 2027)
+    const urls = new Set([was.url, ...linkItems(was).map((it) => it.url)]);
+    linkItems(l).filter((it) => !urls.has(it.url)).forEach((it) => out.push(`${kind(it.url)} dalam ${l.title}: *${it.title || l.title}*`));
+  });
+  const seen = new Set((before.announcements || []).map((a) => a.id));
+  (after.announcements || []).filter((a) => !seen.has(a.id)).forEach((a) => out.push(`📣 Pengumuman: *${a.title}*`));
+  return out;
+}
+function waMessage(items) {
+  return `📢 *One Stop Center – Sekolah Tinta*\n\nAssalamualaikum cikgu-cikgu, ${items.length ? 'ada yang baharu:\n\n' + items.map((x) => '• ' + x).join('\n') : 'One Stop Center sudah dikemas kini.'}\n\nSila buka:\n${PUBLIC_URL}\n\nTerima kasih. 🙏`;
+}
+function showWa() {
+  const msg = load(KEY_WA, '') || waMessage([]);
+  openSheet('wa', 'Mesej WhatsApp', `<label class="field"><span>Ayat (boleh diubah)</span><textarea class="input" id="wa-text" rows="11" style="min-height:240px">${esc(msg)}</textarea></label>
+    <a class="btn block wa-btn" id="wa-send" target="_blank" rel="noopener">${icon('share')} Hantar ke WhatsApp</a>
+    <p class="foot-note">WhatsApp akan terbuka: pilih group, kemudian tekan hantar. Kalau baru diterbitkan, tunggu ~1 minit sebelum cikgu membukanya.</p>`);
+  const box = $('#wa-text'), send = $('#wa-send');
+  const set = () => { send.href = 'https://wa.me/?text=' + encodeURIComponent(box.value); };
+  set();
+  box.addEventListener('input', () => { set(); save(KEY_WA, box.value); });
 }
 
 /* --- Sejarah: every change made to the site, from the GitHub commit list --- */
@@ -1469,6 +1509,7 @@ function adminLinks() {
   const L = A.draft.links;
   const SH = { square: 'PETAK', wide: 'LEBAR', auto: 'AUTO' };
   return `<button class="btn block" data-act="link-edit" style="margin-bottom:14px">${icon('plus')} Tambah Pautan Baru</button>
+    <button class="btn ghost block" data-act="wa-open" style="margin-bottom:14px">${icon('share')} Mesej WhatsApp untuk group cikgu</button>
     ${miniLayout(L)}
     ${L.length ? `<div class="list">${L.map((l, i) => `<div class="row c-${esc(l.color)} ${l.hidden ? 'off' : ''}">
       <button class="row-main" data-act="link-edit" data-id="${esc(l.id)}"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span>
@@ -1968,6 +2009,7 @@ const ACTIONS = {
   announcements: showAnnouncements,
   appearance: showAppearance,
   notif: showNotif,
+  'wa-open': () => showWa(),
   'push-on': async () => { await pushEnable(); closeSheet('pushask'); },
   lang: showLang,
   'reset-order': () => { S.order = null; localStorage.removeItem('osc.order'); toast(t('resetDone')); },

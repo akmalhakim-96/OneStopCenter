@@ -885,3 +885,4 @@ html, body { overscroll-behavior-y: contain; }
 .push-ask > .ic { width: 52px; height: 52px; color: var(--accent); margin: 4px auto 8px; }
 .push-ask p { color: var(--muted); margin: 0 0 16px; }
 .push-ask .btn + .btn { margin-top: 8px; }
+.wa-btn, .wa-btn:visited { background: #1faa53; color: #fff; text-decoration: none; }
