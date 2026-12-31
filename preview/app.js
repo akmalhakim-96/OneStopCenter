@@ -26,7 +26,7 @@ const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
   ['3.1', '2026-12-31', [
-    { en: 'A pop-up now tells you when a new link or document is added', ms: 'Kini ada pop-up bila pautan atau dokumen baharu ditambah', ar: 'نافذة منبثقة تخبرك عند إضافة رابط أو مستند جديد' },
+    { en: 'New links and documents are now listed under the bell', ms: 'Pautan dan dokumen baharu kini disenaraikan dalam loceng', ar: 'تظهر الروابط والمستندات الجديدة الآن تحت الجرس' },
     { en: 'The order of links is now set by the school', ms: 'Susunan pautan kini ditetapkan oleh pihak sekolah', ar: 'ترتيب الروابط يحدده الآن المسؤول في المدرسة' }
   ], []],
   ['3.0', '2026-12-31', [
@@ -464,7 +464,8 @@ function versionAnnouncement() {
 const INTRO = 'assets/osc-intro-v2.mp4', INTRO_JPG = 'assets/osc-intro-v2.jpg';
 const isIntro = (v) => /^assets\/osc-intro(-v2)?\.mp4$/.test(String(v || ''));
 const safeVideo = (v) => (isIntro(v) ? INTRO : /^media\/[\w.-]+\.(mp4|webm|mov)$/i.test(String(v || '')) ? String(v) : '');
-/* New links since this phone last looked: announced in the app (pop-up, then kept in the bell). */
+/* New links since this phone last looked: listed in the bell (with its dot). Pop-ups are only for app updates and
+   announcements the admin chose as pop-up. */
 const KEY_KNOWN = 'osc.knownLinks', KEY_NEWLINKS = 'osc.newLinks';
 function linkKeys(links) { // every visible box, plus every address inside it
   const out = new Map();
@@ -483,7 +484,7 @@ function noteNewLinks(before) {
   if (!fresh.length) return;
   const names = fresh.filter((k) => !k.includes('|') || !fresh.includes(k.split('|')[0])).map((k) => now.get(k));
   const last = load(KEY_NEWLINKS, null);
-  const unread = last && !load(KEY_POP, []).includes(last.id) ? last.names : [];
+  const unread = last && ![].concat(load('osc.seenAnn', [])).includes(last.id) ? last.names : [];
   save(KEY_NEWLINKS, { id: 'new-' + Date.now().toString(36), date: today(), names: [...new Set([...unread, ...names])].slice(-12) });
 }
 function newLinksAnnouncement() {
@@ -870,8 +871,6 @@ function popupQueue() {
   const seen = load(KEY_POP, []);
   const q = [];
   if (S.verChanged) { const v = versionAnnouncement(); if (v && !seen.includes(v.id)) q.push(v); }
-  const nl = newLinksAnnouncement();
-  if (nl && !seen.includes(nl.id)) q.push(nl);
   for (const a of S.data.announcements) if (isPopup(a) && !seen.includes(a.id)) q.push(a);
   return q;
 }
