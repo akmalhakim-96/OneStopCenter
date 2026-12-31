@@ -1459,8 +1459,7 @@ async function publishRelease(btn) {
 }
 
 /* --- WhatsApp: a ready-made message about what is new, to send to the teachers' group --- */
-const KEY_WA = 'osc.pv.wa';
-const PUBLIC_URL = 'https://onestopcenter.sekolahtinta.my/';
+const KEY_WA = 'osc.pv.wa2';
 function newThings(before, after) {
   const old = new Map((before.links || []).map((l) => [l.id, l]));
   const kind = (u) => (/\.pdf($|\?)/i.test(String(u || '')) ? '📄 Dokumen baharu' : '🔗 Pautan baharu');
@@ -1477,7 +1476,7 @@ function newThings(before, after) {
   return out;
 }
 function waMessage(items) {
-  return `📢 *One Stop Center – Sekolah Tinta*\n\nAssalamualaikum cikgu-cikgu, ${items.length ? 'ada yang baharu:\n\n' + items.map((x) => '• ' + x).join('\n') : 'One Stop Center sudah dikemas kini.'}\n\nSila buka:\n${PUBLIC_URL}\n\nTerima kasih. 🙏`;
+  return `📢 *One Stop Center – Sekolah Tinta*\n\nAssalamualaikum cikgu-cikgu, ${items.length ? 'ada yang baharu:\n\n' + items.map((x) => '• ' + x).join('\n') : 'One Stop Center sudah dikemas kini.'}\n\nSila buka aplikasi One Stop Center.\n\nTerima kasih. 🙏`;
 }
 function showWa() {
   const msg = load(KEY_WA, '') || waMessage([]);
