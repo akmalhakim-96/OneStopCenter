@@ -26,7 +26,7 @@ ADMIN = OUT / "_admin"
 # Custom domains (set in each repo: Settings -> Pages -> Custom domain, saved as the CNAME file)
 OFFICIAL_SITE = "https://onestopcenter.sekolahtinta.my/"        # repo OneStopCenter
 ADMIN_SITE = "https://onestopcenter.admin.sekolahtinta.my/"     # repo OSC-ADMIN
-ICONS = ["icon-admin-180.png", "icon-admin-192.png", "icon-admin-512.png", "icon-admin-maskable-512.png"]
+ICONS = ["icon-admin-180.png", "icon-admin-192-t.png", "icon-admin-512-t.png", "icon-admin-maskable-512.png"]
 # Paths in a manifest are relative to the manifest file.
 MANIFEST = {
     "name": "OSC Admin (Preview)",
@@ -40,8 +40,8 @@ MANIFEST = {
     "background_color": "#111827",
     "theme_color": "#f59e0b",
     "icons": [
-        {"src": "icons/icon-admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-        {"src": "icons/icon-admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+        {"src": "icons/icon-admin-192-t.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "icons/icon-admin-512-t.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
         {"src": "icons/icon-admin-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
     ],
     "related_applications": [{"platform": "webapp", "url": ADMIN_SITE + "manifest.webmanifest"}],
