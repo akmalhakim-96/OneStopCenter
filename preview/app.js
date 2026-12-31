@@ -26,7 +26,8 @@ const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
   ['3.1', '2026-12-31', [
-    { en: 'A pop-up now tells you when a new link or document is added', ms: 'Kini ada pop-up bila pautan atau dokumen baharu ditambah', ar: 'نافذة منبثقة تخبرك عند إضافة رابط أو مستند جديد' }
+    { en: 'A pop-up now tells you when a new link or document is added', ms: 'Kini ada pop-up bila pautan atau dokumen baharu ditambah', ar: 'نافذة منبثقة تخبرك عند إضافة رابط أو مستند جديد' },
+    { en: 'The order of links is now set by the school', ms: 'Susunan pautan kini ditetapkan oleh pihak sekolah', ar: 'ترتيب الروابط يحدده الآن المسؤول في المدرسة' }
   ], []],
   ['3.0', '2026-12-31', [
     { en: 'Cleaner app icon with a transparent background (reinstall the app to see it)', ms: 'Ikon app lebih kemas dengan latar lutsinar (pasang semula app untuk melihatnya)', ar: 'أيقونة تطبيق أوضح بخلفية شفافة (أعد تثبيت التطبيق لرؤيتها)' }
@@ -329,19 +330,16 @@ const FAQ = {
   en: [
     ['How do I add this app to my phone?', 'Open Settings → Install App and follow the steps. It will appear on your Home Screen like a normal app.'],
     ['A link is wrong or not working. Who do I tell?', 'Please contact the school office or the One Stop Center admin. The admin can fix links straight from the app.'],
-    ['Can I change the order of Quick Access?', 'Yes. On the Home page tap "Arrange" next to Quick Access. Your order is saved on this device only. Use "Reset Quick Access Order" in Settings to restore it.'],
     ['Are my favorites shared with others?', 'No. Favorites, theme and language are saved only on your own device.']
   ],
   ms: [
     ['Bagaimana nak tambah app ini ke telefon?', 'Buka Tetapan → Pasang App dan ikut langkahnya. Ia akan muncul di Skrin Utama seperti app biasa.'],
     ['Ada pautan salah atau tidak berfungsi. Siapa perlu saya maklumkan?', 'Sila hubungi pejabat sekolah atau admin One Stop Center. Admin boleh membetulkan pautan terus dari app.'],
-    ['Boleh saya ubah susunan Akses Pantas?', 'Boleh. Di halaman Utama tekan "Susun" di sebelah Akses Pantas. Susunan disimpan di peranti anda sahaja. Guna "Set Semula Susunan" di Tetapan untuk kembalikan.'],
     ['Adakah kegemaran saya dikongsi dengan orang lain?', 'Tidak. Kegemaran, tema dan bahasa hanya disimpan di peranti anda sendiri.']
   ],
   ar: [
     ['كيف أضيف هذا التطبيق إلى هاتفي؟', 'افتح الإعدادات ← تثبيت التطبيق واتبع الخطوات. سيظهر على الشاشة الرئيسية مثل أي تطبيق.'],
     ['هناك رابط خاطئ أو لا يعمل. لمن أبلّغ؟', 'يرجى التواصل مع مكتب المدرسة أو مسؤول One Stop Center، ويمكن للمسؤول إصلاح الروابط مباشرة.'],
-    ['هل يمكنني تغيير ترتيب الوصول السريع؟', 'نعم. في الصفحة الرئيسية اضغط "ترتيب" بجانب الوصول السريع. يُحفظ الترتيب على جهازك فقط، ويمكن استعادته من الإعدادات.'],
     ['هل تتم مشاركة المفضلة مع الآخرين؟', 'لا. المفضلة والسمة واللغة تُحفظ على جهازك فقط.']
   ]
 };
@@ -372,10 +370,9 @@ function toast(msg, ms = 2600) {
 /* ---------------- State ---------------- */
 const S = {
   data: { school: {}, announcements: [], links: [] },
-  tab: 'home', query: '', wQuery: '', cat: 'ALL', arranging: false, mainOpen: false,
+  tab: 'home', query: '', wQuery: '', cat: 'ALL', mainOpen: false,
   prefs: Object.assign({ theme: 'light', accent: 'blue', lang: 'en', badge: true }, load('osc.prefs', {})),
   favs: load('osc.favs', []),
-  order: load('osc.order', null),
   seenAnn: load('osc.seenAnn', ''),
   config: null,
   installEvt: null
@@ -442,11 +439,9 @@ function normalize(d) {
 /* Links the admin has hidden are not shown to teachers anywhere (Home, Laman, Favourites, search). */
 const visLinks = () => S.data.links.filter((l) => !l.hidden);
 const linkById = (id) => visLinks().find((l) => l.id === id);
+// Teachers see the order set by the admin (Panel Admin → Pautan); nobody can rearrange it on their phone
 function quickLinks() {
-  const q = visLinks().filter((l) => l.quickAccess);
-  if (!S.order) return q;
-  const pos = (l) => { const i = S.order.indexOf(l.id); return i < 0 ? 1000 + q.indexOf(l) : i; };
-  return [...q].sort((a, b) => pos(a) - pos(b));
+  return visLinks().filter((l) => l.quickAccess);
 }
 function matches(l, q) {
   q = q.trim().toLowerCase();
@@ -576,19 +571,11 @@ function homeBody() {
   }
   const q = quickLinks();
   const head = `<div class="sec-head"><h2>${t('quick')}</h2><div class="sec-tools">
-      ${q.length > 1 ? `<button class="lnk arr" data-act="arrange">${S.arranging ? t('done') : t('arrange')}</button>` : ''}
       <button class="lnk" data-act="go-websites">${t('viewAll')} (${visLinks().length}) ${icon('arrow')}</button></div></div>`;
   if (!q.length) return head + emptyBox('link', t('noResults'), '');
-  if (S.arranging) {
-    return head + `<div class="list">${q.map((l, i) => `<div class="row c-${esc(l.color)}">
-      <span class="row-main"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span><span class="row-txt"><b>${esc(l.title)}</b><span>${esc(l.description)}</span></span></span>
-      <button class="icon-btn" data-act="qmove" data-id="${esc(l.id)}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Up">${icon('up')}</button>
-      <button class="icon-btn" data-act="qmove" data-id="${esc(l.id)}" data-dir="1" ${i === q.length - 1 ? 'disabled' : ''} aria-label="Down">${icon('down')}</button>
-    </div>`).join('')}</div>`;
-  }
   return head + `<div class="grid" id="qgrid">${gridHtml(q, 2)}</div>`;
 }
-/* Cards follow the user's order exactly ("Susun"). Featured links are wide cards in their own place;
+/* Cards follow the admin's order exactly. Featured links are wide cards in their own place;
    a card left alone on its row (before a wide card or at the end) also becomes wide, so there are no gaps. */
 /* Card shape on Home, set by admin: 'square' (petak), 'wide' (lebar) or 'auto'
    (petak, but becomes wide when it would sit alone on its row). Old links: Featured = wide. */
@@ -673,7 +660,6 @@ function viewSettings() {
       ${settingsItem('appearance', 'palette', 'amber', t('appearance'), t('appearanceSub'))}
       ${settingsItem('notif', 'bell', 'blue', t('notifications'), t('notificationsSub'))}
       ${settingsItem('lang', 'globe', 'green', t('language'), LANGS[S.prefs.lang] || 'English')}
-      ${settingsItem('reset-order', 'rotate', 'slate', t('resetOrder'), t('resetOrderSub'))}
       ${settingsItem('intro', 'video', 'violet', t('introVideo'), t('introVideoSub'))}
       ${standalone ? '' : settingsItem('install', 'download', 'teal', t('install'), t('installSub'))}
     </div>
@@ -714,7 +700,7 @@ function animateView() {
 (() => {
   const NEED = 80; // px the indicator must travel before letting go refreshes
   let start = null, dist = 0, el = null;
-  const blocked = () => S.arranging || window.scrollY > 0 || $('#sheets [data-sheet]') || $('#splash') || $('#pop') || $('#onb') || $('#gate');
+  const blocked = () => window.scrollY > 0 || $('#sheets [data-sheet]') || $('#splash') || $('#pop') || $('#onb') || $('#gate');
   const reset = () => {
     start = null; dist = 0;
     if (!el || el.classList.contains('spin')) return;
@@ -760,7 +746,6 @@ const TAB_ORDER = ['home', 'websites', 'favorites', 'settings'];
 function setTab(tab) {
   const dir = TAB_ORDER.indexOf(tab) < TAB_ORDER.indexOf(S.tab) ? 'back' : 'fwd', moved = tab !== S.tab;
   S.tab = tab;
-  S.arranging = false;
   const show = () => { render(); animateView(); window.scrollTo(0, 0); };
   // Pages slide in the direction of the tab (phones without View Transitions just fade in)
   if (moved && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -2035,21 +2020,12 @@ const ACTIONS = {
     if (i < 0) $(`[data-act="fav"][data-id="${CSS.escape(id)}"]`)?.classList.add('pop');
   },
   cat: (el) => { S.cat = el.dataset.cat; render(); },
-  arrange: () => { S.arranging = !S.arranging; $('#home-body').innerHTML = homeBody(); fitHome(); },
-  qmove: (el) => {
-    const ids = quickLinks().map((l) => l.id), i = ids.indexOf(el.dataset.id), j = i + Number(el.dataset.dir);
-    if (i < 0 || j < 0 || j >= ids.length) return;
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-    S.order = ids; save('osc.order', ids);
-    $('#home-body').innerHTML = homeBody();
-  },
   announcements: showAnnouncements,
   appearance: showAppearance,
   notif: showNotif,
   'wa-open': () => showWa(),
   'push-on': async () => { await pushEnable(); closeSheet('pushask'); },
   lang: showLang,
-  'reset-order': () => { S.order = null; localStorage.removeItem('osc.order'); toast(t('resetDone')); },
   install: showInstall,
   'gate-install': gateInstall,
   'gate-later': () => closeGate(),
