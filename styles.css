@@ -886,3 +886,6 @@ html, body { overscroll-behavior-y: contain; }
 .push-ask p { color: var(--muted); margin: 0 0 16px; }
 .push-ask .btn + .btn { margin-top: 8px; }
 .wa-btn, .wa-btn:visited { background: #1faa53; color: #fff; text-decoration: none; }
+/* OSC Admin logo has an ADMIN tag under the circle: don't clip it to a circle */
+img[src*="icon-admin"] { border-radius: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; }
+.g-logo:has(img[src*="icon-admin"]) { border-radius: 0; overflow: visible; background: none; box-shadow: none; }
