@@ -15,7 +15,7 @@
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
    Elemen ke-3 = HANYA perkara yang pengguna nampak/guna (tiada apa-apa tentang admin).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
-const APP_VERSION = '3.0';
+const APP_VERSION = '3.1';
 const PREVIEW = !!window.OSC_PREVIEW;
 const LOGO = PREVIEW ? 'assets/icon-admin-512-t.png' : 'assets/logo.png'; // OSC Admin shows its own ADMIN logo
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
@@ -25,6 +25,10 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
+  ['3.1', '2026-12-31', [
+    { en: 'New links and documents are now listed under the bell', ms: 'Pautan dan dokumen baharu kini disenaraikan dalam loceng', ar: 'تظهر الروابط والمستندات الجديدة الآن تحت الجرس' },
+    { en: 'The order of links is now set by the school', ms: 'Susunan pautan kini ditetapkan oleh pihak sekolah', ar: 'ترتيب الروابط يحدده الآن المسؤول في المدرسة' }
+  ], []],
   ['3.0', '2026-12-31', [
     { en: 'Cleaner app icon with a transparent background (reinstall the app to see it)', ms: 'Ikon app lebih kemas dengan latar lutsinar (pasang semula app untuk melihatnya)', ar: 'أيقونة تطبيق أوضح بخلفية شفافة (أعد تثبيت التطبيق لرؤيتها)' }
   ], []],
@@ -211,7 +215,7 @@ const STR = {
     install: 'Install App', installSub: 'Add to your phone Home Screen',
     admin: 'Admin Access', adminSub: 'Management login for school administrators',
     theme: 'Theme', light: 'Light', dark: 'Dark', system: 'Auto', accent: 'Accent color',
-    pushTitle: 'Phone notifications', pushSub: 'Be alerted when there is a new link or announcement', pushAsk: 'Turn on notifications?', pushOn: 'Allow notifications', pushLater: 'Not now', pushOk: 'Notifications are on', pushBlocked: 'Notifications are blocked. Allow them in your phone settings.', showBadge: 'Show announcement badge', showBadgeSub: 'Show a dot on the bell when there is a new announcement',
+    newLinkTag: 'New link', newLinksTitle: 'New in One Stop Center 🎉', pushTitle: 'Phone notifications', pushSub: 'Be alerted when there is a new link or announcement', pushAsk: 'Turn on notifications?', pushOn: 'Allow notifications', pushLater: 'Not now', pushOk: 'Notifications are on', pushBlocked: 'Notifications are blocked. Allow them in your phone settings.', showBadge: 'Show announcement badge', showBadgeSub: 'Show a dot on the bell when there is a new announcement',
     announcements: 'Announcements', noAnn: 'No announcements yet.',
     resetDone: 'Quick Access order restored', noLink: 'This link has not been set by the admin yet.',
     favAdded: 'Added to favorites', favRemoved: 'Removed from favorites',
@@ -251,7 +255,7 @@ const STR = {
     install: 'Pasang App', installSub: 'Tambah ke Skrin Utama telefon',
     admin: 'Akses Admin', adminSub: 'Log masuk pengurusan untuk pentadbir sekolah',
     theme: 'Tema', light: 'Cerah', dark: 'Gelap', system: 'Auto', accent: 'Warna tema',
-    pushTitle: 'Notifikasi telefon', pushSub: 'Dapat makluman bila ada pautan atau pengumuman baharu', pushAsk: 'Pasang notifikasi?', pushOn: 'Benarkan notifikasi', pushLater: 'Bukan sekarang', pushOk: 'Notifikasi sudah dipasang', pushBlocked: 'Notifikasi disekat. Benarkan dalam tetapan telefon.', showBadge: 'Tunjuk tanda pengumuman', showBadgeSub: 'Tunjuk titik pada loceng bila ada pengumuman baru',
+    newLinkTag: 'Pautan baharu', newLinksTitle: 'Ada yang baharu 🎉', pushTitle: 'Notifikasi telefon', pushSub: 'Dapat makluman bila ada pautan atau pengumuman baharu', pushAsk: 'Pasang notifikasi?', pushOn: 'Benarkan notifikasi', pushLater: 'Bukan sekarang', pushOk: 'Notifikasi sudah dipasang', pushBlocked: 'Notifikasi disekat. Benarkan dalam tetapan telefon.', showBadge: 'Tunjuk tanda pengumuman', showBadgeSub: 'Tunjuk titik pada loceng bila ada pengumuman baru',
     announcements: 'Pengumuman', noAnn: 'Tiada pengumuman buat masa ini.',
     resetDone: 'Susunan Akses Pantas dikembalikan', noLink: 'Pautan ini belum ditetapkan oleh admin.',
     favAdded: 'Ditambah ke kegemaran', favRemoved: 'Dibuang dari kegemaran',
@@ -291,7 +295,7 @@ const STR = {
     install: 'تثبيت التطبيق', installSub: 'أضِفه إلى الشاشة الرئيسية لهاتفك',
     admin: 'دخول المسؤول', adminSub: 'تسجيل دخول الإدارة لمسؤولي المدرسة',
     theme: 'السمة', light: 'فاتح', dark: 'داكن', system: 'تلقائي', accent: 'لون السمة',
-    pushTitle: 'إشعارات الهاتف', pushSub: 'تنبيه عند وجود رابط أو إعلان جديد', pushAsk: 'تفعيل الإشعارات؟', pushOn: 'السماح بالإشعارات', pushLater: 'ليس الآن', pushOk: 'تم تفعيل الإشعارات', pushBlocked: 'الإشعارات محظورة. اسمح بها من إعدادات الهاتف.', showBadge: 'إظهار علامة الإعلانات', showBadgeSub: 'إظهار نقطة على الجرس عند وجود إعلان جديد',
+    newLinkTag: 'رابط جديد', newLinksTitle: 'جديد في One Stop Center 🎉', pushTitle: 'إشعارات الهاتف', pushSub: 'تنبيه عند وجود رابط أو إعلان جديد', pushAsk: 'تفعيل الإشعارات؟', pushOn: 'السماح بالإشعارات', pushLater: 'ليس الآن', pushOk: 'تم تفعيل الإشعارات', pushBlocked: 'الإشعارات محظورة. اسمح بها من إعدادات الهاتف.', showBadge: 'إظهار علامة الإعلانات', showBadgeSub: 'إظهار نقطة على الجرس عند وجود إعلان جديد',
     announcements: 'الإعلانات', noAnn: 'لا توجد إعلانات حالياً.',
     resetDone: 'تمت استعادة ترتيب الوصول السريع', noLink: 'لم يقم المسؤول بتعيين هذا الرابط بعد.',
     favAdded: 'أُضيف إلى المفضلة', favRemoved: 'أُزيل من المفضلة',
@@ -326,19 +330,16 @@ const FAQ = {
   en: [
     ['How do I add this app to my phone?', 'Open Settings → Install App and follow the steps. It will appear on your Home Screen like a normal app.'],
     ['A link is wrong or not working. Who do I tell?', 'Please contact the school office or the One Stop Center admin. The admin can fix links straight from the app.'],
-    ['Can I change the order of Quick Access?', 'Yes. On the Home page tap "Arrange" next to Quick Access. Your order is saved on this device only. Use "Reset Quick Access Order" in Settings to restore it.'],
     ['Are my favorites shared with others?', 'No. Favorites, theme and language are saved only on your own device.']
   ],
   ms: [
     ['Bagaimana nak tambah app ini ke telefon?', 'Buka Tetapan → Pasang App dan ikut langkahnya. Ia akan muncul di Skrin Utama seperti app biasa.'],
     ['Ada pautan salah atau tidak berfungsi. Siapa perlu saya maklumkan?', 'Sila hubungi pejabat sekolah atau admin One Stop Center. Admin boleh membetulkan pautan terus dari app.'],
-    ['Boleh saya ubah susunan Akses Pantas?', 'Boleh. Di halaman Utama tekan "Susun" di sebelah Akses Pantas. Susunan disimpan di peranti anda sahaja. Guna "Set Semula Susunan" di Tetapan untuk kembalikan.'],
     ['Adakah kegemaran saya dikongsi dengan orang lain?', 'Tidak. Kegemaran, tema dan bahasa hanya disimpan di peranti anda sendiri.']
   ],
   ar: [
     ['كيف أضيف هذا التطبيق إلى هاتفي؟', 'افتح الإعدادات ← تثبيت التطبيق واتبع الخطوات. سيظهر على الشاشة الرئيسية مثل أي تطبيق.'],
     ['هناك رابط خاطئ أو لا يعمل. لمن أبلّغ؟', 'يرجى التواصل مع مكتب المدرسة أو مسؤول One Stop Center، ويمكن للمسؤول إصلاح الروابط مباشرة.'],
-    ['هل يمكنني تغيير ترتيب الوصول السريع؟', 'نعم. في الصفحة الرئيسية اضغط "ترتيب" بجانب الوصول السريع. يُحفظ الترتيب على جهازك فقط، ويمكن استعادته من الإعدادات.'],
     ['هل تتم مشاركة المفضلة مع الآخرين؟', 'لا. المفضلة والسمة واللغة تُحفظ على جهازك فقط.']
   ]
 };
@@ -369,10 +370,9 @@ function toast(msg, ms = 2600) {
 /* ---------------- State ---------------- */
 const S = {
   data: { school: {}, announcements: [], links: [] },
-  tab: 'home', query: '', wQuery: '', cat: 'ALL', arranging: false, mainOpen: false,
+  tab: 'home', query: '', wQuery: '', cat: 'ALL', mainOpen: false,
   prefs: Object.assign({ theme: 'light', accent: 'blue', lang: 'en', badge: true }, load('osc.prefs', {})),
   favs: load('osc.favs', []),
-  order: load('osc.order', null),
   seenAnn: load('osc.seenAnn', ''),
   config: null,
   installEvt: null
@@ -397,8 +397,10 @@ async function loadData() {
     let r = PREVIEW ? await fetch('data/draft.json', { cache: 'no-store' }).catch(() => null) : null; // OSC Admin shows the draft
     if (!r || !r.ok) r = await fetch('data/links.json', { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
+    const before = load('osc.cache', null);
     S.data = normalize(await r.json());
     save('osc.cache', S.data);
+    if (!PREVIEW) noteNewLinks(before);
   } catch {
     const c = load('osc.cache', null);
     if (c) S.data = normalize(c);
@@ -437,11 +439,9 @@ function normalize(d) {
 /* Links the admin has hidden are not shown to teachers anywhere (Home, Laman, Favourites, search). */
 const visLinks = () => S.data.links.filter((l) => !l.hidden);
 const linkById = (id) => visLinks().find((l) => l.id === id);
+// Teachers see the order set by the admin (Panel Admin → Pautan); nobody can rearrange it on their phone
 function quickLinks() {
-  const q = visLinks().filter((l) => l.quickAccess);
-  if (!S.order) return q;
-  const pos = (l) => { const i = S.order.indexOf(l.id); return i < 0 ? 1000 + q.indexOf(l) : i; };
-  return [...q].sort((a, b) => pos(a) - pos(b));
+  return visLinks().filter((l) => l.quickAccess);
 }
 function matches(l, q) {
   q = q.trim().toLowerCase();
@@ -464,10 +464,37 @@ function versionAnnouncement() {
 const INTRO = 'assets/osc-intro-v2.mp4', INTRO_JPG = 'assets/osc-intro-v2.jpg';
 const isIntro = (v) => /^assets\/osc-intro(-v2)?\.mp4$/.test(String(v || ''));
 const safeVideo = (v) => (isIntro(v) ? INTRO : /^media\/[\w.-]+\.(mp4|webm|mov)$/i.test(String(v || '')) ? String(v) : '');
+/* New links since this phone last looked: listed in the bell (with its dot). Pop-ups are only for app updates and
+   announcements the admin chose as pop-up. */
+const KEY_KNOWN = 'osc.knownLinks', KEY_NEWLINKS = 'osc.newLinks';
+function linkKeys(links) { // every visible box, plus every address inside it
+  const out = new Map();
+  (links || []).filter((l) => !l.hidden).forEach((l) => {
+    out.set(l.id, l.title);
+    linkItems(l).forEach((it) => out.set(`${l.id}|${it.url}`, `${it.title || l.title} (dalam ${l.title})`));
+  });
+  return out;
+}
+function noteNewLinks(before) {
+  const now = linkKeys(S.data.links);
+  // first time: compare with what this phone showed last time; a brand-new user gets no pop-up
+  const known = load(KEY_KNOWN, null) || (before ? [...linkKeys(before.links).keys()] : [...now.keys()]);
+  const fresh = [...now.keys()].filter((k) => !known.includes(k));
+  save(KEY_KNOWN, [...new Set([...known, ...now.keys()])].slice(-600));
+  if (!fresh.length) return;
+  const names = fresh.filter((k) => !k.includes('|') || !fresh.includes(k.split('|')[0])).map((k) => now.get(k));
+  const last = load(KEY_NEWLINKS, null);
+  const unread = last && ![].concat(load('osc.seenAnn', [])).includes(last.id) ? last.names : [];
+  save(KEY_NEWLINKS, { id: 'new-' + Date.now().toString(36), date: today(), names: [...new Set([...unread, ...names])].slice(-12) });
+}
+function newLinksAnnouncement() {
+  const n = load(KEY_NEWLINKS, null);
+  return n && { id: n.id, links: true, date: n.date, title: t('newLinksTitle'), body: n.names.map((x) => '• ' + x).join('\n') };
+}
 const isPopup = (a) => !!safeVideo(a.video) || a.display === 'popup';
 const KEY_POP = PREVIEW ? 'osc.pv.popSeen' : 'osc.popSeen';
 function allAnnouncements() {
-  const list = [versionAnnouncement(), ...S.data.announcements.filter((a) => !safeVideo(a.video))].filter(Boolean);
+  const list = [versionAnnouncement(), newLinksAnnouncement(), ...S.data.announcements.filter((a) => !safeVideo(a.video))].filter(Boolean);
   return list.map((a, i) => ({ a, i })).sort((x, y) => String(y.a.date || '').localeCompare(String(x.a.date || '')) || x.i - y.i).map((x) => x.a);
 }
 const seenList = () => (Array.isArray(S.seenAnn) ? S.seenAnn : S.seenAnn ? [S.seenAnn] : []);
@@ -545,19 +572,11 @@ function homeBody() {
   }
   const q = quickLinks();
   const head = `<div class="sec-head"><h2>${t('quick')}</h2><div class="sec-tools">
-      ${q.length > 1 ? `<button class="lnk arr" data-act="arrange">${S.arranging ? t('done') : t('arrange')}</button>` : ''}
       <button class="lnk" data-act="go-websites">${t('viewAll')} (${visLinks().length}) ${icon('arrow')}</button></div></div>`;
   if (!q.length) return head + emptyBox('link', t('noResults'), '');
-  if (S.arranging) {
-    return head + `<div class="list">${q.map((l, i) => `<div class="row c-${esc(l.color)}">
-      <span class="row-main"><span class="qicon${iconCls(l)}">${linkIcon(l)}</span><span class="row-txt"><b>${esc(l.title)}</b><span>${esc(l.description)}</span></span></span>
-      <button class="icon-btn" data-act="qmove" data-id="${esc(l.id)}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Up">${icon('up')}</button>
-      <button class="icon-btn" data-act="qmove" data-id="${esc(l.id)}" data-dir="1" ${i === q.length - 1 ? 'disabled' : ''} aria-label="Down">${icon('down')}</button>
-    </div>`).join('')}</div>`;
-  }
   return head + `<div class="grid" id="qgrid">${gridHtml(q, 2)}</div>`;
 }
-/* Cards follow the user's order exactly ("Susun"). Featured links are wide cards in their own place;
+/* Cards follow the admin's order exactly. Featured links are wide cards in their own place;
    a card left alone on its row (before a wide card or at the end) also becomes wide, so there are no gaps. */
 /* Card shape on Home, set by admin: 'square' (petak), 'wide' (lebar) or 'auto'
    (petak, but becomes wide when it would sit alone on its row). Old links: Featured = wide. */
@@ -642,7 +661,6 @@ function viewSettings() {
       ${settingsItem('appearance', 'palette', 'amber', t('appearance'), t('appearanceSub'))}
       ${settingsItem('notif', 'bell', 'blue', t('notifications'), t('notificationsSub'))}
       ${settingsItem('lang', 'globe', 'green', t('language'), LANGS[S.prefs.lang] || 'English')}
-      ${settingsItem('reset-order', 'rotate', 'slate', t('resetOrder'), t('resetOrderSub'))}
       ${settingsItem('intro', 'video', 'violet', t('introVideo'), t('introVideoSub'))}
       ${standalone ? '' : settingsItem('install', 'download', 'teal', t('install'), t('installSub'))}
     </div>
@@ -683,7 +701,7 @@ function animateView() {
 (() => {
   const NEED = 80; // px the indicator must travel before letting go refreshes
   let start = null, dist = 0, el = null;
-  const blocked = () => S.arranging || window.scrollY > 0 || $('#sheets [data-sheet]') || $('#splash') || $('#pop') || $('#onb') || $('#gate');
+  const blocked = () => window.scrollY > 0 || $('#sheets [data-sheet]') || $('#splash') || $('#pop') || $('#onb') || $('#gate');
   const reset = () => {
     start = null; dist = 0;
     if (!el || el.classList.contains('spin')) return;
@@ -729,7 +747,6 @@ const TAB_ORDER = ['home', 'websites', 'favorites', 'settings'];
 function setTab(tab) {
   const dir = TAB_ORDER.indexOf(tab) < TAB_ORDER.indexOf(S.tab) ? 'back' : 'fwd', moved = tab !== S.tab;
   S.tab = tab;
-  S.arranging = false;
   const show = () => { render(); animateView(); window.scrollTo(0, 0); };
   // Pages slide in the direction of the tab (phones without View Transitions just fade in)
   if (moved && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -841,7 +858,7 @@ function showAnnouncements() {
   const a = allAnnouncements();
   const seen = seenList();
   openSheet('ann', t('announcements'), a.map((x) => `<div class="ann ${x.system ? 'sys' : ''}">
-    ${x.system ? `<span class="ann-tag">${icon('rotate')} ${t('appUpdate')}</span>` : ''}${seen.includes(x.id) ? '' : `<span class="ann-new">${t('newLabel')}</span>`}
+    ${x.system ? `<span class="ann-tag">${icon('rotate')} ${t('appUpdate')}</span>` : x.links ? `<span class="ann-tag">${icon('link')} ${t('newLinkTag')}</span>` : ''}${seen.includes(x.id) ? '' : `<span class="ann-new">${t('newLabel')}</span>`}
     <b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(fmtDate(x.date))}</small></div>`).join(''));
   S.seenAnn = a.map((x) => x.id);
   save('osc.seenAnn', S.seenAnn);
@@ -872,7 +889,7 @@ function showPopups() {
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', a.title);
   el.innerHTML = `<div class="pop-card ${vid ? 'has-vid' : ''}">
-    <div class="pop-top"><span class="ann-tag">${icon(a.system ? 'rotate' : 'megaphone')} ${a.system ? t('appUpdate') : t('annOne')}</span>${S.popTotal > 1 ? `<small>${pos} / ${S.popTotal}</small>` : ''}</div>
+    <div class="pop-top"><span class="ann-tag">${icon(a.system ? 'rotate' : a.links ? 'link' : 'megaphone')} ${a.system ? t('appUpdate') : a.links ? t('newLinkTag') : t('annOne')}</span>${S.popTotal > 1 ? `<small>${pos} / ${S.popTotal}</small>` : ''}</div>
     ${vid ? `<div class="pop-vid"><video id="pop-video" src="${esc(vid)}" playsinline muted autoplay preload="auto" controls></video>
       <button class="g-snd" id="pop-snd" data-act="pop-sound">🔊 ${t('tapSound')}</button></div>` : ''}
     <h2>${esc(a.title)}</h2>${a.body ? `<p>${esc(a.body)}</p>` : ''}
@@ -1441,8 +1458,7 @@ async function publishRelease(btn) {
 }
 
 /* --- WhatsApp: a ready-made message about what is new, to send to the teachers' group --- */
-const KEY_WA = 'osc.pv.wa';
-const PUBLIC_URL = 'https://onestopcenter.sekolahtinta.my/';
+const KEY_WA = 'osc.pv.wa2';
 function newThings(before, after) {
   const old = new Map((before.links || []).map((l) => [l.id, l]));
   const kind = (u) => (/\.pdf($|\?)/i.test(String(u || '')) ? '📄 Dokumen baharu' : '🔗 Pautan baharu');
@@ -1459,7 +1475,7 @@ function newThings(before, after) {
   return out;
 }
 function waMessage(items) {
-  return `📢 *One Stop Center – Sekolah Tinta*\n\nAssalamualaikum cikgu-cikgu, ${items.length ? 'ada yang baharu:\n\n' + items.map((x) => '• ' + x).join('\n') : 'One Stop Center sudah dikemas kini.'}\n\nSila buka:\n${PUBLIC_URL}\n\nTerima kasih. 🙏`;
+  return `📢 *One Stop Center – Sekolah Tinta*\n\nAssalamualaikum cikgu-cikgu, ${items.length ? 'ada yang baharu:\n\n' + items.map((x) => '• ' + x).join('\n') : 'One Stop Center sudah dikemas kini.'}\n\nSila buka aplikasi One Stop Center.\n\nTerima kasih. 🙏`;
 }
 function showWa() {
   const msg = load(KEY_WA, '') || waMessage([]);
@@ -2002,21 +2018,12 @@ const ACTIONS = {
     if (i < 0) $(`[data-act="fav"][data-id="${CSS.escape(id)}"]`)?.classList.add('pop');
   },
   cat: (el) => { S.cat = el.dataset.cat; render(); },
-  arrange: () => { S.arranging = !S.arranging; $('#home-body').innerHTML = homeBody(); fitHome(); },
-  qmove: (el) => {
-    const ids = quickLinks().map((l) => l.id), i = ids.indexOf(el.dataset.id), j = i + Number(el.dataset.dir);
-    if (i < 0 || j < 0 || j >= ids.length) return;
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-    S.order = ids; save('osc.order', ids);
-    $('#home-body').innerHTML = homeBody();
-  },
   announcements: showAnnouncements,
   appearance: showAppearance,
   notif: showNotif,
   'wa-open': () => showWa(),
   'push-on': async () => { await pushEnable(); closeSheet('pushask'); },
   lang: showLang,
-  'reset-order': () => { S.order = null; localStorage.removeItem('osc.order'); toast(t('resetDone')); },
   install: showInstall,
   'gate-install': gateInstall,
   'gate-later': () => closeGate(),
