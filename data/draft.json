@@ -111,14 +111,19 @@
       "shape": "square",
       "items": [
         {
-          "id": "2vcsuni",
+          "id": "wb2vyg1",
           "title": "RASMI",
           "url": "https://sport.sekolahtinta.my"
         },
         {
-          "id": "1u7jd15",
+          "id": "nlybc0d",
           "title": "Ketua rumah sukan",
           "url": "https://sport.sekolahtinta.my/guru"
+        },
+        {
+          "id": "0c39j71",
+          "title": "Kalendar Sukan",
+          "url": "https://docs.google.com/spreadsheets/d/1w_StTnIxSgw-olTC-sUYsAedxZIRB3MUmWDP2vAhzAQ/edit?usp=drivesdk"
         }
       ]
     },
@@ -182,11 +187,25 @@
       "url": "https://onestopcenter.sekolahtinta.my/media/induction-day-2027-task-force-261230-122-my9q9nd8.pdf",
       "category": "SCHOOL",
       "icon": "clipboard",
+      "image": "",
       "color": "violet",
       "quickAccess": false,
       "featured": false,
       "main": false,
+      "shape": "auto"
+    },
+    {
+      "id": "qljb2ze",
+      "title": "Termly Project",
+      "description": "Jadual termly project",
+      "url": "https://onestopcenter.sekolahtinta.my/media/termly-project-schedule-2027-261231-0925-myavui03.pdf",
+      "category": "SCHOOL",
+      "icon": "folder",
       "image": "",
+      "color": "rose",
+      "quickAccess": false,
+      "featured": false,
+      "main": false,
       "shape": "auto"
     }
   ],
