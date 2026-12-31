@@ -99,6 +99,9 @@ def main():
     html, m = re.subn(r'<link rel="manifest" href="[^"]*">', f'<link rel="manifest" href="{ADMIN_SITE}manifest.webmanifest">', html, count=1)
     assert m == 1, "manifest link not found"
     html = html.replace('href="assets/apple-touch-icon-w.png"', f'href="{ADMIN_SITE}icons/icon-admin-180-w.png"')
+    for old, new in (("assets/logo.png", "assets/icon-admin-512-t.png"), ("assets/favicon.png", "assets/icon-admin-192-t.png")):
+        assert old in html, "logo not found: " + old
+        html = html.replace(old, new)
     html = html.replace('content="One Stop Center">', 'content="OSC Admin">')  # iOS home-screen name
     html, a = re.subn(r'href="styles\.css', 'href="preview/styles.css', html, count=1)
     html, b = re.subn(r'src="app\.js', 'src="preview/app.js', html, count=1)
