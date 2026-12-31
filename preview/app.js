@@ -17,6 +17,7 @@
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
 const APP_VERSION = '3.0';
 const PREVIEW = !!window.OSC_PREVIEW;
+const LOGO = PREVIEW ? 'assets/icon-admin-512-t.png' : 'assets/logo.png'; // OSC Admin shows its own ADMIN logo
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
    so every request is recorded in one place. Update this if the session changes. */
 const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // admin preview app at /preview/ (set in preview/index.html)
@@ -519,12 +520,12 @@ function headerHtml() {
   const dot = hasNewAnn() ? '<span class="badge-dot"></span>' : '';
   if (S.tab === 'home') {
     return `<header class="hero"><div class="hero-in">
-      <img class="hero-logo" src="assets/logo.png" alt="Logo ${esc(sc.name)}">
+      <img class="hero-logo" src="${LOGO}" alt="Logo ${esc(sc.name)}">
       <div class="hero-text"><h1>${esc(sc.appName)}</h1><p>${esc(sc.tagline)}</p><span class="pill">${esc(sc.name.toUpperCase())}</span></div>
       <button class="bell" data-act="announcements" aria-label="${t('announcements')}">${icon('bell')}${dot}</button>
     </div></header>`;
   }
-  return `<header class="bar"><img src="assets/logo.png" alt="">
+  return `<header class="bar"><img src="${LOGO}" alt="">
     <div class="t"><b>${esc(sc.appName)}</b><small>${esc(sc.name.toUpperCase())}</small><em>${esc(sc.tagline)}</em></div>
     <button class="bell" data-act="announcements" aria-label="${t('announcements')}">${icon('bell')}${dot}</button></header>`;
 }
@@ -968,7 +969,7 @@ function showHelp() {
 }
 function showAbout() {
   const sc = school();
-  openSheet('about', t('about'), `<img class="about-logo" src="assets/logo.png" alt="">
+  openSheet('about', t('about'), `<img class="about-logo" src="${LOGO}" alt="">
     <h2 class="center" style="margin:0">${esc(sc.appName)}</h2><p class="center" style="color:var(--muted);margin:4px 0 18px">${esc(sc.name)} • ${t('version')} ${APP_VERSION}</p>
     ${sc.motto ? `<p class="center" style="font:italic 700 20px var(--serif);color:var(--accent)">"${esc(sc.motto)}"</p>` : ''}
     <div class="note">${t('aboutText')}</div>
@@ -1048,7 +1049,7 @@ function showInstallGate(mode = installMode(), introOnly = false) {
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', t('installTitle'));
   const installHTML = `<div class="g-in">
-    <div class="g-logo"><img src="assets/${PREVIEW ? 'icon-admin-192.png' : 'icon-192.png'}" alt=""></div>
+    <div class="g-logo"><img src="assets/${PREVIEW ? 'icon-admin-192-t.png' : 'icon-192.png'}" alt=""></div>
     <h2>${PREVIEW ? t('installTitleAdmin') : t('installTitle')}</h2>
     <p class="g-sub">${esc(sc.appName)} • ${esc(sc.name)}</p>
     <ul class="g-ben">${benefits.map(([ic, txt]) => `<li>${icon(ic)}<span>${esc(txt)}</span></li>`).join('')}</ul>
