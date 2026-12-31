@@ -15,7 +15,7 @@
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
    Elemen ke-3 = HANYA perkara yang pengguna nampak/guna (tiada apa-apa tentang admin).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
-const APP_VERSION = '2.9';
+const APP_VERSION = '3.0';
 const PREVIEW = !!window.OSC_PREVIEW;
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
    so every request is recorded in one place. Update this if the session changes. */
@@ -24,6 +24,9 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
+  ['3.0', '2026-12-31', [
+    { en: 'Cleaner app icon with a transparent background (reinstall the app to see it)', ms: 'Ikon app lebih kemas dengan latar lutsinar (pasang semula app untuk melihatnya)', ar: 'أيقونة تطبيق أوضح بخلفية شفافة (أعد تثبيت التطبيق لرؤيتها)' }
+  ], []],
   ['2.9', '2026-12-30', [], [
     'Selepas Terbitkan ke umum, ayat WhatsApp disiapkan (pautan / dokumen / pengumuman baharu). Butang juga ada di tab Pautan'
   ]],

@@ -85,6 +85,7 @@ jadi semua permintaan direkod di satu tempat. **Sejarah:** Panel Admin → tab *
 
 | Versi | Tarikh | Perubahan |
 |---|---|---|
+| 3.0 | 2026-12-31 | Ikon app berlatar lutsinar |
 | 2.9 | 2026-12-30 | Ayat WhatsApp disiapkan selepas terbit |
 | 2.8 | 2026-12-30 | Notifikasi telefon bila ada pautan atau pengumuman baharu |
 | 2.7 | 2026-12-30 | Admin boleh muat naik dokumen PDF |
