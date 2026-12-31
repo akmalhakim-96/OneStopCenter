@@ -26,7 +26,7 @@ ADMIN = OUT / "_admin"
 # Custom domains (set in each repo: Settings -> Pages -> Custom domain, saved as the CNAME file)
 OFFICIAL_SITE = "https://onestopcenter.sekolahtinta.my/"        # repo OneStopCenter
 ADMIN_SITE = "https://onestopcenter.admin.sekolahtinta.my/"     # repo OSC-ADMIN
-ICONS = ["icon-admin-180.png", "icon-admin-192-t.png", "icon-admin-512-t.png", "icon-admin-maskable-512.png"]
+ICONS = ["icon-admin-180-w.png", "icon-admin-192-t.png", "icon-admin-512-t.png", "icon-admin-maskable-512-w.png"]
 # Paths in a manifest are relative to the manifest file.
 MANIFEST = {
     "name": "OSC Admin (Preview)",
@@ -42,7 +42,7 @@ MANIFEST = {
     "icons": [
         {"src": "icons/icon-admin-192-t.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
         {"src": "icons/icon-admin-512-t.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-        {"src": "icons/icon-admin-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        {"src": "icons/icon-admin-maskable-512-w.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
     ],
     "related_applications": [{"platform": "webapp", "url": ADMIN_SITE + "manifest.webmanifest"}],
     "prefer_related_applications": False,
@@ -98,7 +98,7 @@ def main():
     # OSC Admin is its own installable app, with an ADMIN icon
     html, m = re.subn(r'<link rel="manifest" href="[^"]*">', f'<link rel="manifest" href="{ADMIN_SITE}manifest.webmanifest">', html, count=1)
     assert m == 1, "manifest link not found"
-    html = html.replace('href="assets/apple-touch-icon.png"', f'href="{ADMIN_SITE}icons/icon-admin-180.png"')
+    html = html.replace('href="assets/apple-touch-icon-w.png"', f'href="{ADMIN_SITE}icons/icon-admin-180-w.png"')
     html = html.replace('content="One Stop Center">', 'content="OSC Admin">')  # iOS home-screen name
     html, a = re.subn(r'href="styles\.css', 'href="preview/styles.css', html, count=1)
     html, b = re.subn(r'src="app\.js', 'src="preview/app.js', html, count=1)
