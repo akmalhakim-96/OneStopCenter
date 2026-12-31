@@ -15,7 +15,7 @@
    Baris pertama CHANGELOG = pengumuman automatik di loceng (bahasa mudah).
    Elemen ke-3 = HANYA perkara yang pengguna nampak/guna (tiada apa-apa tentang admin).
    Elemen ke-4 (pilihan) = nota khas admin, hanya dipaparkan dalam OSC Admin. */
-const APP_VERSION = '3.0';
+const APP_VERSION = '3.1';
 const PREVIEW = !!window.OSC_PREVIEW;
 const LOGO = PREVIEW ? 'assets/icon-admin-512-t.png' : 'assets/logo.png'; // OSC Admin shows its own ADMIN logo
 /* "Tanya AI" in OSC Admin opens the Claude Code session that builds this app,
@@ -25,6 +25,9 @@ const AI_URL = 'https://claude.ai/code/session_01UFgzta7WBC7CW2XABZizmR'; // adm
 const KEY_INSTALLED = PREVIEW ? 'osc.pv.installed' : 'osc.installed';
 const KEY_LATER = PREVIEW ? 'osc.pv.installLater' : 'osc.installLater';
 const CHANGELOG = [
+  ['3.1', '2026-12-31', [
+    { en: 'A pop-up now tells you when a new link or document is added', ms: 'Kini ada pop-up bila pautan atau dokumen baharu ditambah', ar: 'نافذة منبثقة تخبرك عند إضافة رابط أو مستند جديد' }
+  ], []],
   ['3.0', '2026-12-31', [
     { en: 'Cleaner app icon with a transparent background (reinstall the app to see it)', ms: 'Ikon app lebih kemas dengan latar lutsinar (pasang semula app untuk melihatnya)', ar: 'أيقونة تطبيق أوضح بخلفية شفافة (أعد تثبيت التطبيق لرؤيتها)' }
   ], []],
@@ -211,7 +214,7 @@ const STR = {
     install: 'Install App', installSub: 'Add to your phone Home Screen',
     admin: 'Admin Access', adminSub: 'Management login for school administrators',
     theme: 'Theme', light: 'Light', dark: 'Dark', system: 'Auto', accent: 'Accent color',
-    pushTitle: 'Phone notifications', pushSub: 'Be alerted when there is a new link or announcement', pushAsk: 'Turn on notifications?', pushOn: 'Allow notifications', pushLater: 'Not now', pushOk: 'Notifications are on', pushBlocked: 'Notifications are blocked. Allow them in your phone settings.', showBadge: 'Show announcement badge', showBadgeSub: 'Show a dot on the bell when there is a new announcement',
+    newLinkTag: 'New link', newLinksTitle: 'New in One Stop Center 🎉', pushTitle: 'Phone notifications', pushSub: 'Be alerted when there is a new link or announcement', pushAsk: 'Turn on notifications?', pushOn: 'Allow notifications', pushLater: 'Not now', pushOk: 'Notifications are on', pushBlocked: 'Notifications are blocked. Allow them in your phone settings.', showBadge: 'Show announcement badge', showBadgeSub: 'Show a dot on the bell when there is a new announcement',
     announcements: 'Announcements', noAnn: 'No announcements yet.',
     resetDone: 'Quick Access order restored', noLink: 'This link has not been set by the admin yet.',
     favAdded: 'Added to favorites', favRemoved: 'Removed from favorites',
@@ -251,7 +254,7 @@ const STR = {
     install: 'Pasang App', installSub: 'Tambah ke Skrin Utama telefon',
     admin: 'Akses Admin', adminSub: 'Log masuk pengurusan untuk pentadbir sekolah',
     theme: 'Tema', light: 'Cerah', dark: 'Gelap', system: 'Auto', accent: 'Warna tema',
-    pushTitle: 'Notifikasi telefon', pushSub: 'Dapat makluman bila ada pautan atau pengumuman baharu', pushAsk: 'Pasang notifikasi?', pushOn: 'Benarkan notifikasi', pushLater: 'Bukan sekarang', pushOk: 'Notifikasi sudah dipasang', pushBlocked: 'Notifikasi disekat. Benarkan dalam tetapan telefon.', showBadge: 'Tunjuk tanda pengumuman', showBadgeSub: 'Tunjuk titik pada loceng bila ada pengumuman baru',
+    newLinkTag: 'Pautan baharu', newLinksTitle: 'Ada yang baharu 🎉', pushTitle: 'Notifikasi telefon', pushSub: 'Dapat makluman bila ada pautan atau pengumuman baharu', pushAsk: 'Pasang notifikasi?', pushOn: 'Benarkan notifikasi', pushLater: 'Bukan sekarang', pushOk: 'Notifikasi sudah dipasang', pushBlocked: 'Notifikasi disekat. Benarkan dalam tetapan telefon.', showBadge: 'Tunjuk tanda pengumuman', showBadgeSub: 'Tunjuk titik pada loceng bila ada pengumuman baru',
     announcements: 'Pengumuman', noAnn: 'Tiada pengumuman buat masa ini.',
     resetDone: 'Susunan Akses Pantas dikembalikan', noLink: 'Pautan ini belum ditetapkan oleh admin.',
     favAdded: 'Ditambah ke kegemaran', favRemoved: 'Dibuang dari kegemaran',
@@ -291,7 +294,7 @@ const STR = {
     install: 'تثبيت التطبيق', installSub: 'أضِفه إلى الشاشة الرئيسية لهاتفك',
     admin: 'دخول المسؤول', adminSub: 'تسجيل دخول الإدارة لمسؤولي المدرسة',
     theme: 'السمة', light: 'فاتح', dark: 'داكن', system: 'تلقائي', accent: 'لون السمة',
-    pushTitle: 'إشعارات الهاتف', pushSub: 'تنبيه عند وجود رابط أو إعلان جديد', pushAsk: 'تفعيل الإشعارات؟', pushOn: 'السماح بالإشعارات', pushLater: 'ليس الآن', pushOk: 'تم تفعيل الإشعارات', pushBlocked: 'الإشعارات محظورة. اسمح بها من إعدادات الهاتف.', showBadge: 'إظهار علامة الإعلانات', showBadgeSub: 'إظهار نقطة على الجرس عند وجود إعلان جديد',
+    newLinkTag: 'رابط جديد', newLinksTitle: 'جديد في One Stop Center 🎉', pushTitle: 'إشعارات الهاتف', pushSub: 'تنبيه عند وجود رابط أو إعلان جديد', pushAsk: 'تفعيل الإشعارات؟', pushOn: 'السماح بالإشعارات', pushLater: 'ليس الآن', pushOk: 'تم تفعيل الإشعارات', pushBlocked: 'الإشعارات محظورة. اسمح بها من إعدادات الهاتف.', showBadge: 'إظهار علامة الإعلانات', showBadgeSub: 'إظهار نقطة على الجرس عند وجود إعلان جديد',
     announcements: 'الإعلانات', noAnn: 'لا توجد إعلانات حالياً.',
     resetDone: 'تمت استعادة ترتيب الوصول السريع', noLink: 'لم يقم المسؤول بتعيين هذا الرابط بعد.',
     favAdded: 'أُضيف إلى المفضلة', favRemoved: 'أُزيل من المفضلة',
@@ -397,8 +400,10 @@ async function loadData() {
     let r = PREVIEW ? await fetch('data/draft.json', { cache: 'no-store' }).catch(() => null) : null; // OSC Admin shows the draft
     if (!r || !r.ok) r = await fetch('data/links.json', { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
+    const before = load('osc.cache', null);
     S.data = normalize(await r.json());
     save('osc.cache', S.data);
+    if (!PREVIEW) noteNewLinks(before);
   } catch {
     const c = load('osc.cache', null);
     if (c) S.data = normalize(c);
@@ -464,10 +469,36 @@ function versionAnnouncement() {
 const INTRO = 'assets/osc-intro-v2.mp4', INTRO_JPG = 'assets/osc-intro-v2.jpg';
 const isIntro = (v) => /^assets\/osc-intro(-v2)?\.mp4$/.test(String(v || ''));
 const safeVideo = (v) => (isIntro(v) ? INTRO : /^media\/[\w.-]+\.(mp4|webm|mov)$/i.test(String(v || '')) ? String(v) : '');
+/* New links since this phone last looked: announced in the app (pop-up, then kept in the bell). */
+const KEY_KNOWN = 'osc.knownLinks', KEY_NEWLINKS = 'osc.newLinks';
+function linkKeys(links) { // every visible box, plus every address inside it
+  const out = new Map();
+  (links || []).filter((l) => !l.hidden).forEach((l) => {
+    out.set(l.id, l.title);
+    linkItems(l).forEach((it) => out.set(`${l.id}|${it.url}`, `${it.title || l.title} (dalam ${l.title})`));
+  });
+  return out;
+}
+function noteNewLinks(before) {
+  const now = linkKeys(S.data.links);
+  // first time: compare with what this phone showed last time; a brand-new user gets no pop-up
+  const known = load(KEY_KNOWN, null) || (before ? [...linkKeys(before.links).keys()] : [...now.keys()]);
+  const fresh = [...now.keys()].filter((k) => !known.includes(k));
+  save(KEY_KNOWN, [...new Set([...known, ...now.keys()])].slice(-600));
+  if (!fresh.length) return;
+  const names = fresh.filter((k) => !k.includes('|') || !fresh.includes(k.split('|')[0])).map((k) => now.get(k));
+  const last = load(KEY_NEWLINKS, null);
+  const unread = last && !load(KEY_POP, []).includes(last.id) ? last.names : [];
+  save(KEY_NEWLINKS, { id: 'new-' + Date.now().toString(36), date: today(), names: [...new Set([...unread, ...names])].slice(-12) });
+}
+function newLinksAnnouncement() {
+  const n = load(KEY_NEWLINKS, null);
+  return n && { id: n.id, links: true, date: n.date, title: t('newLinksTitle'), body: n.names.map((x) => '• ' + x).join('\n') };
+}
 const isPopup = (a) => !!safeVideo(a.video) || a.display === 'popup';
 const KEY_POP = PREVIEW ? 'osc.pv.popSeen' : 'osc.popSeen';
 function allAnnouncements() {
-  const list = [versionAnnouncement(), ...S.data.announcements.filter((a) => !safeVideo(a.video))].filter(Boolean);
+  const list = [versionAnnouncement(), newLinksAnnouncement(), ...S.data.announcements.filter((a) => !safeVideo(a.video))].filter(Boolean);
   return list.map((a, i) => ({ a, i })).sort((x, y) => String(y.a.date || '').localeCompare(String(x.a.date || '')) || x.i - y.i).map((x) => x.a);
 }
 const seenList = () => (Array.isArray(S.seenAnn) ? S.seenAnn : S.seenAnn ? [S.seenAnn] : []);
@@ -841,7 +872,7 @@ function showAnnouncements() {
   const a = allAnnouncements();
   const seen = seenList();
   openSheet('ann', t('announcements'), a.map((x) => `<div class="ann ${x.system ? 'sys' : ''}">
-    ${x.system ? `<span class="ann-tag">${icon('rotate')} ${t('appUpdate')}</span>` : ''}${seen.includes(x.id) ? '' : `<span class="ann-new">${t('newLabel')}</span>`}
+    ${x.system ? `<span class="ann-tag">${icon('rotate')} ${t('appUpdate')}</span>` : x.links ? `<span class="ann-tag">${icon('link')} ${t('newLinkTag')}</span>` : ''}${seen.includes(x.id) ? '' : `<span class="ann-new">${t('newLabel')}</span>`}
     <b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(fmtDate(x.date))}</small></div>`).join(''));
   S.seenAnn = a.map((x) => x.id);
   save('osc.seenAnn', S.seenAnn);
@@ -854,6 +885,8 @@ function popupQueue() {
   const seen = load(KEY_POP, []);
   const q = [];
   if (S.verChanged) { const v = versionAnnouncement(); if (v && !seen.includes(v.id)) q.push(v); }
+  const nl = newLinksAnnouncement();
+  if (nl && !seen.includes(nl.id)) q.push(nl);
   for (const a of S.data.announcements) if (isPopup(a) && !seen.includes(a.id)) q.push(a);
   return q;
 }
@@ -872,7 +905,7 @@ function showPopups() {
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', a.title);
   el.innerHTML = `<div class="pop-card ${vid ? 'has-vid' : ''}">
-    <div class="pop-top"><span class="ann-tag">${icon(a.system ? 'rotate' : 'megaphone')} ${a.system ? t('appUpdate') : t('annOne')}</span>${S.popTotal > 1 ? `<small>${pos} / ${S.popTotal}</small>` : ''}</div>
+    <div class="pop-top"><span class="ann-tag">${icon(a.system ? 'rotate' : a.links ? 'link' : 'megaphone')} ${a.system ? t('appUpdate') : a.links ? t('newLinkTag') : t('annOne')}</span>${S.popTotal > 1 ? `<small>${pos} / ${S.popTotal}</small>` : ''}</div>
     ${vid ? `<div class="pop-vid"><video id="pop-video" src="${esc(vid)}" playsinline muted autoplay preload="auto" controls></video>
       <button class="g-snd" id="pop-snd" data-act="pop-sound">🔊 ${t('tapSound')}</button></div>` : ''}
     <h2>${esc(a.title)}</h2>${a.body ? `<p>${esc(a.body)}</p>` : ''}
