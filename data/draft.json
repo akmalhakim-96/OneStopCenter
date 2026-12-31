@@ -208,6 +208,20 @@
       "featured": false,
       "main": false,
       "shape": "auto"
+    },
+    {
+      "id": "mfd8v13",
+      "title": "Orientation Day",
+      "description": "4 January - 8 January 2027",
+      "url": "https://onestopcenter.sekolahtinta.my/media/orientation-schedule-2027-261231-203401-mybjrko8.pdf",
+      "category": "SCHOOL",
+      "icon": "folder",
+      "color": "navy",
+      "quickAccess": false,
+      "featured": false,
+      "main": false,
+      "image": "",
+      "shape": "auto"
     }
   ],
   "onboarding": {
