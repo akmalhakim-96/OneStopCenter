@@ -114,6 +114,20 @@
       "shape": "square"
     },
     {
+      "id": "mfd8v13",
+      "title": "Orientation Day",
+      "description": "4 January - 8 January 2027",
+      "url": "https://onestopcenter.sekolahtinta.my/media/orientation-schedule-2027-270102-141234-mye0zcfl.pdf",
+      "category": "SCHOOL",
+      "icon": "folder",
+      "image": "",
+      "color": "navy",
+      "quickAccess": true,
+      "featured": false,
+      "main": false,
+      "shape": "square"
+    },
+    {
       "id": "dismissal",
       "title": "Dismissal",
       "description": "Dismissal Duty, student pickup calling system",
@@ -194,20 +208,6 @@
         }
       ],
       "shape": "auto"
-    },
-    {
-      "id": "mfd8v13",
-      "title": "Orientation Day",
-      "description": "4 January - 8 January 2027",
-      "url": "https://onestopcenter.sekolahtinta.my/media/orientation-schedule-2027-270102-141234-mye0zcfl.pdf",
-      "category": "SCHOOL",
-      "icon": "folder",
-      "image": "",
-      "color": "navy",
-      "quickAccess": true,
-      "featured": false,
-      "main": false,
-      "shape": "square"
     },
     {
       "id": "qljb2ze",
